@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { NotebookEraRoot } from "@/components/notebook";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Notebook — Arun Kumaar Sreenivasan";
 const DESCRIPTION =
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/notebook" },
   openGraph: {
-    images: [SHARE_IMAGE],
+    ...shareMedia("/notebook"),
     type: "website",
     url: `${SITE_URL}/notebook`,
     title: TITLE,
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: [shareImage("/notebook")],
   },
 };
 

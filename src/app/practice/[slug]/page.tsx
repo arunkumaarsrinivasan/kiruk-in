@@ -7,7 +7,8 @@ import { ReadSurface } from "@/components/read/ReadSurface";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
 import { getPracticeEntries, getPracticeEntry, practice } from "@/lib/content/practice";
 import { readRail, sectionsOf } from "@/lib/content/read/rail";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 /** A practice page on Read's Work shelf: how the work is done (docs/READ_DIRECTORY_PLAN.md). */
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `${title} · Work`,
     description: summary,
     alternates: { canonical: path },
-    openGraph: { type: "article", url: `${SITE_URL}${path}`, title, description: summary, images: [SHARE_IMAGE] },
+    openGraph: { type: "article", url: `${SITE_URL}${path}`, title, description: summary, ...shareMedia(path) },
+    twitter: { card: "summary_large_image", title, description: summary, images: [shareImage(path)] },
     // a draft waits for Arun before search engines see it
     ...(review ? { robots: { index: false, follow: true } } : {}),
   };

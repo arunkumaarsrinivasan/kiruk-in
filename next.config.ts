@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 if (process.env.NODE_ENV === "development") {
   const filteredCodes = new Set(["DEP0040"]);
@@ -84,4 +85,15 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// The Link Previews tool (/link-previews) and its endpoints write files into
+// the repo, so they exist only on the dev server: their files are named
+// `*.dev.tsx` / `*.dev.ts`, an extension no other phase looks for.
+export default function config(phase: string): NextConfig {
+  return {
+    ...nextConfig,
+    pageExtensions:
+      phase === PHASE_DEVELOPMENT_SERVER
+        ? ["dev.tsx", "dev.ts", "tsx", "ts", "jsx", "js"]
+        : ["tsx", "ts", "jsx", "js"],
+  };
+}

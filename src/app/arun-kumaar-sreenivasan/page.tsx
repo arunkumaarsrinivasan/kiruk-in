@@ -13,7 +13,8 @@ import {
   faqs,
   formatSpan,
 } from "@/lib/identity";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * The entity home: one plain, server-rendered page that says who Arun is,
@@ -40,9 +41,9 @@ export const metadata: Metadata = {
     firstName: IDENTITY.givenName,
     lastName: IDENTITY.familyName,
     username: "kiruk",
-    images: [SHARE_IMAGE],
+    ...shareMedia(PROFILE_PATH),
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [shareImage(PROFILE_PATH)] },
 };
 
 const profilePageJsonLd = {

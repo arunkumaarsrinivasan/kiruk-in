@@ -3,7 +3,8 @@ import Link from "next/link";
 import { DocFaq, DocHeader, DocPage, DocSection, JsonLd, docHeading, docLink, docMuted } from "@/components/seo/DocPage";
 import { ENGAGEMENTS, HIRE_PATH, HIRE_ROLES, HIRE_TERMS, HIRE_URL, SERVICES, hireFaqs, servicesJsonLd } from "@/lib/hire";
 import { IDENTITY, PERSON_ID, PROFILE_PATH } from "@/lib/identity";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * /hire — for people who search a role, not a name. One page that answers
@@ -22,8 +23,8 @@ export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: HIRE_PATH },
-  openGraph: { type: "website", url: HIRE_URL, title: TITLE, description: DESCRIPTION, images: [SHARE_IMAGE] },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  openGraph: { type: "website", url: HIRE_URL, title: TITLE, description: DESCRIPTION, ...shareMedia(HIRE_PATH) },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [shareImage(HIRE_PATH)] },
 };
 
 const pageJsonLd = {

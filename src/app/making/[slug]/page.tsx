@@ -9,7 +9,8 @@ import { KIND_LABEL, MAKING_PATH, getLineage, getLineageEdges, getMakingEntries,
 import { JsonLd } from "@/components/seo/DocPage";
 import { IDENTITY, PERSON_ID } from "@/lib/identity";
 import { readRail, sectionsOf } from "@/lib/content/read/rail";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 type Params = Promise<{ slug: string }>;
 
@@ -29,8 +30,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: `${title} · Making`,
     description: tldr,
     alternates: { canonical: path, types: { "text/markdown": `${path}/agent.md` } },
-    openGraph: { type: "article", url: `${SITE_URL}${path}`, title, description: tldr, images: [SHARE_IMAGE] },
-    twitter: { card: "summary_large_image", title, description: tldr },
+    openGraph: { type: "article", url: `${SITE_URL}${path}`, title, description: tldr, ...shareMedia(path) },
+    twitter: { card: "summary_large_image", title, description: tldr, images: [shareImage(path)] },
   };
 }
 

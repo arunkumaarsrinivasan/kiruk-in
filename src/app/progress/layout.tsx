@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Progress tracker — Skills & milestones by Kiruk";
 const DESCRIPTION =
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/progress" },
   openGraph: {
-    images: [SHARE_IMAGE],
+    ...shareMedia("/progress"),
     type: "website",
     url: `${SITE_URL}/progress`,
     title: TITLE,
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: [shareImage("/progress")],
   },
 };
 

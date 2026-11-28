@@ -12,7 +12,8 @@ import { GameModeProvider } from "@/contexts/GameModeContext";
 import { ContextBarProvider } from "@/contexts/ContextBarContext";
 import { LayoutModeProvider } from "@/contexts/LayoutModeContext";
 import { ModuleProvider } from "@/contexts/ModuleContext";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 import { PROFILES, personJsonLd as buildPersonJsonLd } from "@/lib/identity";
 import { TUBE_BOOT_CSS, TUBE_BOOT_SCRIPT } from "@/components/ui/loader/tube/boot";
 
@@ -80,12 +81,14 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     locale: "en_IN",
-    images: [SHARE_IMAGE],
+    // Home keeps the site share card: "/" has no entry in og-images.json, so this is SHARE_IMAGE.
+    ...shareMedia("/"),
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: [shareImage("/")],
     creator: "@s_arunkumaar",
     site: "@s_arunkumaar",
   },

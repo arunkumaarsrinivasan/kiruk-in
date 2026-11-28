@@ -81,7 +81,8 @@ function ShellInner({ children }: Readonly<LayoutClientShellProps>) {
 
   // The eye lab measures one canvas. The loader, navbar, cursor and help bot
   // would each add GPU or main-thread work to its numbers, so it gets none.
-  if (pathname.startsWith("/lab/eye")) {
+  // The dev-only Link Previews tool covers the viewport with its own chrome.
+  if (pathname.startsWith("/lab/eye") || pathname.startsWith("/link-previews")) {
     return (
       <main id="main-content" tabIndex={-1} className="min-h-screen">
         {children}

@@ -7,7 +7,8 @@ import { ReadSurface } from "@/components/read/ReadSurface";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
 import { readRail, sectionsOf } from "@/lib/content/read/rail";
 import { getSkill, getSkills, skillToMdx } from "@/lib/content/skills";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 /**
  * One skill, as a page on Read's Skills shelf: the same SKILL.md an agent
@@ -32,7 +33,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: skill.summary,
     alternates: { canonical: skill.href },
-    openGraph: { type: "article", url: `${SITE_URL}${skill.href}`, title, description: skill.summary, images: [SHARE_IMAGE] },
+    openGraph: { type: "article", url: `${SITE_URL}${skill.href}`, title, description: skill.summary, ...shareMedia(skill.href) },
+    twitter: { card: "summary_large_image", title, description: skill.summary, images: [shareImage(skill.href)] },
   };
 }
 

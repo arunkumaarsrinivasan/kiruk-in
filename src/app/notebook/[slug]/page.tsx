@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
 import { getNotebookEntries, getNotebookEntry, getNotebookNeighbors } from "@/lib/content/notebook";
 import { renderMdx, readingTime } from "@/lib/content";
 import { mdxComponents } from "@/components/blog/MdxComponents";
@@ -39,11 +40,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: excerpt,
       url,
       publishedTime: date,
+      ...shareMedia(url),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description: excerpt,
+      images: [shareImage(url)],
     },
   };
 }
