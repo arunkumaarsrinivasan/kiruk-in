@@ -86,8 +86,8 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    creator: "@s_arunkumaar",
-    site: "@s_arunkumaar",
+    creator: "@kirukism",
+    site: "@kirukism",
   },
   robots: {
     index: true,

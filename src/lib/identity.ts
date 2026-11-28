@@ -176,7 +176,7 @@ export const PROFILES: { label: string; url: string }[] = [
   { label: "Behance", url: "https://www.behance.net/arunkusriniva" },
   { label: "Contra", url: "https://contra.com/arunkumaar" },
   { label: "Peerlist", url: "https://peerlist.io/arunkumaars" },
-  { label: "X", url: "https://x.com/s_arunkumaar" },
+  { label: "X", url: "https://x.com/kirukism" },
   { label: "Instagram", url: "https://www.instagram.com/arunum.avan.seyalum/" },
 ];
 
