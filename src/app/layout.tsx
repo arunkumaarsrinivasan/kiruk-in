@@ -117,8 +117,8 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-// The same line the home page shows as text to readers without JavaScript.
-const personJsonLd = buildPersonJsonLd(OG_IMAGE, IDENTITY.oneLiner);
+// His own words; profiles like portfolios.here quote this as "— Arun".
+const personJsonLd = buildPersonJsonLd(OG_IMAGE, IDENTITY.inOwnWords);
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
