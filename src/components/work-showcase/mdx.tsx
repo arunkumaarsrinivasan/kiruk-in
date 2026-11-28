@@ -6,7 +6,7 @@ import { ShowcaseScene } from "./ShowcaseScene";
 /*
  * What a case's MDX is made of: a portfolio presentation, not a diary.
  *
- *   <Hero layout="single|pair|bento"> <Shot …>caption</Shot> … </Hero>
+ *   <Hero layout="single|pair|bento|aside"> <Shot …>caption</Shot> … </Hero>
  *   <Metrics> <Lead/> <Trend/> <Spans/> <Stat/> <Meter/> </Metrics>
  *   <Iterations> <Iteration …>caption</Iteration> … </Iterations>
  *   <Facts role team platform stack when />
@@ -16,7 +16,7 @@ import { ShowcaseScene } from "./ShowcaseScene";
 
 /* ── the work itself, from its best angle ───────────────── */
 
-export function Hero({ layout = "single", children }: { layout?: "single" | "pair" | "bento"; children?: ReactNode }) {
+export function Hero({ layout = "single", children }: { layout?: "single" | "pair" | "bento" | "aside"; children?: ReactNode }) {
   return (
     <div className="wp-hero" data-layout={layout}>
       {children}

@@ -1,8 +1,9 @@
 "use client";
 
 import { BarChart3, Bug, Gauge, GitBranch, Play, Shield, Target, TerminalSquare, TrendingUp } from "lucide-react";
-import type { ComponentType, CSSProperties } from "react";
-import { Chart, Count, Popover, Stage, Window, type Act } from "@/components/stageshow";
+import { useId, type ComponentType, type CSSProperties } from "react";
+import { Chart, Count, Popover, Roll, Segmented, Stage, Window, type Act } from "@/components/stageshow";
+import { CIRCLE, LOOPS, LOOP_NOTES, MARK_PATHS, MARK_PLACE, MARK_ROLES, SKETCH, SKETCH_CENTER, numberAt } from "./spera-mark-geometry";
 import type { SceneProps } from "./types";
 import "./spera.css";
 
@@ -83,7 +84,7 @@ export function SperaHero(props: SceneProps) {
             </Window>
             <figure className="sp-hero__draft">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/work/spera/first-draft.webp" alt="The first landing draft: the whole page painted gold" width={900} height={582} />
+              <img src="/work/spera-platform/first-draft.webp" alt="The first landing draft: the whole page painted gold" width={900} height={582} />
               <figcaption>First draft</figcaption>
             </figure>
           </>
@@ -93,26 +94,185 @@ export function SperaHero(props: SceneProps) {
   );
 }
 
-/* ── The mark: a kept pencil sketch beside the mark it became ───────────── */
+/* ── The mark: five loops over the sketch, gold, three readings pressed flat ── */
+
+/*
+ * The construction Spera published in its first behind-the-scenes chapter
+ * (spera.bot/bts/name-and-mark), on the real board geometry: the turned
+ * study, the five traced loops, the shipped paths. Gold rises through the
+ * circle, the three readings lift apart as an exploded drawing, and they
+ * press flat into the mark.
+ */
+
+type MarkState = { loops: number; gold: boolean; apart: boolean; named: boolean; clear: boolean };
+const markInitial: MarkState = { loops: 0, gold: false, apart: false, named: false, clear: false };
+const markPoster: MarkState = { loops: 5, gold: true, apart: true, named: true, clear: false };
+
+/** The exploded view: planes tipped back 60°, one above the other. */
+const TIP = Math.cos((60 * Math.PI) / 180);
+/** How far apart the planes sit on screen, board units. */
+const LIFT = 235;
+const READINGS = [
+  { plane: 3, name: "Rocket" },
+  { plane: 2, name: "Moon" },
+  { plane: 1, name: "Swallow" },
+] as const;
+
+/** Per layout: px per board unit, where the circle's centre sits, and how far the camera pulls back when the planes part. */
+const MARK_VIEW = {
+  wide: { w: W, h: H, px: 0.27, at: [170, 178], back: 0.94 },
+  compact: { w: COMPACT.width, h: COMPACT.height, px: 0.24, at: [160, 162], back: 0.97 },
+} as const;
+
+/** Each loop starts before the last has closed, the way a hand traces. */
+const TRACE = [520, 320, 320, 360, 1300];
+
+async function markScript(a: Act<MarkState>) {
+  await a.wait(800);
+  for (const [i, hold] of TRACE.entries()) {
+    await a.set({ loops: i + 1 });
+    await a.wait(hold);
+  }
+  await a.set({ gold: true });
+  await a.wait(1700);
+  await a.set({ apart: true });
+  await a.wait(1050);
+  await a.set({ named: true });
+  await a.wait(2600);
+  await a.set({ named: false });
+  await a.wait(220);
+  await a.set({ apart: false, clear: true });
+  await a.wait(2400);
+}
 
 export function SperaMark(props: SceneProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   return (
     <Root {...props} className="sp-mark">
-      <Stage width={W} height={H} compact={COMPACT} theme={props.look.theme} tokens={props.look.tokens}>
-        {() => (
-          <>
-            <figure className="sp-mark__sketch">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/work/spera/kept-sketch.webp" alt="The kept pencil sketch of Spera's mark" width={640} height={600} />
-              <figcaption>The sketch we kept</figcaption>
-            </figure>
-            <figure className="sp-mark__final">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/work/spera/spera-logo-gold.svg" alt="Spera's mark in gold" width={733} height={700} />
-              <figcaption>Spera</figcaption>
-            </figure>
-          </>
-        )}
+      <Stage
+        width={W}
+        height={H}
+        compact={COMPACT}
+        theme={props.look.theme}
+        tokens={props.look.tokens}
+        initial={markInitial}
+        poster={markPoster}
+        script={props.still ? undefined : markScript}
+        play="once"
+      >
+        {(s, _rect, layout) => {
+          const v = MARK_VIEW[layout];
+          const view = `${CIRCLE.cx - v.at[0] / v.px} ${CIRCLE.cy - v.at[1] / v.px} ${v.w / v.px} ${v.h / v.px}`;
+          const origin = `${CIRCLE.cx}px ${CIRCLE.cy}px`;
+          // the parted stack is centred on the stage: its middle sits a plane and a half above the base
+          const drop = (v.h / 2 + 1.5 * LIFT * v.px * v.back - v.at[1]) / v.px;
+          const cam = s.apart ? `translateY(${drop}px) scale(${v.back})` : "translateY(0px) scale(1)";
+          const plane = (n: number): CSSProperties => ({
+            transformOrigin: origin,
+            transform: s.apart ? `translateY(${-n * LIFT}px) scaleY(${TIP})` : "translateY(0px) scaleY(1)",
+          });
+          const type = 11 / (v.px * v.back);
+          const edge = CIRCLE.cx + CIRCLE.r;
+          return (
+            <>
+              <svg
+                className="sp-mark__board"
+                viewBox={view}
+                aria-hidden
+                data-gold={s.gold || undefined}
+                data-apart={s.apart || undefined}
+                data-named={s.named || undefined}
+                data-clear={s.clear || undefined}
+              >
+                <defs>
+                  {/* the dark shapes between the gold: the circle, less the mark */}
+                  <mask id={`${uid}-space`} maskUnits="userSpaceOnUse" x={0} y={0} width={1400} height={1500}>
+                    <circle cx={CIRCLE.cx} cy={CIRCLE.cy} r={CIRCLE.r} fill="white" />
+                    <g transform={MARK_PLACE} fill="black">
+                      {MARK_PATHS.map((d) => (
+                        <path key={d} d={d} />
+                      ))}
+                    </g>
+                  </mask>
+                </defs>
+                <g className="sp-mark__cam" style={{ transformOrigin: origin, transform: cam }}>
+                  <g className="sp-mark__plane" style={plane(0)}>
+                    <g className="sp-mark__sketch" transform={`translate(${SKETCH_CENTER.x} ${SKETCH_CENTER.y}) rotate(${SKETCH.turn}) translate(${-SKETCH.size / 2} ${-SKETCH.size / 2})`}>
+                      <image href="/work/spera-platform/swallow-study.webp" width={SKETCH.size} height={SKETCH.size} preserveAspectRatio="xMidYMid meet" />
+                    </g>
+                    <g className="sp-mark__loops">
+                      {LOOPS.map((loop, i) => (
+                        <path key={loop.id} d={loop.d} pathLength={1} strokeWidth={loop.width * 0.3} data-drawn={s.loops > i || undefined} />
+                      ))}
+                    </g>
+                    <g className="sp-mark__numbers">
+                      {LOOPS.map((loop, i) => {
+                        const [x, y] = numberAt(loop.id);
+                        return (
+                          <g key={loop.id} data-on={s.loops > i || undefined}>
+                            <circle cx={x} cy={y} r={8 / v.px} />
+                            <text x={x} y={y} fontSize={9.5 / v.px} textAnchor="middle" dominantBaseline="central">
+                              {i + 1}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </g>
+                  </g>
+                  <g className="sp-mark__plane" style={plane(1)}>
+                    <rect className="sp-mark__swallow" x={0} y={0} width={1400} height={1500} mask={`url(#${uid}-space)`} />
+                  </g>
+                  <g className="sp-mark__plane" style={plane(2)}>
+                    <circle className="sp-mark__rim" cx={CIRCLE.cx} cy={CIRCLE.cy} r={CIRCLE.r} />
+                    <g className="sp-mark__gold" transform={MARK_PLACE}>
+                      {MARK_ROLES.moon.map((i) => (
+                        <path key={i} d={MARK_PATHS[i]} />
+                      ))}
+                    </g>
+                  </g>
+                  <g className="sp-mark__plane" style={plane(3)}>
+                    <circle className="sp-mark__rim" cx={CIRCLE.cx} cy={CIRCLE.cy} r={CIRCLE.r} />
+                    {/* the rocket's body is the long oval the mark leaves dark */}
+                    <path className="sp-mark__rim" d={LOOPS[1].d} />
+                    <g className="sp-mark__gold" transform={MARK_PLACE}>
+                      {MARK_ROLES.rocket.map((i) => (
+                        <path key={i} d={MARK_PATHS[i]} />
+                      ))}
+                    </g>
+                  </g>
+                  <g className="sp-mark__names">
+                    {READINGS.map((r, i) => {
+                      const y = CIRCLE.cy - r.plane * LIFT;
+                      return (
+                        <g key={r.name} style={{ transitionDelay: s.named ? `${i * 80}ms` : "0ms" }}>
+                          <line x1={edge + type * 0.5} y1={y} x2={edge + type * 1.7} y2={y} />
+                          <circle cx={edge + type * 0.5} cy={y} r={type * 0.13} />
+                          <text x={edge + type * 2.1} y={y} fontSize={type} dominantBaseline="central">
+                            {r.name}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </g>
+                </g>
+              </svg>
+              {layout === "wide" ? (
+                <div className="sp-mark__plate">
+                  <span className="sp-mark__eyebrow">Sketch turned {SKETCH.turn}°</span>
+                  <ol>
+                    {LOOPS.map((loop, i) => (
+                      <li key={loop.id} data-on={s.loops > i || undefined}>
+                        <span className="sp-mark__n">{i + 1}</span>
+                        <span className="sp-mark__name">{loop.name}</span>
+                        <span className="sp-mark__note">{LOOP_NOTES[loop.id]}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+            </>
+          );
+        }}
       </Stage>
     </Root>
   );
@@ -322,6 +482,7 @@ export function SperaGold(props: SceneProps) {
                       </span>
                     </div>
                   ))}
+                  <span className="sp-sample">Sample data</span>
                 </div>
               </div>
             </Window>
@@ -501,6 +662,191 @@ export function SperaShip(props: SceneProps) {
   );
 }
 
+/* ── Dark to light: one colour at a time, measured ──────────────────────── */
+
+/*
+ * The light theme as Spera published it (spera.bot/bts/light-theme): the
+ * builder dark, then Paper, the first light theme, where long text measured
+ * under the floor on its cards, then the grey desk with the work as tiles.
+ * Every value is the token at that version (spera-v2 tokens.css, by way of
+ * apps/web/lib/bts/light-versions.ts), each surface changes on its own, and
+ * the ring's number is measured from the two colours it sits on, not typed.
+ */
+
+type V = 0 | 1 | 2;
+type LightState = { version: V; page: V; card: V; node: V; ink: V; ring: boolean };
+const lightInitial: LightState = { version: 0, page: 0, card: 0, node: 0, ink: 0, ring: false };
+const lightPoster: LightState = { version: 2, page: 2, card: 2, node: 2, ink: 2, ring: true };
+
+const THEMES = [
+  { name: "Dark", page: "#0a0a0a", card: "#141414", node: "#1a1a1a 85%", nodeFill: "color-mix(in srgb, #1a1a1a 85%, #0a0a0a)", long: "#4ade80" },
+  { name: "Paper", page: "#ffffff", card: "#f5f1ec", node: "#f7f4ef", nodeFill: "#f7f4ef", long: "#15803d" },
+  { name: "Tiles", page: "#f7f7f7", card: "#fafafa", node: "#ffffff 55%", nodeFill: "color-mix(in oklab, #ffffff 55%, #f7f7f7)", long: "#037137" },
+] as const;
+
+/** Body text needs this much contrast (WCAG AA). */
+const FLOOR = 4.5;
+
+function luminance(hex: string) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** The builder's node cards, by the names the real builder gives them. */
+const BUILDER: { name: string; icon: ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
+  { name: "Price", icon: BarChart3 },
+  { name: "SMA(200)", icon: TrendingUp },
+  { name: "Condition", icon: GitBranch },
+  { name: "Enter Long", icon: Target },
+  { name: "Close position", icon: Shield },
+];
+
+const LIGHT_REST = { wide: { x: 500, y: 306 }, compact: { x: 330, y: 250 } };
+
+async function lightScript(a: Act<LightState>) {
+  await a.wait(900);
+  await a.click({ at: "lt-paper", x: 0.5, y: 0.84 });
+  await a.set({ version: 1, page: 1 });
+  await a.wait(380);
+  await a.set({ card: 1 });
+  await a.wait(320);
+  await a.set({ node: 1 });
+  await a.wait(460);
+  await a.set({ ink: 1 });
+  await a.wait(1000);
+  // measured: the ring lands on the long text, under the floor
+  await a.set({ ring: true });
+  await a.wait(2000);
+  await a.click({ at: "lt-tiles", x: 0.5, y: 0.84 });
+  await a.set({ version: 2, page: 2 });
+  await a.wait(520);
+  await a.set({ node: 2 });
+  await a.wait(640);
+  await a.set({ card: 2, ink: 2 });
+  await a.move(LIGHT_REST);
+  await a.wait(2600);
+}
+
+function Filler({ w }: { w: number }) {
+  return <span className="sp-light__bar" style={{ width: w }} />;
+}
+
+export function SperaLight(props: SceneProps) {
+  return (
+    <Root {...props} className="sp-light">
+      <Stage
+        width={W}
+        height={H}
+        compact={COMPACT}
+        theme={props.look.theme}
+        tokens={props.look.tokens}
+        initial={lightInitial}
+        poster={lightPoster}
+        script={props.still ? undefined : lightScript}
+        play="once"
+        cursor={{ at: LIGHT_REST }}
+      >
+        {(s, _rect, layout) => {
+          const ratio = contrast(THEMES[s.ink].long, THEMES[s.card].card);
+          const tokens = [
+            { label: "Page", fill: THEMES[s.page].page, value: THEMES[s.page].page },
+            { label: "Card", fill: THEMES[s.card].card, value: THEMES[s.card].card },
+            { label: "Node", fill: THEMES[s.node].nodeFill, value: THEMES[s.node].node },
+            { label: "Long", fill: THEMES[s.ink].long, value: THEMES[s.ink].long },
+          ];
+          return (
+            <>
+              <div className="sp-light__app" data-page={s.page} data-card={s.card} data-node={s.node} data-ink={s.ink}>
+                <Window url="spera.bot/strategy" className="sp-light__win">
+                  <div className="sp-light__body">
+                    <div className="sp-light__nodes">
+                      {BUILDER.map((n, i) => (
+                        <div key={n.name} className="sp-light__node" style={{ "--i": i } as CSSProperties}>
+                          <span className="sp-light__well">
+                            <n.icon size={13} strokeWidth={2.2} />
+                          </span>
+                          <span className="sp-light__name">{n.name}</span>
+                        </div>
+                      ))}
+                      <div className="sp-light__node" style={{ "--i": BUILDER.length } as CSSProperties}>
+                        <span className="sp-light__well" />
+                        <Filler w={62} />
+                      </div>
+                    </div>
+                    <div className="sp-light__side">
+                      <div className="sp-light__card">
+                        <span className="sp-light__title">Last backtest</span>
+                        <div className="sp-light__trade">
+                          <span className="sp-light__word" data-side="long">
+                            Long
+                            <span className="sp-light__ring" data-show={s.ring || undefined} data-pass={ratio >= FLOOR || undefined}>
+                              <span className="sp-light__tag">
+                                <Count value={ratio} format={fixed(2)} />
+                                :1
+                              </span>
+                            </span>
+                          </span>
+                          <Filler w={30} />
+                        </div>
+                        <div className="sp-light__trade">
+                          <span className="sp-light__word" data-side="short">
+                            Short
+                          </span>
+                          <Filler w={42} />
+                        </div>
+                        <div className="sp-light__trade">
+                          <span className="sp-light__word" data-side="long">
+                            Long
+                          </span>
+                          <Filler w={26} />
+                        </div>
+                        <svg className="sp-light__equity" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden>
+                          <path d="M0,96 C30,92 46,80 70,84 S110,60 140,64 S190,36 214,44 S262,22 300,18" />
+                        </svg>
+                      </div>
+                      <div className="sp-light__card sp-light__card--ask">
+                        <Filler w={78} />
+                        <Filler w={52} />
+                      </div>
+                    </div>
+                  </div>
+                </Window>
+              </div>
+              <div className="sp-light__panel">
+                <Segmented items={THEMES.map((t) => t.name)} value={s.version} targets={["lt-dark", "lt-paper", "lt-tiles"]} cursor="pointer" />
+                {layout === "wide" ? (
+                  <>
+                    <dl className="sp-light__tokens">
+                      {tokens.map((t) => (
+                        <div key={t.label}>
+                          <dt>{t.label}</dt>
+                          <dd>
+                            <i className="sp-light__swatch" style={{ background: t.fill }} />
+                            <Roll>{t.value}</Roll>
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <span className="sp-light__floor">Text needs {FLOOR}:1</span>
+                  </>
+                ) : null}
+              </div>
+            </>
+          );
+        }}
+      </Stage>
+    </Root>
+  );
+}
+
 /* ── The workspace: the whole product in one frame ──────────────────────── */
 
 /*
@@ -542,6 +888,7 @@ function Kpis({ ran }: { ran: boolean }) {
           </span>
         </div>
       ))}
+      <span className="sp-sample">Sample data</span>
     </div>
   );
 }

@@ -9,11 +9,13 @@ when: Feb 2026 – now
 headline: "334 | commits to the production frontend"
 links:
   - "Open spera.bot | https://www.spera.bot | live"
+  - "How the mark was made | https://www.spera.bot/bts/name-and-mark | live"
+  - "How the light theme was made | https://www.spera.bot/bts/light-theme | live"
 ---
 
 <Hero>
 <Shot scene="spera-workspace" title="The strategy workspace">
-The Logic Deck, the backtest and the AI dock in one window.
+The Logic Deck, the backtest and the AI dock in one window. The figures in the frame are sample data from Spera's own demo, not results.
 </Shot>
 </Hero>
 
@@ -26,12 +28,41 @@ The Logic Deck, the backtest and the AI dock in one window.
 <Stat value="6" label="automated design checks in CI" />
 </Metrics>
 
-<Iterations>
+<Iterations label="The product, version by version">
 <Iteration tag="v1" when="Feb 2026" title="Strategy graph" scene="spera-graph">Nodes and wires: the first authoring surface.</Iteration>
 <Iteration tag="v2" when="Aug 2026" title="Logic Deck" scene="spera-deck">Ordered steps, dragged into place and read top to bottom.</Iteration>
-<Iteration tag="v3" when="Aug 2026" title="Gold means metered" scene="spera-gold">Gold marks what costs a run; caveats wait for the Run press.</Iteration>
+<Iteration tag="v3" when="Aug 2026" title="Gold means metered" scene="spera-gold">A gold button spends part of your plan. Running a backtest is gold, saving is not, and caveats wait for the Run press. The figures are sample data.</Iteration>
 <Iteration tag="Shipped" when="Sep 2026" title="Keep or revert" scene="spera-ship" best>The AI proposes; every change is a row you keep or revert.</Iteration>
-<Iteration tag="Brand" when="2026" title="The mark" scene="spera-mark">A swallow, a rising moon and a rocket in one shape.</Iteration>
 </Iterations>
+
+<Hero layout="aside">
+<Shot scene="spera-mark" title="The name and the mark" link="https://www.spera.bot/bts/name-and-mark" linkLabel="Read the chapter on spera.bot">
+Spera comes from sperare, to hope. Sailors far from shore took a swallow overhead as a sign of land, so the mark is a swallow. We drew eight studies, turned the middle one 39.76° and traced it in five loops: a circle, a body oval, two wings and a tail. Fill the circle with gold and the one shape reads three ways, as a moon, a swallow and a rocket. The frame draws it on the board's own geometry, and the measures beside it are computed from the loops.
+</Shot>
+</Hero>
+
+<Metrics label="The mark, measured">
+<Stat value="5" label="loops, each four Bézier curves" />
+<Stat value="2.50u" label="the circle's width, with the tail loop as the unit" />
+<Stat value="1.63u × 0.80u" label="one oval for both wings; the upper is turned 11.2°" />
+<Stat value="0.54" label="the tail is the body at this size" />
+<Stat value="26 of 50" label="Spera gold, #FDC238, among fifty shades laid between orange and lemon" />
+<Stat value="12.21:1" label="gold on the dark page, 62° clear of the red that means a loss" />
+</Metrics>
+
+<Hero layout="aside">
+<Shot scene="spera-light" title="Turning the lights on" link="https://www.spera.bot/bts/light-theme" linkLabel="Read the chapter on spera.bot">
+Spera was built dark, and the brief for light said "Light mode must not be a simple inversion." Paper, the first light theme, shipped on October 28. Two days later we measured it. Long and short text sat at 4.46:1 and 4.29:1 on Paper's cards, under the 4.5:1 body text needs, and the node cards were darker than the page, so they sank into it. On November 1 the page became a grey desk, in at #f2f2f2 and lifted to #f7f7f7 the same afternoon, and the work became raised tiles. Controls turned raised white with an edge, the chart got its own white, and long went teal, then back to dark's own green. Dark did not move.
+</Shot>
+</Hero>
+
+<Metrics label="The light theme, counted">
+<Stat value="96 → 328" label="light tokens, from Paper to the theme that shipped" />
+<Stat value="1,440" label="text fades in 380 files, replaced by four fixed inks" />
+<Stat value="42" label="review phases, each checked before and after" />
+<Stat value="9" label="sessions working in parallel" />
+<Stat value="55%" label="white on a node card, with an 8% edge, after full white looked like too much" />
+<Stat value="10 → 8" label="the floor for telling long from short under deuteranopia, moved when long took dark's own green" />
+</Metrics>
 
 <Facts role="Founding design engineer and design lead: design and frontend, end to end" team="Team of three" platform="Web app, and Spera cards inside AI assistants (MCP)" stack="Next.js, React, TypeScript, Tailwind v4, Framer Motion, Figma" when="Feb 2026 – now · Alpha, v0.6.94" />

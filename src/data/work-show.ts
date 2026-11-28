@@ -44,12 +44,17 @@ export const WORK_SHOW: Record<string, WorkShow> = {
     plays: "A price chart draws itself candle by candle while a backtest runs under it; the pointer is a crosshair that reads the price.",
     media: [
       {
-        src: "/work/spera/kept-sketch.webp",
+        src: "/work/spera-platform/kept-sketch.webp",
         alt: "A loose pencil sketch of the Spera mark: a swallow in flight inside a circle.",
         caption: "The sketch that was kept: a swallow, a rising moon and a rocket in one shape.",
       },
       {
-        src: "/work/spera/first-draft.webp",
+        src: "/work/spera-platform/swallow-study.webp",
+        alt: "A pencil study of a swallow seen from behind, its wings curled round and down.",
+        caption: "The study the mark was traced from, before it was turned 39.76° on the board.",
+      },
+      {
+        src: "/work/spera-platform/first-draft.webp",
         alt: "An early Spera landing page on a gold field, with the logo top left and a dark button top right.",
         caption: "The first draft of the site, before gold came to mean metered.",
       },
