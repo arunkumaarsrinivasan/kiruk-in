@@ -1,0 +1,171 @@
+/*
+ * PROTO read-home · Dial. A card file far bigger than the screen; its rim
+ * passes a fixed mark. Scroll turns it.
+ *
+ *   --R  the wheel's radius        --mx  where the mark stands, from the left
+ *   --len a card's line, inside the rim; its name is written outside it
+ */
+
+/* the dial comes to rest on a card */
+html.dl-snap { scroll-snap-type: y proximity; }
+
+.read.rh.dl {
+  --nav: var(--simple-game-nav-bottom, 4.5rem);
+  --R: 108dvh;
+  --mx: 27vw;
+  --len: 5.5rem;
+  display: block;
+  position: relative;
+  max-width: none;
+  padding: 0;
+  /* one screen, plus the scroll that turns the dial through every card */
+  height: calc(100dvh - var(--nav) + var(--dl-track));
+}
+
+.dl-stops i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-margin-top: var(--nav); }
+
+.dl-stage { position: sticky; top: var(--nav); height: calc(100dvh - var(--nav)); overflow: clip; }
+.dl-view { position: absolute; inset: 0; }
+
+.dl-wheel {
+  position: absolute;
+  left: calc(var(--mx) - 2 * var(--R));
+  top: calc(50% - var(--R));
+  width: calc(2 * var(--R));
+  height: calc(2 * var(--R));
+  transform: rotate(calc(var(--turn, 0) * 1deg));
+  will-change: transform;
+}
+.dl-rim { position: absolute; inset: 0; border: 1px solid var(--read-rule); border-radius: 50%; }
+
+/* a card: its line inside the rim, its number and name written on outward */
+.dl-spoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  transform-origin: 0 0;
+  transform: rotate(calc(var(--a) * 1deg)) translateX(calc(var(--R) - var(--len) + var(--out, 0rem)));
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.dl-line { flex: none; width: var(--len); height: var(--t, 2px); background: var(--text-main); opacity: 0.5; }
+.dl-n { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--rh-muted); }
+.dl-name {
+  /* a name is a row high, so there is always something to press */
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  /* names are body type: an era's display scale would crowd the rim */
+  font-size: clamp(0.95rem, 1.2vw, 1.0625rem);
+  line-height: 1;
+  opacity: 0.4;
+  transition: opacity 150ms ease-out, color 150ms ease-out;
+}
+/* the names near the mark are the ones being read */
+.dl-spoke[data-near] .dl-name { opacity: 0.86; }
+.dl-spoke[data-near] .dl-line { opacity: 0.85; }
+/* the card at the mark is out of the stack */
+.dl-spoke[data-on] { --out: 2.25rem; }
+.dl-spoke[data-on] .dl-line { background: var(--read-accent); opacity: 1; }
+.dl-spoke[data-on] .dl-n,
+.dl-spoke[data-on] .dl-name { color: var(--read-accent); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .dl-spoke:hover .dl-name { opacity: 1; }
+}
+.read.dl a.dl-spoke:focus-visible { outline: 0; }
+.read.dl a.dl-spoke:focus-visible .dl-name { outline: 2px solid var(--read-accent); outline-offset: 4px; }
+
+/* a shelf's name, standing in the gap before its first card */
+.dl-head { --out: calc(var(--len) + 0.75rem); min-height: 0; color: var(--read-accent); }
+.dl-head span { margin-inline-start: 0.4rem; font-weight: 400; letter-spacing: 0; color: var(--rh-muted); }
+
+/* the mark the rim passes */
+.dl-mark { position: absolute; left: calc(var(--mx) - var(--len) - 1.5rem); top: 50%; width: 0.9rem; height: 2px; background: var(--read-accent); }
+
+/* ---------- the card at the mark, face-up ---------- */
+
+.dl-card {
+  position: absolute;
+  left: max(calc(var(--mx) + 27rem), 52vw);
+  right: clamp(1.25rem, 5vw, 5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 0.75rem;
+  max-width: 38rem;
+}
+.dl-face { position: relative; width: 100%; max-height: 34dvh; aspect-ratio: 16 / 10; overflow: hidden; }
+.dl-face[data-plain] { aspect-ratio: auto; max-height: none; overflow: visible; }
+.dl-face img { object-fit: cover; opacity: 0; }
+.dl-face img[data-on] { opacity: 1; }
+.dl-face__n {
+  display: grid;
+  gap: 0.3rem;
+  font-family: var(--font-heading);
+  font-size: calc(clamp(4.5rem, 11vw, 9rem) * var(--rh-d));
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  color: var(--read-accent);
+}
+.dl-face__n small { font-family: var(--font-main); letter-spacing: 0; }
+.dl-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: calc(clamp(2rem, 4vw, 3.6rem) * var(--rh-d));
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.read .dl-title { line-height: 1; }
+.dl-title a { color: var(--text-main); text-decoration: none; transition: color 150ms ease-out; }
+.dl-title a:hover { color: var(--read-accent); }
+[data-era-surface="1970"] .dl-title,
+[data-era-surface="1970"] .dl-face__n { font-weight: 400; letter-spacing: 0.01em; }
+.dl-card .rh-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.dl-inside { display: flex; flex-wrap: wrap; gap: 0.15rem 1.1rem; margin: 0; padding: 0; list-style: none; max-height: 2.9em; overflow: hidden; }
+.dl-inside b { font-weight: 400; color: var(--read-accent); }
+.dl-foot { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.dl-foot .rh-go { margin: 0; text-decoration: none; }
+
+/* ---------- a narrow screen: the dial above, the card under it ---------- */
+
+@media (max-width: 64rem) {
+  .read.rh.dl { --mx: 22vw; --len: 3.5rem; }
+  .dl-card { left: max(calc(var(--mx) + 21rem), 56vw); }
+  .dl-card .dl-inside { display: none; }
+}
+@media (max-width: 52rem) {
+  .read.rh.dl { --mx: 4.25rem; --len: 2.25rem; --R: 96dvh; }
+  .dl-view { inset: 0 0 46% 0; overflow: clip; }
+  .dl-n { display: none; }
+  .dl-card {
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 56%;
+    bottom: calc(var(--eye-lid-bottom, 0px) + 3.5rem);
+    transform: none;
+    align-content: start;
+    gap: 0.4rem;
+  }
+  .dl-face:not([data-plain]) { display: none; }
+  .dl-face__n { font-size: 3rem; }
+  .dl-title { font-size: calc(1.6rem * var(--rh-d)); }
+  .dl-card .rh-sum { -webkit-line-clamp: 3; line-clamp: 3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dl-spoke, .dl-name, .dl-title a { transition: none; }
+}

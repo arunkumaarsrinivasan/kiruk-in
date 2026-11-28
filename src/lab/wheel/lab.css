@@ -1,0 +1,93 @@
+/*
+ * LAB wheel: the shell around the drawing. The drawing takes the era's
+ * colours and faces; the controls are neutral dark glass, like the
+ * prototype picker, so they never read as part of what is being judged.
+ */
+
+.read.wlab {
+  --read-accent: var(--accent-color);
+  display: block;
+  position: relative;
+  max-width: none;
+  min-height: calc(100dvh - var(--simple-game-nav-bottom, 4.5rem));
+  padding: 0;
+}
+[data-era-surface="1970"] .read.wlab { --read-accent: #ff8a2a; }
+.wlab-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the drawing: as large as the screen allows, clear of the panel on the right */
+.wlab-canvas {
+  display: block;
+  width: 100%;
+  height: calc(100dvh - var(--simple-game-nav-bottom, 4.5rem) - 3.5rem);
+  padding: 0 17.5rem 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+.wlab-canvas svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.wlab-canvas:focus-visible { outline: 2px solid var(--read-accent); outline-offset: -4px; }
+
+.wlab-top { position: absolute; top: 0.5rem; left: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.wlab-modes { display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset; }
+.wlab-modes .proto-panel-btn { background: transparent; color: rgba(255, 255, 255, 0.6); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; }
+.wlab .proto-panel-btn[data-on] { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.wlab-seed { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.wlab-seed b { font-weight: 600; color: var(--text-main); user-select: all; }
+
+/* the knobs: every taste decision, each with the value it has now */
+.wlab-panel {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.75rem;
+  bottom: calc(var(--eye-lid-bottom, 0px) + 4.25rem);
+  width: 16rem;
+  overflow-y: auto;
+  z-index: 3;
+}
+.wlab-panel section + section { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.wlab-panel .proto-panel-list { margin-top: 8px; gap: 8px; }
+.wlab-row output { display: inline-flex; align-items: center; gap: 6px; }
+.wlab-row[data-idle] { opacity: 0.35; }
+.wlab-row select {
+  grid-column: 1 / -1;
+  height: 26px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+}
+.wlab-row select option { color: #111; }
+.wlab-row input[type="checkbox"] { grid-column: 1 / -1; justify-self: start; width: 16px; height: 16px; margin: 0; accent-color: #fff; }
+/* the pin: hollow while the seed rolls the knob, filled once you have set it */
+.wlab-pin { position: relative; width: 10px; height: 10px; padding: 0; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 50%; background: transparent; cursor: pointer; }
+.wlab-pin::before { content: ""; position: absolute; inset: -9px; }
+.wlab-pin[aria-pressed="true"] { border-color: #fff; background: #fff; }
+.wlab-pin:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+
+.wlab-bar {
+  position: absolute;
+  left: 1rem;
+  right: 18rem;
+  bottom: calc(var(--eye-lid-bottom, 0px) + 4.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 12px;
+}
+.wlab-bar .proto-panel-btn { background: rgba(10, 10, 10, 0.82); }
+.wlab-bar .proto-panel-btn:disabled { opacity: 0.4; cursor: default; }
+.wlab-note { color: var(--text-main); }
+.wlab-rail { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 0 0.5rem; padding: 0; list-style: none; }
+.wlab-rail .proto-panel-btn { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+@media (max-width: 56rem) {
+  .wlab-canvas { height: 62dvh; padding-right: 0; }
+  .wlab-panel { position: static; width: auto; margin: 0.75rem; max-height: none; }
+  .wlab-bar { position: static; margin: 0.75rem; }
+}
