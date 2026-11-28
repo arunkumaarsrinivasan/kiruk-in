@@ -17,6 +17,9 @@ export const PERSON_ID = `${SITE_URL}/#person`;
 export const PROFILE_PATH = "/arun-kumaar-sreenivasan";
 export const PROFILE_URL = `${SITE_URL}${PROFILE_PATH}`;
 
+/** An introduction of him written by someone else; its entry lists kiruk.in as his own site. */
+export const INTRODUCED_AT = "https://portfolios.here/arun-kumaar-sreenivasan";
+
 export const IDENTITY = {
   name: "Arun Kumaar Sreenivasan",
   givenName: "Arun Kumaar",

@@ -13,7 +13,7 @@ import { ContextBarProvider } from "@/contexts/ContextBarContext";
 import { LayoutModeProvider } from "@/contexts/LayoutModeContext";
 import { ModuleProvider } from "@/contexts/ModuleContext";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
-import { PROFILES, personJsonLd as buildPersonJsonLd } from "@/lib/identity";
+import { IDENTITY, INTRODUCED_AT, PROFILES, personJsonLd as buildPersonJsonLd } from "@/lib/identity";
 import { TUBE_BOOT_CSS, TUBE_BOOT_SCRIPT } from "@/components/ui/loader/tube/boot";
 
 const SITE_NAME = "Kiruk Studio — Arun Kumaar Sreenivasan";
@@ -117,7 +117,8 @@ export const viewport: Viewport = {
   interactiveWidget: "resizes-content",
 };
 
-const personJsonLd = buildPersonJsonLd(OG_IMAGE, DESCRIPTION);
+// The same line the home page shows as text to readers without JavaScript.
+const personJsonLd = buildPersonJsonLd(OG_IMAGE, IDENTITY.oneLiner);
 
 const websiteJsonLd = {
   "@context": "https://schema.org",
@@ -171,6 +172,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary of this site" />
+        <link rel="me" href={INTRODUCED_AT} />
         {/* the first-visit opening's first frame, before the app has loaded (loader/tube/boot.ts) */}
         {process.env.NEXT_PUBLIC_SPLASH_LOADER !== "false" && (
           <>

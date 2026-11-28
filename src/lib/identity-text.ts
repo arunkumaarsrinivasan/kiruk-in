@@ -10,6 +10,7 @@ import { getNotebookEntries } from "@/lib/content/notebook";
 import { EDUCATION, IDENTITY, PROFILE_URL, PROFILES, ROLES, SPECIALTIES, careerMarkdown, faqs, formatMonth } from "./identity";
 import { ENGAGEMENTS, HIRE_ROLES, HIRE_TERMS, HIRE_URL, SERVICES } from "./hire";
 import { SITE_URL } from "./site";
+import { workLinksMarkdown } from "./content/work/markdown";
 
 const spera = ROLES[0];
 const hp = ROLES[1];
@@ -69,6 +70,21 @@ function hireMarkdown(): string {
   ].join("\n\n");
 }
 
+function workMarkdown(): string {
+  return ["## Work", "", `Every project, each with its own page. All of them: ${SITE_URL}/work`, "", workLinksMarkdown()].join("\n");
+}
+
+function contactMarkdown(): string {
+  return [
+    "## How to reach him",
+    "",
+    `- Email: ${IDENTITY.email}`,
+    `- Contact page: ${SITE_URL}/contact`,
+    `- Hire: ${HIRE_URL}`,
+    ...PROFILES.filter((p) => p.label === "LinkedIn").map((p) => `- LinkedIn: ${p.url}`),
+  ].join("\n");
+}
+
 function profilesMarkdown(): string {
   return ["## Profiles", "", `- Site: ${SITE_URL}`, ...PROFILES.map((p) => `- ${p.label}: ${p.url}`)].join("\n");
 }
@@ -84,6 +100,10 @@ The site is an era-styled portfolio: the same work shown inside the interface of
 ${factsMarkdown()}
 
 ${careerMarkdown()}
+
+${workMarkdown()}
+
+${contactMarkdown()}
 
 ${specialtiesMarkdown()}
 

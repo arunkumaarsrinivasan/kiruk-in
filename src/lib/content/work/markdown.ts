@@ -145,6 +145,16 @@ export function buildWorkMarkdown(id: string, { plain = true }: { plain?: boolea
   return `${out.join("\n\n")}\n`;
 }
 
+/** One line per project for /llms.txt: its page, its markdown, its role and what it is. */
+export function workLinksMarkdown(): string {
+  return list(
+    projects.map(
+      (p) =>
+        `[${getProjectCoverLabel(p.id, p.title)}](${SITE_URL}/work/${p.id}) ([markdown](${SITE_URL}${workMarkdownPath(p.id)})), ${p.timeline.startDate.slice(0, 4)}, ${p.role}: ${p.description}`,
+    ),
+  );
+}
+
 export function buildWorkIndexMarkdown(): string {
   const out: string[] = [
     frontmatter("Work", "Selected design engineering work by Arun Kumaar Sreenivasan, one page per project."),
