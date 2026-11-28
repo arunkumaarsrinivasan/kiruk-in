@@ -142,6 +142,7 @@ Outcome wanted: the site's best work stops being private plan docs and becomes a
 | 2026-11-10 | **Making is a section of the notebook (IA).** `/notebook` lists "How this was made" under the posts in both of its forms (records in the 1970 research file, a headed list in the token index): the four interface entries plus "The whole map". A notebook search narrows it too. On making pages the navbar's Read stays lit, the trail reads Read / Making / entry, the eyebrow links back (Read / Making / kind) and the hub ends with "← Notebook". Routes stay at `/making`; this reverses the earlier non-goal "no navbar change" (one line in `Navbar.tsx`) | User: "we need to link this making in the blog with section. that will be better user flow and IA" | user, 2026-11-10 |
 | 2026-11-10 | **Indexed.** `robots: noindex` removed from `/making`. Sitemap lists the hub, all 17 entries and their markdown twins (35 URLs). Each entry has `/making/<slug>/agent.md` (body as markdown, lineage written out as linked lists, sources), a `text/markdown` alternate, and `TechArticle` JSON-LD whose `mentions` are its lineage; the hub is a `CollectionPage` inside the notebook. `/llms.txt` lists the hub and every entry | User: "Yes, index it" | user, 2026-11-10 |
 | 2026-11-10 | Numbers with one source only (the 471 KB / 16 s shader, 683 KB 2013 medium, 93 twin tests) were left out of the pages | Not re-read in this session; the pages quote only figures checked in the plan docs or the code | self |
+| 2026-11-28 | **Lineage as nerves.** New brief: the map becomes a drawing of the eye and its nerves. Anatomy mapping written under "Lineage as nerves"; three directions (Fundus, Pathway, Neuron) built on `/proto/lineage-nerves` with real data, entry and hub, desktop and phone, 1970 and 2013 | Arun asked for options to choose from; the map is treated as a figure, so the eye-as-page-content rule is not broken | pending user |
 
 ## Built (batch 1, 2026-11-10)
 
@@ -152,6 +153,46 @@ Outcome wanted: the site's best work stops being private plan docs and becomes a
 - `public/making/loader-eye/`: `grid-yours`, `grid-ours` (from `ref/yours-vs-ours.png`), `r6-corner`, `align-sheet` (unused so far), `full-bleed`, `cut-1970-1981`, `gen2-glsl-1970`, `gen2-glsl-2003` (the GLSL posters, from commit 6c1136a). `public/making/1970-phosphor/align-1970`.
 - Checked: `tsc --noEmit` shows no error in these files (4 errors remain in `terminal/home/`, another session's work in progress); `/making`, `/making/loader-eye`, `/making/1970-phosphor` render at 1280 and 375 px with no console errors and no sideways scroll.
 - Not done: `agent.md` twins, sitemap entry, JSON-LD, navbar or loader entry point, the nine other era pages, images for the dead ends.
+
+## Lineage as nerves (brief 2026-11-28)
+
+The brief, verbatim: "make it like data visualization of eye and the nerves and the nerves get connected like eye line of nerves and everything to make it appropriate and meaningful interaction". The lineage map stops being a tree of cards and becomes a drawing of the visual system, where every part of the drawing stands for something in the data. Three directions are on `/proto/lineage-nerves` (noindex, not in the sitemap) for Arun to choose from. Nothing on the real pages has changed yet.
+
+### The anatomy, in the order signal travels
+
+| Part | What it is | What it stands for on the map |
+|---|---|---|
+| Retina | The light-sensitive sheet at the back of the eye. Photoreceptors catch light; bipolar cells pass it on; ganglion cells send it out | Where an entry's inputs arrive |
+| Nerve fibre layer | The ganglion cells' axons, running over the retina's inner surface to the disc in fixed bundles: the papillomacular bundle straight from central vision, the superior and inferior arcuate bundles arching round the fovea, the nasal fibres running nearly straight. Fibres from above and below never cross the horizontal raphe | Each edge into the entry is a fibre; the kind of link decides which bundle it runs in (came from = papillomacular, built with = superior arcuate, obeys = inferior arcuate, seen through = nasal) |
+| Fovea, macula | The pit of sharpest vision | Central vision: on the hub, the interfaces, the things a visitor looks straight at |
+| Optic disc | Where all ~1.2 million fibres leave the eye. It has no photoreceptors (the blind spot) | The entry itself, "you are here": every fibre ends there |
+| Retinal vessels | Arteries leave the disc and branch out over the retina | What the entry fed (led to, used by, holds for): supply going out, not signal coming in |
+| Optic nerve | The fibres bundled behind the eye | The entry's signal leaving for what it fed |
+| Optic chiasm | Where the nasal half of each nerve crosses to the other side | Drawn as part of the route (with the other eye's nerve as a stub) |
+| Optic tract, LGN | The relay in the thalamus: six layers, each eye and cell type in its own layers | Where the kinds of outgoing link separate: each kind of link enters its own LGN layer |
+| Optic radiation, Meyer's loop | Fibres fanning from the LGN to the cortex; the lower ones loop forward first | The fan out to each entry the current one fed |
+| Visual cortex (V1) | Where the signal becomes a picture | On the hub, the interfaces; on an entry, the row of entries it fed |
+| Iris | Stops light outside the pupil | Dead ends are light the iris stopped: the ray never reaches the retina |
+| Lesion, pruning | A cut fibre leaves a gap in the field; growing brains prune unused branches | Dead ends ("thrown away to get here") are cut fibres or pruned branches, drawn to the break with the remnant left as a trace. Never removed |
+| Pupillary light reflex | Light reaching the retina makes the pupil close | Pointing at an input closes the pupil a little (Pathway), or narrows the view's aperture (Fundus) |
+| Action potential, saltatory conduction | A spike travels down the axon, jumping node to node along the myelin | Hover or focus sends a pulse along every lit fibre in the direction the signal flows (from the source towards what was made from it); in Neuron the cell body fires and the spike jumps the nodes of Ranvier |
+| Growth cone | The tip of an axon that is still growing | An entry nothing builds on yet |
+
+Rules every direction keeps:
+
+- **Direction of signal** is the direction of making: an edge "A came from B" carries signal from B to A. Pulses always run that way.
+- **Time is distance**: older inputs sit further out (eccentricity in Fundus, distance from the eye on a dated axis in Pathway, distance out along the dendrite in Neuron).
+- **Every edge stays drawn**, including edges between two neighbours (lateral connections, like the retina's horizontal and amacrine cells). Edge type shows three ways: position (bundle, station or branch), line style (solid, dashed, dotted, dash-dot, broken) and a written label.
+- **Every entry is a real link** set over the drawing, in reading order, focusable; focus does what hover does. Reduced motion: no travelling pulse, no firing; lit fibres just stay bright.
+- **Colour is the era's tokens only**, so 1970 draws in phosphor and 2013 in its light palette with nothing per era.
+
+### The three directions
+
+1. **Fundus**: the retina face-on, as an ophthalmoscope sees it. Fibre paths follow Jansonius et al. 2009 (the published model of retinal nerve fibre trajectories). Labels sit in both margins with leader lines, like an anatomical plate. Hub: every entry sends a fibre into the disc (the site), links are arcs across the retina. Phone: the fundus becomes a numbered key above a grouped list.
+2. **Pathway**: the eye in section, looking left at what it was made from. Rays cross at the lens and land upside down on the retina, dots on a dated axis show when each input was made, dead ends stop at the iris, outgoing links run nerve → chiasm → LGN layer → radiation → cortex. Hub: four stations left to right (light, retina and nerve, LGN, cortex). Phone: labels down the left, the eye on the right, the pathway turning down the page.
+3. **Neuron**: the entry as one retinal ganglion cell. Inputs are boutons on dendrites, one branch per kind of link; labels on a ring outside the arbor; outputs on the axon's terminals, or a growth cone. Hub: a Cajal-style slice of retina (photoreceptors = sources, bipolar = patterns, ganglion = interfaces, horizontal cells under them all = principles). Phone: the cell stands up, dendrites at the top, the axon running down to its terminals.
+
+Waiting on Arun's pick before `LineageMap` is replaced on `/making` and the entry pages.
 
 ## Close & retro
 
