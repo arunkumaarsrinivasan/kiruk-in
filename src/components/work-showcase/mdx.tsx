@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { SceneId } from "@/data/work-cases";
 import { Spans, Trend } from "./charts";
+import { Clip } from "./Clip";
+import { Part, Wall } from "./media";
 import { ShowcaseScene } from "./ShowcaseScene";
 
 /*
@@ -10,6 +12,9 @@ import { ShowcaseScene } from "./ShowcaseScene";
  *   <Metrics> <Lead/> <Trend/> <Spans/> <Stat/> <Meter/> </Metrics>
  *   <Iterations> <Iteration …>caption</Iteration> … </Iterations>
  *   <Facts role team platform stack when />
+ *
+ * Real material (media.tsx): <Part title>prose</Part>, <Wall of> for a
+ * project's source pages, <Clip> for a recording (it can sit in a Hero).
  *
  * Every number is one we stand behind (docs/resume/MASTER-CAREER.md).
  */
@@ -178,4 +183,4 @@ export function Facts({ role, team, platform, stack, when }: { role: string; tea
   );
 }
 
-export const WORK_MDX = { Hero, Shot, Metrics, Lead, Stat, Meter, Trend, Spans, Iterations, Iteration, Facts };
+export const WORK_MDX = { Hero, Shot, Metrics, Lead, Stat, Meter, Trend, Spans, Iterations, Iteration, Facts, Part, Wall, Clip };

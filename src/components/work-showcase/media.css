@@ -1,0 +1,141 @@
+/* Real material on a case page: prose, recordings, source pictures.
+   The era gives the type and the page colours; the pictures keep their own. */
+
+.wm-part {
+  max-width: 68ch;
+}
+.wm-part__text {
+  margin-top: 12px;
+  font-size: clamp(16px, 1.7vw, 19px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.wm-part__text > * {
+  margin: 0;
+}
+.wm-part__text > * + * {
+  margin-top: 0.9em;
+}
+
+.wm-cap {
+  margin-top: 10px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+/* A recording */
+.wm-clip {
+  margin: 0;
+}
+.wm-clip__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0b0b0b;
+}
+.wm-clip__frame video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.wm-clip__toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  min-width: 64px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.15s ease;
+}
+/* a 44px hit area around a 32px button */
+.wm-clip__toggle::after {
+  position: absolute;
+  inset: -6px;
+  content: "";
+}
+.wm-clip__toggle:active {
+  transform: scale(0.97);
+}
+.wm-clip__toggle:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .wm-clip__toggle:hover {
+    background: rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* The process wall */
+.wm-wall__note {
+  max-width: 68ch;
+  margin: 12px 0 0;
+  font-size: clamp(16px, 1.7vw, 19px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.wm-wall > .wm-clip {
+  margin-top: 20px;
+}
+.wm-wall__grid {
+  display: grid;
+  grid-auto-columns: minmax(220px, 264px);
+  grid-auto-flow: column;
+  gap: clamp(14px, 2vw, 22px);
+  margin: 20px calc(var(--ws-gap, 0px) * -1) 0;
+  padding: 0 var(--ws-gap, 0px) 10px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-padding: 0 var(--ws-gap, 0px);
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+}
+.wm-wall__grid li {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.wm-wall__grid figure {
+  margin: 0;
+}
+.wm-wall__grid a {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #d9d9d9;
+}
+.wm-wall__grid a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.wm-wall__grid img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The reading page lists the same pages as its gallery, right below. */
+.work-read-case .wm-wall__grid {
+  display: none;
+}
+
+/* Real material is never drawn in an era's medium. A scene that carries
+   data-real keeps the product's colours, and the slot's shader stays off it. */
+.ws-ch__pic:has([data-real])::after {
+  content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wm-clip__toggle {
+    transition: none;
+  }
+}

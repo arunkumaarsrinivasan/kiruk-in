@@ -34,7 +34,10 @@ export type SceneId =
   | "sb-research"
   | "sb-portfolio"
   | "sb-system"
-  | "sb-ship";
+  | "sb-ship"
+  | "sb-quick-access"
+  | "sb-student-profile"
+  | "sb-college-profile";
 
 /**
  * Where each project sits on the work map: one sector per place the work

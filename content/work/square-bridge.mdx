@@ -12,11 +12,34 @@ links:
 ---
 
 <Hero layout="pair">
-<Shot scene="sb-ship" title="Placement officer dashboard">Shortlisting from verified profiles, in one place.</Shot>
-<Shot scene="sb-portfolio" title="Portfolio builder">Students build portfolios from verified work.</Shot>
+<Shot scene="sb-quick-access" title="Quick access, rebuilt">The placement officer's home keeps its shortcuts in one panel. Press the plus, choose Add Dashboard, pick a saved one, and it joins the row.</Shot>
+<Clip src="/work/square-bridge/video/quick-access-prototype.mp4" poster="/work/square-bridge/video/quick-access-prototype.jpg" width="920" height="480" label="A screen recording of the quick access panel prototype: four tiles, then three add rows, then a search with one result, then the tiles again.">The prototype recording from the Figma file. The scene beside it is rebuilt from the same component: its sizes, corners, colours and labels.</Clip>
 </Hero>
 
-<Metrics>
+<Part title="What it is">
+Square Bridge is a campus hiring platform in three parts. Students build a profile in Square Link. Placement officers run their college's placements in Square Quest. Recruiters post jobs and shortlist in Square Pick.
+
+I was the subject matter expert and design lead. That meant the UX strategy, one design system for all three parts, and three designers to lead.
+</Part>
+
+<Part title="The problem">
+Placement ran on WhatsApp groups and spreadsheets. An officer posted an opening in a department group, collected names in a sheet, shortlisted by hand, and did it again for every round. Resumes arrived as chat attachments. Matching students to companies was hard, and a poor match let down both sides.
+</Part>
+
+<Wall label="Process" of="square-bridge" note="It started on paper. These are the notebook pages the product was worked out on: who it is for, how each role moves through it, the first screens, the marks.">
+<Clip src="/work/square-bridge/video/sketch-wall.mp4" poster="/work/square-bridge/video/sketch-wall.jpg" width="1280" height="726" label="A slow pan across three rows of notebook sketch pages laid out on a black wall.">The whole wall, panned once. Sixteen of the pages follow, each with what it shows.</Clip>
+</Wall>
+
+<Part title="What was built">
+More than 150 screens in one system. Two of them carry the idea. A student's skills are drawn as a chart, and every point on it opens to the work behind it. A college draws the same chart for each department, so a recruiter can read a department before meeting a single student.
+</Part>
+
+<Hero layout="bento">
+<Shot scene="sb-student-profile" title="Student profile, Square Link">Pick a skill on the chart and the projects that back it open under its name.</Shot>
+<Shot scene="sb-college-profile" title="College profile, Square Quest">Pick a department and the chart redraws to what its students are strong in.</Shot>
+</Hero>
+
+<Metrics label="Outcomes">
 <Lead value="45%" label="more student engagement from the portfolio builder" />
 <Stat value="40%" label="faster candidate discovery for recruiters" />
 <Stat value="35%" label="less workload for placement officers" />
@@ -24,11 +47,5 @@ links:
 <Stat value="150+" label="screens in one design system" />
 <Stat value="200+" label="candidates in research and usability tests" />
 </Metrics>
-
-<Iterations label="More screens">
-<Iteration tag="Roles" when="2023" title="Three roles, one bridge" scene="sb-personas">Student, recruiter and placement officer, each with their own view.</Iteration>
-<Iteration tag="Testing" when="2023" title="200+ candidates" scene="sb-research">Usability tests across all three roles.</Iteration>
-<Iteration tag="System" when="2023" title="One design system" scene="sb-system" best>More than 150 screens, built by a team of three designers.</Iteration>
-</Iterations>
 
 <Facts role="Subject matter expert and design lead" team="Three designers I led, with a Node.js and MongoDB team" platform="Web" stack="Figma, design system, prototyping, usability testing" when="Feb – Jul 2023" />
