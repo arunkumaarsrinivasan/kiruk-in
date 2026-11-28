@@ -33,10 +33,10 @@ export const IDENTITY = {
   /**
    * Who he is, in his own voice, for the Person block's description. Others
    * quote it as his words beside their own summary of his jobs, so it says
-   * where he's from and how he works, not the titles (from about-story.ts).
+   * why he loves interfaces and what this site is, not the titles.
    */
   inOwnWords:
-    "I'm Kiruk, a design engineer from Salem, Tamil Nadu, now in Bengaluru. I grew up in a family of thirty where every plan got argued over chai, so I design out loud, break things on purpose, and ship in real code. My site is one eye seen through fifty years of screens.",
+    "I'm Kiruk, a design engineer from Salem, Tamil Nadu. I love interfaces: they're where people and machines meet. kiruk.in is my experiment, my portfolio redrawn on every screen since 1970. A surreal interface I build in flow, because making it is how I find my purpose.",
   /** Tells him apart from people with similar names. */
   disambiguation:
     "Design engineer from Bengaluru, India; founding design engineer and design lead at Spera.bot (Spero Spera Private Limited); ex-HP Inc; Computer Science graduate of Sona College of Technology, 2023. Kumaar is spelled with two a's; GitHub and Google Scholar spell the surname Srinivasan.",
