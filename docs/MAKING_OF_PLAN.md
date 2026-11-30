@@ -143,6 +143,7 @@ Outcome wanted: the site's best work stops being private plan docs and becomes a
 | 2026-11-10 | **Indexed.** `robots: noindex` removed from `/making`. Sitemap lists the hub, all 17 entries and their markdown twins (35 URLs). Each entry has `/making/<slug>/agent.md` (body as markdown, lineage written out as linked lists, sources), a `text/markdown` alternate, and `TechArticle` JSON-LD whose `mentions` are its lineage; the hub is a `CollectionPage` inside the notebook. `/llms.txt` lists the hub and every entry | User: "Yes, index it" | user, 2026-11-10 |
 | 2026-11-10 | Numbers with one source only (the 471 KB / 16 s shader, 683 KB 2013 medium, 93 twin tests) were left out of the pages | Not re-read in this session; the pages quote only figures checked in the plan docs or the code | self |
 | 2026-11-28 | **Lineage as nerves.** New brief: the map becomes a drawing of the eye and its nerves. Anatomy mapping written under "Lineage as nerves"; three directions (Fundus, Pathway, Neuron) built on `/proto/lineage-nerves` with real data, entry and hub, desktop and phone, 1970 and 2013 | Arun asked for options to choose from; the map is treated as a figure, so the eye-as-page-content rule is not broken | pending user |
+| 2026-11-30 | **Lineage as a pupil.** Round 1 (anatomy: Fundus, Pathway, Neuron) rejected: "its about the pupil style connection with each one". Rebuilt `/proto/lineage-nerves` as one half-circle dial with the pupil on the cut edge, links bundled inside, the focused entry's links fanned through the pupil, two orderings (kind, time) and all ten eras | Arun's references and brief | pending user |
 
 ## Built (batch 1, 2026-11-10)
 
@@ -192,7 +193,37 @@ Rules every direction keeps:
 2. **Pathway**: the eye in section, looking left at what it was made from. Rays cross at the lens and land upside down on the retina, dots on a dated axis show when each input was made, dead ends stop at the iris, outgoing links run nerve → chiasm → LGN layer → radiation → cortex. Hub: four stations left to right (light, retina and nerve, LGN, cortex). Phone: labels down the left, the eye on the right, the pathway turning down the page.
 3. **Neuron**: the entry as one retinal ganglion cell. Inputs are boutons on dendrites, one branch per kind of link; labels on a ring outside the arbor; outputs on the axon's terminals, or a growth cone. Hub: a Cajal-style slice of retina (photoreceptors = sources, bipolar = patterns, ganglion = interfaces, horizontal cells under them all = principles). Phone: the cell stands up, dendrites at the top, the axon running down to its terminals.
 
-Waiting on Arun's pick before `LineageMap` is replaced on `/making` and the entry pages.
+Rejected 2026-11-30 (see the next section).
+
+## Lineage as a pupil (round 2, 2026-11-30)
+
+Arun on round 1: "Its not about eye structure. its about the pupil style connection with each one." He shared five references and asked for a half circle where hovering shows each connection, with density showing how connected things are, in one design that every era can wear. The three anatomy directions (Fundus, Pathway, Neuron) are rejected and deleted from the prototype.
+
+### References: what to take, what to leave
+
+| Reference | Take | Leave |
+|---|---|---|
+| Radial typographic poster (white pupil disc, radial bars, titles set along rays) | A solid pupil at the centre; titles set along their rays; fine radial hairlines round the pupil | Full-circle poster density with no hierarchy |
+| Same poster, close-up | Groups separated by small marks and gaps on the ring; small separators instead of boxes | Unreadable text sizes |
+| Half-circle link diagram (names on an arc, links bundled inside, bars outside) | Half circle; names on the arc; links bundled inside the circle; bars outside the names as a second measure; one highlighted set while the rest stays grey | Rainbow colour per link |
+| Radial instrument with a glowing bundle | A graduated outer ring with ticks; many fine strands in a bundle so that density reads as brightness | A sci-fi HUD laid over everything |
+| Half-circle calendar anchored to one side | The dial cut by the page edge with the centre half visible; time around the arc with month marks; radial stems with dots | The globe photo |
+
+### What the dial is
+
+- **The pupil** sits on the cut edge, half shown. It is where the focused entry's links meet.
+- **The arc** holds every entry, ordered by kind (interfaces, patterns, principles, sources, dead ends) or by when it was made. Picker: "By kind" or "By time". Group names run along the outer scale ring, with a long tick at each group edge.
+- **Each slot** has a mark for its kind (filled dot, square, ring, diamond, cross), a bar of hairlines (one hairline per link, so busy entries read denser and longer), a tick on the scale, and its title set along its ray. Titles are real links.
+- **At rest** every link is drawn as three faint strands bundled through the middle of the dial (by kind: via each group's hub; by time: pulled toward the pupil). Where many links run together the dial gets brighter. That is the density.
+- **Focus** is the page you are on, or whatever you point at or tab to. Every link of the focused entry is drawn as a fan of five strands from its slot into the pupil and out to the other entry. The pupil opens wider the more links the focused entry has. A pulse runs along each link in the direction it was made: from the source to what was made from it. The entry's links are also written out under the dial, by relation (Came from, Built with, Obeys, Seen through, Thrown away / Led to, Used by, Holds for…), with its picture.
+- **Edge type** shows as line style (solid, dashed, dotted, dash-dot, broken), in the legend, and in words in the readout.
+- **Entry page and hub are one component.** The entry page is the same dial with that entry in focus, so every page shows the whole lineage with its own part lit.
+- **Phone:** the dial turns on its side against the left edge, stretched down the page; titles sit in a column on the right with leader curves to their slots.
+- **Reduced motion:** no pulse and no draw-in; the lit links stay bright.
+
+### Per era
+
+The dial uses only the era's tokens (`--text-main`, `--text-muted`, `--accent-color`, `--bg-main`), so all ten eras work with nothing added. An era can turn a few knobs on `.ir`: `--ir-hair` (line weight), `--ir-rest` (how bright links are at rest), `--ir-glow` (a filter on lit links) and `--ir-pupil` (the pupil's fill). Set so far: 1970 phosphor glow; 1981 heavier lines; 2013 hairlines; 2026 a halftone pupil, and lit links in ink because 2026's accent is the page white.
 
 ## Close & retro
 
