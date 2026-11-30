@@ -144,6 +144,7 @@ Outcome wanted: the site's best work stops being private plan docs and becomes a
 | 2026-11-10 | Numbers with one source only (the 471 KB / 16 s shader, 683 KB 2013 medium, 93 twin tests) were left out of the pages | Not re-read in this session; the pages quote only figures checked in the plan docs or the code | self |
 | 2026-11-28 | **Lineage as nerves.** New brief: the map becomes a drawing of the eye and its nerves. Anatomy mapping written under "Lineage as nerves"; three directions (Fundus, Pathway, Neuron) built on `/proto/lineage-nerves` with real data, entry and hub, desktop and phone, 1970 and 2013 | Arun asked for options to choose from; the map is treated as a figure, so the eye-as-page-content rule is not broken | pending user |
 | 2026-11-30 | **Lineage as a pupil.** Round 1 (anatomy: Fundus, Pathway, Neuron) rejected: "its about the pupil style connection with each one". Rebuilt `/proto/lineage-nerves` as one half-circle dial with the pupil on the cut edge, links bundled inside, the focused entry's links fanned through the pupil, two orderings (kind, time) and all ten eras | Arun's references and brief | pending user |
+| 2026-11-30 | **Round 3: watch dial.** Readout box and separate trail removed (trail now on the dial's flat edge); wider pupil with the picture; watch furniture; three directions (Orbits, Bezel, Registers) plus round 2 as baseline; a 60/200-entry scale test | Arun's round-2 notes | pending user |
 
 ## Built (batch 1, 2026-11-10)
 
@@ -224,6 +225,18 @@ Arun on round 1: "Its not about eye structure. its about the pupil style connect
 ### Per era
 
 The dial uses only the era's tokens (`--text-main`, `--text-muted`, `--accent-color`, `--bg-main`), so all ten eras work with nothing added. An era can turn a few knobs on `.ir`: `--ir-hair` (line weight), `--ir-rest` (how bright links are at rest), `--ir-glow` (a filter on lit links) and `--ir-pupil` (the pupil's fill). Set so far: 1970 phosphor glow; 1981 heavier lines; 2013 hairlines; 2026 a halftone pupil, and lit links in ink because 2026's accent is the page white.
+
+## Lineage as a watch dial (round 3, 2026-11-30)
+
+Arun on round 2: no box under the dial; the dial sits at the very bottom of the page and merges with it; the pupil holds the picture and is wider; every part reads like a watch dial; the links still felt sloppy; and it has to hold up with far more entries.
+
+Shared by every direction: the flat edge of the half dial is the bottom of the page and carries the previous / next trail (the separate trail and the readout box are gone). The pupil is wider and holds the focused entry's picture (the era's loader poster when there is none) with its kind, date, title and its links counted by relation; it is a link to that entry. Watch furniture: a railroad track with one tick per entry and a long tick where each kind starts, kind names printed along the track with brackets, applied marks per kind, one hairline per link, a crystal ring and an iris ring round the pupil. A test switch adds made-up entries (60 or 200) to judge scale.
+
+1. **Orbits**: the dial stays still. Each link runs radially down from its two entries to its own orbit and along it; lanes are packed so no two links share a stretch of orbit (short links outside, long ones inside). Pointing anywhere picks the nearest entry. At high counts the arc magnifies round the pointer and only titles with room are written.
+2. **Bezel**: entries on a rotating tape past an index at twelve. Drag, swipe sideways, arrow keys or the crown buttons turn it. The entry at the index (or under the pointer) sends one watch hand to each linked entry; the hand's shape is the kind of link (baton = came from, leaf = built with, skeleton = obeys, arrow = seen through, broken = thrown away). Links off the visible half wait as counts at the two ends. Any number of entries.
+3. **Registers**: a chronograph. Each kind is a sub-dial with one tick per entry and its count; links between kinds run between sub-dials as one strand per pair, thickness by count. One kind at a time spreads over the main dial with titles (picked on the flat edge or by pressing its register); links from it run to the exact tick they reach.
+
+Round 2 is kept in the picker as the baseline.
 
 ## Close & retro
 

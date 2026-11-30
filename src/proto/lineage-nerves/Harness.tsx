@@ -1,42 +1,64 @@
 "use client";
 
 /**
- * Throwaway (/proto/lineage-nerves): the making-of lineage as a pupil dial,
- * on the real reading surface with real data. Pick the entry (or the hub) and
- * the era at the top right. Keys: 1–2 or ←/→ switch how the arc is ordered.
+ * Throwaway (/proto/lineage-nerves): the making-of lineage as a half watch
+ * dial, round 3. Four ways to wear it behind a picker (round 2 kept as the
+ * baseline), on the real reading surface with real data. Top right: the map
+ * (an entry or the hub), the era, and how many entries (the scale test adds
+ * made-up ones). Keys: 1–4 switch direction.
  */
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MAKING_FONT_VARS } from "@/components/making/fonts";
 import { ReadEraSurface } from "@/components/read/ReadEraSurface";
 import { ReadShell, type RailGroup } from "@/components/read/ReadShell";
-import { IrisMap, type Order } from "./Iris";
+import { Bezel } from "./dial/Bezel";
+import { synth, type TrailMap } from "./dial/data";
+import { Orbits } from "./dial/Orbits";
+import { Registers } from "./dial/Registers";
+import { IrisMap } from "./Iris";
 import type { PEdge, PNode } from "./model";
 import "./iris.css";
+import "./dial/dial.css";
 
-const VARIANTS: { name: string; order: Order }[] = [
-  { name: "By kind", order: "kind" },
-  { name: "By time", order: "time" },
+interface DialProps {
+  nodes: PNode[];
+  edges: PEdge[];
+  here?: string;
+  era: string;
+  trail: TrailMap;
+}
+const VARIANTS: { name: string; render: (p: DialProps) => ReactNode }[] = [
+  {
+    name: "Round 2",
+    render: (p) => <IrisMap nodes={p.nodes} edges={p.edges} here={p.here} order="kind" caption="Point at an entry, or tab to it, to send its links through the pupil." />,
+  },
+  { name: "Orbits", render: (p) => <Orbits {...p} /> },
+  { name: "Bezel", render: (p) => <Bezel {...p} /> },
+  { name: "Registers", render: (p) => <Registers {...p} /> },
 ];
 
 const ERAS = ["1970", "1981", "1991", "1995", "1997", "2000", "2003", "2009", "2013", "2026"];
-const CAPTION = "Point at an entry, or tab to it, to send its links through the pupil.";
+const SIZES = [0, 60, 200];
 
-export function Harness({ nodes, edges, rail }: { nodes: PNode[]; edges: PEdge[]; rail: RailGroup[] }) {
-  const [v, setV] = useState(0);
+export function Harness({ nodes, edges, rail, trail }: { nodes: PNode[]; edges: PEdge[]; rail: RailGroup[]; trail: TrailMap }) {
+  const [v, setV] = useState(1);
   const [entry, setEntry] = useState("loader-eye");
   const [era, setEra] = useState("1970");
+  const [size, setSize] = useState(0);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    const vi = (parseInt(q.get("v") ?? "1", 10) || 1) - 1;
+    const vi = (parseInt(q.get("v") ?? "2", 10) || 2) - 1;
     if (vi >= 0 && vi < VARIANTS.length) setV(vi);
     const e = q.get("e");
     if (e && (e === "hub" || nodes.some((n) => n.slug === e))) setEntry(e);
     const er = q.get("era");
     if (er && ERAS.includes(er)) setEra(er);
+    const n = parseInt(q.get("n") ?? "0", 10);
+    if (SIZES.includes(n)) setSize(n);
     setReady(true);
   }, [nodes]);
 
@@ -46,31 +68,34 @@ export function Harness({ nodes, edges, rail }: { nodes: PNode[]; edges: PEdge[]
     url.searchParams.set("v", String(v + 1));
     url.searchParams.set("e", entry);
     url.searchParams.set("era", era);
+    if (size) url.searchParams.set("n", String(size));
+    else url.searchParams.delete("n");
     history.replaceState(null, "", url);
-  }, [v, entry, era, ready]);
+  }, [v, entry, era, size, ready]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (t.closest(".dl, .ir")) return;
       const num = parseInt(e.key, 10);
       if (num >= 1 && num <= VARIANTS.length) setV(num - 1);
-      else if (t.closest(".ir")) return;
-      else if (e.key === "ArrowRight") setV((x) => (x + 1) % VARIANTS.length);
-      else if (e.key === "ArrowLeft") setV((x) => (x - 1 + VARIANTS.length) % VARIANTS.length);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+  const data = useMemo(() => synth(nodes, edges, size), [nodes, edges, size]);
   const here = useMemo(() => nodes.find((n) => n.slug === entry), [nodes, entry]);
   const V = VARIANTS[v];
-  const trail = here ? [{ label: "Read", href: "/notebook" }, { label: "Making", href: "/making" }, { label: here.title }] : [{ label: "Read", href: "/notebook" }, { label: "Making" }];
+  const navTrail = here
+    ? [{ label: "Read", href: "/notebook" }, { label: "Making", href: "/making" }, { label: here.title }]
+    : [{ label: "Read", href: "/notebook" }, { label: "Making" }];
 
   return (
     <>
-      <ReadEraSurface era={era} trail={trail} className={`era-blog-surface read-surface ${MAKING_FONT_VARS}`}>
+      <ReadEraSurface era={era} trail={navTrail} className={`era-blog-surface read-surface ${MAKING_FONT_VARS}`}>
         <ReadShell rail={rail}>
           <article className="read-article" data-blueprint="making-entry">
             <header className="mb-10">
@@ -87,11 +112,11 @@ export function Harness({ nodes, edges, rail }: { nodes: PNode[]; edges: PEdge[]
                   : "This site opens on one eye, seen through ten eras of screens. Every part has its own page, and every page ends in a map of what it came from, what it is built with, what it obeys and what was thrown away to reach it."}
               </p>
             </header>
-            <section className="mk-section mk-wide" aria-labelledby="ir-lineage-h">
-              <h2 id="ir-lineage-h" className="mk-label">
+            <section className="mk-section mk-wide" aria-labelledby="dl-lineage-h">
+              <h2 id="dl-lineage-h" className="mk-label">
                 Lineage
               </h2>
-              <IrisMap key={`${v}-${entry}`} nodes={nodes} edges={edges} here={here?.slug} order={V.order} caption={CAPTION} />
+              <div key={`${v}-${entry}-${size}`}>{V.render({ nodes: data.nodes, edges: data.edges, here: here?.slug, era, trail })}</div>
             </section>
           </article>
         </ReadShell>
@@ -119,6 +144,16 @@ export function Harness({ nodes, edges, rail }: { nodes: PNode[]; edges: PEdge[]
             ))}
           </select>
         </label>
+        <label>
+          <span>Entries</span>
+          <select value={size} onChange={(e) => setSize(Number(e.target.value))}>
+            {SIZES.map((x) => (
+              <option key={x} value={x}>
+                {x ? `${x} (test)` : `${nodes.length} (real)`}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       <Picker names={VARIANTS.map((x) => x.name)} current={v} onPick={setV} />
@@ -127,7 +162,6 @@ export function Harness({ nodes, edges, rail }: { nodes: PNode[]; edges: PEdge[]
 }
 
 function Picker({ names, current, onPick }: { names: string[]; current: number; onPick: (i: number) => void }) {
-  const nav = useRef<HTMLElement>(null);
   const items = useRef<(HTMLButtonElement | null)[]>([]);
   const [box, setBox] = useState({ w: 0, x: 0 });
   const [ready, setReady] = useState(false);
@@ -145,7 +179,7 @@ function Picker({ names, current, onPick }: { names: string[]; current: number; 
     return () => cancelAnimationFrame(id);
   }, []);
   return (
-    <nav ref={nav} className="proto-picker" aria-label="Prototype variants" data-ready={ready ? "" : undefined}>
+    <nav className="proto-picker" aria-label="Prototype variants" data-ready={ready ? "" : undefined}>
       <span className="proto-picker-highlight" aria-hidden="true" style={{ width: box.w, transform: `translateX(${box.x}px)` }} />
       {names.map((n, i) => (
         <button
