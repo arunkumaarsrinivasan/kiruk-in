@@ -128,6 +128,62 @@ Outcome wanted: Read stops being one list with a section bolted on and becomes a
 | 2026-11-28 | **Read home is the wheel.** `/notebook` renders `ReadWheel` (`src/components/read/wheel/`) instead of `ReadHome`. One card file of all 45 pages, two distances behind a "Wheel · Step in" switch (top left; Step in by default; the reader's choice kept in localStorage `kiruk-read-distance`, `?z=0|1` by address). Step in: rim past a fixed mark at three o'clock, names along it, an inner ring with the shelves and their kinds lettered on the circle, the card at the mark as a round disc (circle picture, title on the top arc, place/kind/time on the bottom arc, a tick ring of the whole file) with its summary and Open it left-aligned under it. Wheel: the whole file, drawn by `WheelArt` from the look saved in the wheel lab (`look.json`, Scale mode, seed 1751007002), the same round card in its middle, the summary left-aligned at the side. Scroll turns it; typing searches (match counts per shelf on the ring); `?q=` arrives as the search; `#life`/`#making`/`#work`/`#skills` turn it to that shelf. Every page is a real link in the markup. Data: `src/lib/content/read/wheel.ts` (`getReadWheel`, over `directory.ts`). One class prefix, `rw-` | User, across rounds on /proto/read-home: chose Wheel over Front page, Index, Paths, Ring, Dial and Drum; saved the look in /lab/wheel; "keep wheel and step in", "remove the list", "rounded images and circular shaped words", "keep this left aligned and I need to implement this in codebase" | user, 2026-11-28 |
 | 2026-11-28 | The wheel breaks three earlier Read-home rules on purpose: it is a visual metaphor (a round card file), it has no rail, and "Find" plus the switch are the only chrome. Rule 1 (no metaphors) still holds for reading pages | User asked for the card-file wheel by name and for the rail and title to go | user, 2026-11-11 |
 | 2026-11-28 | Left on purpose: `ReadHome.tsx` is no longer rendered by `/notebook` (the prototype still shows it as "Now"); the Feed and For-assistants links from its masthead are not on the wheel; the 45 page names on the big ring stay along their radius (bent round the circle they get ~40 px each). /proto/read-home and /lab/wheel stay and import the real files | Scope; waiting on the user before deleting the prototype | self |
+| 2026-11-30 | Audit written (below) and three directions for reading pages built at `/proto/read-rework` (Rail, Rim, Book, beside Now). No real page touched. Arun was not asked "what bothers you most" first: the audit made the pain plain (home and pages are two worlds; four page heads; phone loses all in-page navigation; 2026 accent invisible), and he picks better from real options | Brief, 2026-11-30: "rework on the read whole session" | pending user |
+
+## Audit, 2026-11-30 (before the Read rework)
+
+Looked at on the dev server (port 3066) in 1970 and 2013, at 1440 × 900 and 375 × 812: the Read home (both distances), the essay, `/making` and `/making/loader-eye`, `/practice/how-i-work`, `/skills/eye-ideation`. `/work/<id>/read` could not be opened in this worktree: the page imports `sharp`, whose Windows binary fails to load here (`ERR_DLOPEN_FAILED`) and takes the dev server down. That is the environment, not Read; the work pages were read from code.
+
+### What reads badly
+
+- **The essay and the making-of are set in two different text faces in 1970.** The essay body is VT323 at 20 px; a making entry's body is IBM Plex Mono at 20 px. Same section, same era, two voices. The essay's lede is VT323 at 18 px in green at 62 % opacity, the faintest text on the page, under a 42 px title; a making title is 60 px.
+- **Rail section names wrap to three lines.** The rail is 12.5 rem wide and the skill and making headings are long ("Ten ways of seeing, cut by a blink", "The craft bar (what "wow" meant every time)"). The rail turns into a stack of fragments with a number at the end of each.
+- **The essay's header floats.** Date at the far right of the title row, a shuffle icon in front of the title, "agent.md / substack" pinned to the far right edge of the window, away from everything else.
+
+### What is inconsistent
+
+- **The home and the pages are two different worlds.** The wheel has no rail and no title; every page has a docs rail and no wheel. Opening a card drops the reader from a round card file into a left-rail docs site with nothing carried across (not the disc, not the position on the rim, not the shelf colour).
+- **Four page heads, four shapes.** Essay: icon + title, lede, date on the right. Making: eyebrow (READ / MAKING / INTERFACE), title, a meta line, a lede with a left rule. Practice: eyebrow, title, a large muted pitch, meta, a draft box. Skill: eyebrow, title in the code face, meta with a file path. The navbar trail repeats the eyebrow on making pages.
+- **The making hub is boxed.** Every entry is a bordered card and "Start with the eye" is a bordered button. Rule 2 of the read-directory skill ("no boxes") holds everywhere else.
+- **The era only changes colour and face.** 2013 Read is Helvetica on pale grey with a blue accent: it could be any docs template. Nothing in it is 2013's own interface (components, tokens, a kit). The brief says era pages wear the era's interface; today only 1970 does, and only because its colour and face are strong. 2013's essay also shows the "Best experienced in 1970" notice above the title.
+- **Margin notes appear on one page only.** The essay has a hand-lettered note in the right margin; no other page uses the margin at all, so the "rail, column, margin" frame is in practice rail + column.
+
+### What breaks on phone (375 px)
+
+- **The wheel's page name runs off the screen** ("Variation in life that keeps me al…", no ellipsis), and the summary under the disc sits behind the era bar at the bottom.
+- **The rail becomes two wrapped lines of shelf names** above every page (92 px), then a further ~150 px of empty space before the essay's title. "On this page" and the shelf's other pages disappear, so a phone reader has no way to jump inside a long page (the loader-eye entry is 12,300 px tall at 1440) and no next page until the very end.
+- **The essay title is indented by its shuffle icon,** so it wraps to three lines in a column that leaves a third of the width empty; the lede wraps to four lines of four words.
+- **Feed / agent.md / Substack sit under the era bar** at the bottom edge.
+- **Meta lines stack one item per line** on making pages (made, author, link: three lines for one fact row).
+
+### What feels generic
+
+- The light eras: a left rail with counts, a 46 rem column, a muted lede with a left rule. It is the docs layout every docs site has. The work and the eye are the only things that make Read this site's.
+- "Linked to 14 entries ↓", "Start with the eye", "Open it →": the links say where they go, not why a reader would want to.
+- The shelves' counts (Life 1, Making 17, Work 14, Skills 13) lead the rail. A count of one says "empty shelf" louder than it says "an essay".
+
+### Broken in one era
+
+- **2026's accent is invisible on Read.** `--read-accent` falls back to `--accent-color`, which 2026 sets to `#f4f3f0` for its black lids; on the `#fafafa` page every kicker, count, current rail item and live link disappears.
+
+### Rework directions (prototype, 2026-11-30)
+
+At `/proto/read-rework` (noindex, not in the sitemap; dev port 3066 in the `read-rework-678b73` worktree). A picker at the top switches **Now · Rail · Rim · Book** (keys 1–4). `?p=` picks the page: `essay`, `eye` (long, 8 sections), `phosphor`, `calm`, `work` (practice), `skill` (tables, long headings). Links between those six stay inside the prototype; any other page opens at its real address. Era comes from the site's own era ruler. All three share one fix set from this audit: one page head for every kind (kicker, title, lede in the text colour, one fact line), one body face per era (`--font-main`), and an accent that is readable in 1970 and 2026.
+
+| # | Direction | What it does | Keeps rail / column / margin? | Phone | Its cost |
+|---|---|---|---|---|---|
+| 1 | Rail | Rail = where you are (Read / shelf / page) and the sections as a reading line that fills as you read; the shelf's other pages fold under one toggle. Margin = live linkage: the Read pages the section you are in links to, else the page's typed links, else the next page | Keeps all three, each with one job | One line under the navbar (shelf, section, n/8, progress); tap opens a sheet with sections, links and the shelf | The most familiar: it is still a docs layout, only a good one |
+| 2 | Rim | The rail becomes a slice of the wheel: every Read page on an arc at the left edge, shelves lettered inside it, the current page opened out into its sections. Reading turns the rim so the mark points at your section; wheel over it to look along it. Head = the wheel's round card (picture in a circle, sections as its tick ring) | Replaces the rail with the rim; no margin | The rim lies along the top under the lid: ticks, the mark, one label; drag it sideways | A visual metaphor on reading pages (rule 1 allowed it only on the home); the rim's names are small |
+| 3 | Book | No rail, no margin. One centred column, the same on phone and desk. Every Read page numbered across shelves (01–45, the wheel's order); a running head says number, shelf, section and progress, and opens the contents (all of Read, current page opened into sections, find). A page ends on the next one's opening; `]` / `[` turn, `C` opens contents | Replaces both: one column | Identical; contents are full screen | Linkage moves to the end of the page; no "where am I" at a glance beyond one line |
+
+Not solved by any of the three: the era still changes only colour, face and pointer. Giving a light era its own reading interface (2013 as components, for example) is a separate axis and a separate round.
+
+### What already works
+
+- One directory feeds the wheel, the rail and search; nothing is hand-listed.
+- The 1970 phosphor read is strong and calm, and the tube arrow works as the pointer.
+- The lineage map and hover previews carry the linkage; prev/next exist.
+- No sideways scroll at 375 on any page checked.
 
 ## Close & retro
 
