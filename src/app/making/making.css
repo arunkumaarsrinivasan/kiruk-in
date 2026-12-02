@@ -50,10 +50,13 @@
 /* ---------- figures ---------- */
 
 .mk-fig { margin-block: 1.75rem; }
-/* a picture is not boxed: it sits on the page, separated by space (read-directory rule 2) */
+/* a picture keeps its era's frame: a print laid on the page (2026-12-03) */
 .mk-frame {
   position: relative;
   display: block;
+  padding: 0.25rem;
+  border: 2px solid var(--border-color);
+  background: var(--bg-card);
 }
 .mk-frame img { display: block; width: 100%; height: auto; }
 .mk-fig figcaption,
@@ -84,7 +87,7 @@
 }
 .mk-pair .mk-fig { margin: 0; }
 
-.mk-frame--grid svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mk-frame--grid svg { position: absolute; inset: 0.25rem; width: calc(100% - 0.5rem); height: calc(100% - 0.5rem); }
 .mk-frame--grid .g1 { stroke: rgba(255, 255, 255, 0.2); stroke-width: 0.6; }
 .mk-frame--grid .g5 { stroke: rgba(255, 255, 255, 0.55); stroke-width: 0.9; }
 .mk-frame--grid .gi { fill: none; stroke: var(--accent-color); stroke-width: 2; }

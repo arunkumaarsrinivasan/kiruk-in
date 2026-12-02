@@ -23,6 +23,7 @@ import { ReadCursor } from "@/components/read/ReadCursor";
 import * as fx from "./fx";
 import { Island, type Flow, type How } from "./Island";
 import { SCORES } from "./scores";
+import { useFigures } from "@/components/read/figures/figures";
 import { lidBottom, midLine, navBottom, two, useSpy } from "./util";
 import "./eye.css";
 import "./fx.css";
@@ -665,6 +666,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   const focus = useFixation(view !== "globe", lesson.block, layout);
   const [browse, setBrowse] = useState({ l: 0, r: 0 });
   const rimDrag = useRimDrag(setBrowse);
+  useFigures(pageKey);
 
   const setHow = useCallback(
     (h: How) => {

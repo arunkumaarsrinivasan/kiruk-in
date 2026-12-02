@@ -1,0 +1,186 @@
+/*
+ * Read figures (index.tsx). Every colour and face is the era's: the body face
+ * for everything, the heading face for the numbers, the accent for what matters.
+ * Lines are 1px in the text colour at low strength; nothing is framed.
+ */
+
+.rf {
+  --rf-line: color-mix(in oklch, var(--text-main) 24%, transparent);
+  --rf-faint: color-mix(in oklch, var(--text-main) 12%, transparent);
+  --rf-accent: var(--read-accent, var(--accent-color));
+  --rf-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  max-width: min(var(--read-measure, 40rem), 100%);
+  margin: 2.75em 0;
+  font-family: var(--font-main);
+  font-size: calc(var(--read-size, 1.125rem) * 0.94);
+  line-height: 1.5;
+  color: var(--text-main);
+  text-shadow: none;
+}
+.rf--wide { max-width: min(46rem, 100%); }
+.rf ol,
+.rf ul { margin: 0; padding: 0; list-style: none; }
+
+/* the title: a label set before the figure, in the heading face, sentence case */
+.rf-title {
+  margin: 0 0 1.1em;
+  font-family: var(--font-heading);
+  font-size: calc(1em * var(--read-display, 1));
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-main);
+}
+
+/* a note under a label: the text colour, softened, never mono */
+.rf-note { display: block; margin-top: 0.15em; color: var(--text-muted); text-wrap: pretty; }
+.rf-note p,
+.rf .mdx-p { margin: 0 !important; max-width: none !important; font-size: inherit !important; line-height: inherit !important; color: inherit !important; }
+
+/* ---------- timeline ---------- */
+
+/* one grid for the whole timeline, so the dates take only the width of the longest */
+.rf-tl { display: grid; grid-template-columns: 1.5em fit-content(11em) minmax(0, 1fr); column-gap: 1em; }
+.rf-tl__item {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding-bottom: 1.15em;
+}
+.rf-tl__item:last-child { padding-bottom: 0; }
+.rf-tl__item:not(:has(.rf-tl__when)) .rf-tl__what { grid-column: 2 / -1; }
+/* the line runs from this dot to the next one */
+.rf-tl__item:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(0.75em - 0.5px);
+  top: calc(0.75em + 7px);
+  bottom: calc(7px - 0.75em);
+  width: 1px;
+  background: var(--rf-line);
+  transform-origin: top;
+}
+.rf-tl__dot {
+  justify-self: center;
+  align-self: start;
+  width: 7px;
+  height: 7px;
+  margin-top: calc(0.75em - 3.5px);
+  border-radius: 50%;
+  background: var(--text-main);
+}
+.rf-tl__when { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rf-tl__label { display: block; text-wrap: pretty; }
+.rf-tl__item[data-state="now"] .rf-tl__dot { background: var(--rf-accent); box-shadow: 0 0 0 4px color-mix(in oklch, var(--rf-accent) 22%, transparent); }
+.rf-tl__item[data-state="now"] .rf-tl__label { font-weight: 600; }
+.rf-tl__item[data-state="now"] .rf-tl__when { color: var(--rf-accent); }
+.rf-tl__item[data-state="next"] .rf-tl__dot { background: transparent; box-shadow: inset 0 0 0 1px var(--text-muted); }
+.rf-tl__item[data-state="next"] .rf-tl__label { color: var(--text-muted); }
+@media (max-width: 40rem) {
+  .rf-tl { grid-template-columns: 1.5em minmax(0, 1fr); }
+  .rf-tl__when { grid-column: 2; font-size: 0.9em; }
+  .rf-tl__what { grid-column: 2; }
+}
+
+/* ---------- steps ---------- */
+
+.rf-steps { display: grid; gap: 1.5em; }
+.rf-step {
+  display: grid;
+  grid-template-columns: 2.25em minmax(0, 1fr);
+  column-gap: 0.6em;
+}
+.rf-step__n {
+  grid-row: span 2;
+  font-family: var(--font-heading);
+  font-size: calc(1.6em * var(--read-display, 1));
+  font-weight: 400;
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.rf-step__head { font-family: var(--font-heading); font-size: calc(1em * var(--read-display, 1)); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.rf-step__body { margin-top: 0.3em; color: color-mix(in oklch, var(--text-main) 82%, transparent); text-wrap: pretty; }
+.rf-step[data-state="now"] .rf-step__n { color: var(--rf-accent); }
+.rf-step[data-state="now"] .rf-step__head { color: var(--rf-accent); }
+.rf-step[data-state="next"] { color: var(--text-muted); }
+
+/* ---------- stats ---------- */
+
+.rf-stats { display: grid; gap: 1.75em 2em; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.rf-stats[data-n="4"] { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.rf-stat { display: flex; flex-direction: column; }
+.rf-stat__value {
+  font-family: var(--font-heading);
+  font-size: calc(clamp(2rem, 1.4rem + 1.6vw, 2.75rem) * var(--read-display, 1));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rf-stat__value { position: relative; }
+.rf-stat__value[data-counting] { color: transparent !important; }
+.rf-count { position: absolute; left: 0; top: 0; }
+.rf-stat__label { margin-top: 0.45em; color: var(--text-muted); line-height: 1.4; text-wrap: pretty; }
+.rf-stat[data-state="now"] .rf-stat__value { color: var(--rf-accent); }
+.rf-stat[data-state="now"] .rf-stat__label { color: var(--text-main); }
+
+/* ---------- table ---------- */
+
+.rf-table__scroll { overflow-x: auto; }
+.rf-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rf-table th,
+.rf-table td { padding: 0.6em 1.25em 0.6em 0; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--rf-faint); }
+.rf-table thead th { padding-top: 0; font-weight: 600; color: var(--text-muted); border-bottom-color: var(--rf-line); }
+.rf-table tbody th { font-weight: 400; color: var(--text-main); }
+.rf-table td { color: var(--text-main); }
+.rf-table tr > :last-child { padding-right: 0; }
+
+/* ---------- tree ---------- */
+
+.rf-tree__list .rf-tree__list { margin-left: 0.45em; }
+.rf-tree__node { position: relative; padding-top: 0.6em; }
+.rf-tree__list .rf-tree__list > .rf-tree__node { padding-left: 1.5em; }
+/* each child hangs from its parent: down, then across */
+.rf-tree__list .rf-tree__list > .rf-tree__node::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1em;
+  height: calc(0.6em + 0.75em);
+  border-left: 1px solid var(--rf-line);
+  border-bottom: 1px solid var(--rf-line);
+  border-bottom-left-radius: 4px;
+}
+.rf-tree__list .rf-tree__list > .rf-tree__node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--rf-line);
+}
+.rf-tree__list:not(.rf-tree__list .rf-tree__list) > .rf-tree__node:first-child { padding-top: 0; }
+.rf-tree__label { display: block; }
+.rf-tree__node[data-state="now"] > .rf-tree__label { font-weight: 600; color: var(--rf-accent); }
+
+/* ---------- inside the eye: each figure is drawn as it reaches the middle (figures.ts) ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rf[data-rf="armed"] .rf-tl__item::before { transform: scaleY(0); }
+  .rf[data-rf="armed"] :is(.rf-tl__dot, .rf-tl__when, .rf-tl__what, .rf-step, .rf-stat__label, .rf-table tbody tr, .rf-tree__node) { opacity: 0; }
+  .rf[data-rf="armed"] .rf-tl__dot { transform: scale(0.2); }
+  .rf[data-rf="armed"] :is(.rf-step, .rf-table tbody tr) { transform: translateY(6px); }
+
+  .rf[data-rf="seen"] .rf-tl__item::before { transition: transform 420ms var(--rf-ease) calc(var(--i, 0) * 140ms + 120ms); }
+  .rf[data-rf="seen"] .rf-tl__dot { transition: opacity 200ms ease-out calc(var(--i, 0) * 140ms), transform 320ms var(--rf-ease) calc(var(--i, 0) * 140ms); }
+  .rf[data-rf="seen"] :is(.rf-tl__when, .rf-tl__what) { transition: opacity 360ms ease-out calc(var(--i, 0) * 140ms + 60ms); }
+  .rf[data-rf="seen"] :is(.rf-step, .rf-table tbody tr) { transition: opacity 420ms ease-out calc(var(--i, 0) * 110ms), transform 520ms var(--rf-ease) calc(var(--i, 0) * 110ms); }
+  .rf[data-rf="seen"] .rf-stat__label { transition: opacity 420ms ease-out calc(var(--i, 0) * 90ms + 200ms); }
+  .rf[data-rf="seen"] .rf-tree__node { transition: opacity 360ms ease-out calc(var(--i, 0) * 160ms); }
+}
+
+/* 1970's heading face is a terminal face with no bold: weight would only smear it */
+[data-era-surface="1970"] :is(.rf-title, .rf-step__head, .rf-stat__value) { font-weight: 400; }

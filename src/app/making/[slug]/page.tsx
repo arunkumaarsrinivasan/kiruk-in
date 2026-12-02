@@ -72,7 +72,7 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
   const head = (
     <>
       <p className="mk-label mk-crumb mb-3">
-        <Link href="/notebook">Read</Link> / <Link href={MAKING_PATH}>Making</Link> / {KIND_LABEL[fm.kind]}
+        <Link href={MAKING_PATH}>Making</Link> · {KIND_LABEL[fm.kind]}
       </p>
       <h1
         className="era-blog-title mb-4 text-4xl leading-[1.08] md:text-6xl"
@@ -95,8 +95,8 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
         ) : null}
       </div>
       <p
-        className="era-lede border-l pl-4 text-lg leading-relaxed text-pretty md:text-xl"
-        style={{ borderColor: "var(--text-main)", color: "var(--text-muted)" }}
+        className="era-lede text-lg leading-relaxed text-pretty md:text-xl"
+        style={{ color: "var(--text-muted)" }}
       >
         {fm.tldr}
       </p>

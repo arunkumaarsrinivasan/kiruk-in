@@ -511,9 +511,8 @@
 :is(.read-main, .read-article) .mdx-a { text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in oklch, currentColor 45%, transparent); }
 :is(.read-main, .read-article) .mdx-a:hover { text-decoration-color: currentColor; opacity: 1; }
 
-/* no boxes (read-directory rule 2): pictures sit on the page; code is tinted, not framed; tables keep only their row lines */
-:is(.read-main, .read-article) .mdx-img,
-.era-blog-surface :is(.read-main, .read-article, .eye-read) .era-photo span.block { border: 0; padding: 0; background: none; }
+/* no boxes around text (read-directory rule 2): code is tinted, not framed; tables keep only their row lines.
+   Pictures keep their era's frame: a print on the page, the way each era framed a picture (2026-12-03). */
 :is(.read-main, .read-article) .mdx-code { border: 0; padding: 0 0.2em; background: color-mix(in oklch, var(--text-main) 9%, transparent); }
 :is(.read-main, .read-article) .mdx-pre { border: 0; border-left: 1px solid color-mix(in oklch, var(--text-main) 22%, transparent); }
 :is(.read-main, .read-article) .mdx-table th,
@@ -535,3 +534,43 @@
   :is(.read-main, .read-article) .mdx-p { hyphens: auto; }
   [data-era-surface="1970"] :is(.read-main, .read-article) .mdx-p { hyphens: manual; }
 }
+
+/* ---------- the reading redesign (2026-12-03, docs/READ_EYE_PLAN.md "Reading redesign") ----------
+ * Labels are words, not codes: no capitals, tracking, slashes or section numbers inside the eye.
+ * The page's own figures are components/read/figures; mdxcn's text-drawn ones stay outside Read.
+ */
+[data-rr] :is(.read-kicker, .rr-head .mk-label, .rr-body .mk-label, .mk-gen .mk-label) {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+[data-rr] .rr-head .mk-crumb a { color: var(--text-main); }
+/* the lede is the page's subtitle: larger, softer, no rule beside it */
+[data-rr] .rr-head :is(.era-lede, .read-page-lede) {
+  max-width: 34em;
+  margin-top: 1.25rem;
+  border: 0;
+  padding-left: 0;
+  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.45;
+  color: color-mix(in oklch, var(--text-main) 68%, transparent) !important;
+  text-wrap: pretty;
+}
+/* the end of a page: its parts are headed like sections, with no second rule under the first */
+[data-rr] .rr-end .mk-section { margin-top: 2.5rem; padding-top: 0; border-top: 0; }
+[data-rr] .rr-end .mk-section > .mk-label:not(.mk-map *) {
+  font-family: var(--font-heading);
+  font-size: calc(1.375rem * var(--read-display, 1));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text-main);
+}
+[data-rr] .mk-sources li { border-bottom-color: color-mix(in oklch, var(--text-main) 14%, transparent); }
+/* the four generations: the name leads, the date is a quiet line above it */
+[data-rr] .mk-gen { border-top-color: color-mix(in oklch, var(--text-main) 14%, transparent); }
+/* inside the eye nothing reaches past the column onto the rims: the lineage map at the end included */
+[data-rr] .rr-end .mk-wide { width: auto; margin-inline: 0; }
