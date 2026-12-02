@@ -3,9 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MAKING_MDX } from "@/components/making/mdx";
 import "@/app/making/making.css";
-import { ReadSurface } from "@/components/read/ReadSurface";
+import { EyeSurface } from "@/components/read/eye/EyeSurface";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
-import { readRail, sectionsOf } from "@/lib/content/read/rail";
+import { sectionsOf } from "@/lib/content/read/rail";
 import { getSkill, getSkills, skillToMdx } from "@/lib/content/skills";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -45,11 +45,14 @@ export default async function SkillPage({ params }: { params: Params }) {
   const hub = name === "eye-loader-system";
 
   return (
-    <ReadSurface
+    <EyeSurface
       trail={[{ label: "Read", href: "/notebook" }, { label: "Skills", href: "/notebook#skills" }, { label: skill.name }]}
-      rail={readRail({ shelf: "skills", href: skill.href, sections: sectionsOf(mdx) })}
-      blueprint="skill"
-    >
+      pageKey={`skill-${skill.name}`}
+      here={skill.href}
+      title={skill.name}
+      sections={sectionsOf(mdx)}
+      bodyClass="read-skill"
+      head={
       <header className="read-page-head">
         <p className="read-kicker">Skill{hub ? " · the hub: read first" : ""}</p>
         <h1 className="read-page-title read-page-title--code">{skill.name}</h1>
@@ -68,7 +71,9 @@ export default async function SkillPage({ params }: { params: Params }) {
           </li>
         </ul>
       </header>
-      <div className="read-skill">{body}</div>
-    </ReadSurface>
+      }
+    >
+      {body}
+    </EyeSurface>
   );
 }

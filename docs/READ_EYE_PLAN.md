@@ -207,6 +207,17 @@ Arun: "cool. apply this in the codebase and add draggable for the left and right
 
 Checked, 1970: the four pages at 1440 and 375 px; a real drag on the left rim; voice found where a take exists, browser voice where not; other making pages still on the rail. Not checked: the other eras, and how it sounds.
 
+## Roll-out, all of Read (2026-12-02)
+
+Arun, seeing an essay still on the rail: "why did we not apply that in this and other pages", then "Yes, all Read pages".
+
+- Every making-of entry, practice page and skill page is read inside the eye (`EyeSurface`; the `EYE_PAGES` list is gone). Notebook essays too, through `EyeRead` in `bare` mode: the essay keeps its own head, body and foot, `NotebookReaderBody`/`NotebookShell` mark its sheet as the body (`data-rr-body`, `rr-body`), and its own contents ticker is hidden because the right rim is the contents.
+- Pages without lineage get the next page on their shelf on the right rim.
+- Still on the rail: spread or fit-to-height essays (none today) and the work cases `/work/<id>/read` (out of bounds for this work).
+- The essay photo frame (`Sketch`, `.era-photo`) lost its box like the other pictures.
+
+Checked: an essay (1970, 2013, phone), a practice page, a skill page, a making page; no console errors, no sideways scroll on the phone.
+
 ## Next: the reading layer (research 2026-12-02, `docs/READ_MDX_RESEARCH.md`)
 
 Arun: "we need to make use of this MDX the best way possible … current design and the readability need to improve … I saw mdxcn but we need to show a better way with customisation that resonates with my ideology … research how we can improve the design and make better design on that next".
@@ -274,3 +285,4 @@ Left for later: the /making hub's cards, era-change transitions on every paragra
 | 2026-12-02 | Roll-out batch 1: four making pages on the eye (real code in `src/components/read/eye/`); rims draggable; the lesson is `/making/inside-the-loader-eye`, the real loader-eye page kept | Arun: "apply this in the codebase and add draggable"; making first, keep both | user, 2026-12-02 |
 | 2026-12-02 | Default on real pages: Read + Page (the prototype defaulted to Listen) | A real page opens still; nothing plays or moves until asked | self |
 | 2026-12-02 | Readability fixes on every Read page (measure per era, body size, lists, h3, glow, boxes, label floor) | Arun: "start this readability in this chat" | user, 2026-12-02 |
+| 2026-12-02 | Every Read page on the eye (making, practice, skills, notebook essays); work cases and spread essays keep the rail | Arun: "Yes, all Read pages" | user, 2026-12-02 |

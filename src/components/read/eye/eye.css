@@ -316,3 +316,6 @@ html:has([data-flow="steps"]) { scroll-snap-type: y proximity; }
 .gl-arc li > a { touch-action: none; -webkit-user-drag: none; user-select: none; }
 html[data-rim-drag],
 html[data-rim-drag] * { cursor: grabbing !important; user-select: none; }
+
+/* a notebook essay brings its own contents ticker; inside the eye the right rim is the contents */
+.eye-read .era-toc { display: none; }

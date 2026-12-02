@@ -3,10 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MAKING_MDX } from "@/components/making/mdx";
 import "@/app/making/making.css";
-import { ReadSurface } from "@/components/read/ReadSurface";
+import { EyeSurface } from "@/components/read/eye/EyeSurface";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
 import { getPracticeEntries, getPracticeEntry, practice } from "@/lib/content/practice";
-import { readRail, sectionsOf } from "@/lib/content/read/rail";
+import { sectionsOf } from "@/lib/content/read/rail";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 /** A practice page on Read's Work shelf: how the work is done (docs/READ_DIRECTORY_PLAN.md). */
@@ -44,11 +44,13 @@ export default async function PracticePage({ params }: { params: Params }) {
   const path = practice.route(entry.slug);
 
   return (
-    <ReadSurface
+    <EyeSurface
       trail={[{ label: "Read", href: "/notebook" }, { label: "Work", href: "/notebook#work" }, { label: fm.title }]}
-      rail={readRail({ shelf: "work", href: path, sections: sectionsOf(entry.body) })}
-      blueprint="practice"
-    >
+      pageKey={entry.slug}
+      here={path}
+      title={fm.title}
+      sections={sectionsOf(entry.body)}
+      head={
       <header className="read-page-head">
         <p className="read-kicker">Work · How I work</p>
         <h1 className="read-page-title">{fm.title}</h1>
@@ -66,7 +68,9 @@ export default async function PracticePage({ params }: { params: Params }) {
           </p>
         ) : null}
       </header>
+      }
+    >
       {body}
-    </ReadSurface>
+    </EyeSurface>
   );
 }

@@ -22,7 +22,7 @@ Read is everything on kiruk.in written to be read. It is a small library: **shel
 
 ## The layout
 
-- **Inside the eye (rolling out since 2026-12-02).** Pages listed in `EYE_PAGES` (`src/components/read/eye/EyeSurface.tsx`) are read inside the eye instead of the rail: rims on both sides, the lid control (Read / Scroll / Listen, Page / Steps). Rules for that layout and for lessons: skill `read-lesson`. Everything below still holds for the rest.
+- **Every Read page is read inside the eye (since 2026-12-02)**: making-of entries, practice and skill pages through `EyeSurface` (`src/components/read/eye/`), notebook essays through `EyeRead` in `bare` mode (the essay keeps its own head, body and foot; `NotebookReaderBody eye` marks its sheet as the body). Rims on both sides, the lid control (Read / Scroll / Listen, Page / Steps). Exceptions that keep the rail: spread or fit-to-height essays (pages side by side), and the work cases at `/work/<id>/read` (not this skill's to change). Rules for the eye and for lessons: skill `read-lesson`. The rail notes below describe those exceptions and the Read home.
 
 - **Rail** (`ReadShell`): Read and the shelves with counts; then "On this page", the page's `##` headings numbered 01…, ids from `github-slugger` so they match `rehype-slug`; then the other pages on this shelf. On phones only the shelves stay.
 - **Column**: prose at a 46rem measure; pictures, figures, maps and the lineage take the full column (`.read-article > …` in `read.css`).

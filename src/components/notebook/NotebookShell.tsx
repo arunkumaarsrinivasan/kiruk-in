@@ -15,17 +15,21 @@ export function NotebookShell({
   className = '',
   children,
   style,
+  eye,
 }: {
   view: NotebookView
   className?: string
   children: React.ReactNode
   style?: React.CSSProperties
+  /** The eye reads this sheet (components/read/eye): mark it as the page's body. */
+  eye?: boolean
 }) {
   return (
     <div
       className={`${notebookViewClassName(view)} ${className}`.trim()}
       style={style}
       {...notebookViewDataAttrs(view)}
+      {...(eye ? { 'data-rr-body': '' } : {})}
     >
       {children}
     </div>

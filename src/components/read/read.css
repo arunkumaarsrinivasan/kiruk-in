@@ -512,7 +512,8 @@
 :is(.read-main, .read-article) .mdx-a:hover { text-decoration-color: currentColor; opacity: 1; }
 
 /* no boxes (read-directory rule 2): pictures sit on the page; code is tinted, not framed; tables keep only their row lines */
-:is(.read-main, .read-article) .mdx-img { border: 0; padding: 0; background: none; }
+:is(.read-main, .read-article) .mdx-img,
+.era-blog-surface :is(.read-main, .read-article, .eye-read) .era-photo span.block { border: 0; padding: 0; background: none; }
 :is(.read-main, .read-article) .mdx-code { border: 0; padding: 0 0.2em; background: color-mix(in oklch, var(--text-main) 9%, transparent); }
 :is(.read-main, .read-article) .mdx-pre { border: 0; border-left: 1px solid color-mix(in oklch, var(--text-main) 22%, transparent); }
 :is(.read-main, .read-article) .mdx-table th,
