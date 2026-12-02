@@ -1,0 +1,99 @@
+/* PROTO read-rework, round 2: the globe (docs/READ_EYE_PLAN.md). Era tokens only. */
+
+.gl { padding: 2.5rem clamp(1.25rem, 3vw, 2.5rem) calc(var(--rr-lid) + 6rem); }
+.gl-col { min-width: 0; max-width: 42rem; margin: 0 auto; }
+.gl-col .rr-body > div > * { max-width: 42rem; }
+
+/* the eye: a band between the lids that the two rims are drawn in */
+.gl-eye {
+  position: fixed;
+  z-index: 15;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent);
+}
+.gl-arc { position: absolute; inset: 0; transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+.gl-arc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl-arc--l svg { clip-path: inset(0 50% 0 0); }
+.gl-arc--r svg { clip-path: inset(0 0 0 50%); }
+.gl-arc circle { fill: none; stroke: color-mix(in oklch, var(--text-main) 30%, transparent); stroke-width: 1; }
+.gl-arc .gl-fine { stroke: var(--rr-rule); stroke-width: 6; stroke-dasharray: 1 9; }
+.gl-mark { position: absolute; width: 36px; height: 2px; background: var(--rr-accent); transform: translateY(-50%); }
+
+.gl-arc ol { margin: 0; padding: 0; list-style: none; }
+.gl-arc li { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; pointer-events: auto; }
+.gl-arc li > a,
+.gl-arc li > span { display: flex; align-items: center; gap: 0.7rem; color: var(--text-muted); text-decoration: none; }
+/* left edge: the name ends at the rim; right edge: it starts there */
+.gl-arc--l li > a,
+.gl-arc--l li > span { flex-direction: row-reverse; transform: translate(-100%, -50%); padding-right: 0; }
+.gl-arc--r li > a,
+.gl-arc--r li > span { transform: translateY(-50%); }
+.gl-tick { flex: none; width: 14px; height: 1px; background: currentColor; opacity: 0.6; }
+.gl-arc--l .gl-tick { margin-right: -7px; }
+.gl-arc--r .gl-tick { margin-left: -7px; }
+.gl-name { display: block; max-width: min(12rem, var(--gl-room, 11rem)); overflow: hidden; text-overflow: ellipsis; font-size: 0.84rem; line-height: 1.5; }
+.gl-arc--l .gl-name { text-align: end; }
+.gl-name small { display: block; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rr-accent); }
+.gl-n { margin-right: 0.45rem; font-variant-numeric: tabular-nums; color: var(--rr-accent); }
+.gl-arc li[data-kind="here"] .gl-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+.gl-arc li[data-kind="here"] .gl-tick { width: 24px; height: 2px; background: var(--text-main); opacity: 1; }
+.gl-arc--l li[data-kind="here"] .gl-tick { margin-right: -12px; }
+.gl-arc li[data-kind="link"] .gl-name,
+.gl-arc li[data-kind="next"] .gl-name { font-style: italic; }
+.gl-arc li[data-near] .gl-name { color: var(--text-main); }
+.gl-arc li[data-near] .gl-tick { background: var(--rr-accent); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .gl-arc li > a:hover .gl-name { color: var(--rr-accent); }
+}
+
+/* ---------- fixation: the eye is on one block; the rest recedes ---------- */
+
+[data-rr-mode="fixation"] .rr-body > div > *,
+[data-rr-mode="lesson"] .rr-body > div > * { opacity: 0.5; transition: opacity 200ms ease-out; }
+[data-rr-mode] .rr-body > div > [data-rr-focus] { opacity: 1; }
+
+/* ---------- lesson: the lit word is where the eye is ---------- */
+
+/* The lit word is a CSS custom highlight; this build's CSS parser rejects ::highlight(), so Globe.tsx writes that one rule in a <style>. */
+
+.gl-lesson {
+  position: fixed;
+  z-index: 25;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: calc(var(--rr-lid) + 1.25rem);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rr-rule);
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: 0.875rem;
+}
+.gl-lesson button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gl-lesson button:disabled { color: var(--text-muted); cursor: default; }
+.gl-lesson__play { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--rr-accent) !important; }
+.gl-lesson kbd { padding: 0 0.35rem; border: 1px solid var(--rr-rule); border-radius: 3px; font-family: var(--font-main); font-size: 0.75em; font-weight: 400; color: var(--text-muted); }
+.gl-lesson__n { padding: 0 0.5rem; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+@media (pointer: coarse) { .gl-lesson kbd { display: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .gl-lesson button:not(:disabled):hover { color: var(--rr-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-arc,
+  [data-rr-mode] .rr-body > div > * { transition: none; }
+}

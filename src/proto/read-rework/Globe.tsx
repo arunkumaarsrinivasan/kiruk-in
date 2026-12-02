@@ -1,0 +1,434 @@
+"use client";
+
+/**
+ * Round 2, the globe (docs/READ_EYE_PLAN.md): the rim on both sides, as the
+ * left and right edge of one eyeball between the navbar's lid and the era
+ * ruler's. The reader is inside it; no eye is drawn.
+ *
+ * - Left edge: every page of Read, in the wheel's order. It turns as the
+ *   page is read, so the next page reaches the mark as this one ends.
+ * - Right edge: this page's sections, then what it links to, then the next
+ *   page. The mark points at the section being read.
+ * - mode "fixation": the block at the reading line (or under the pointer,
+ *   the gaze) is sharp and the rest recedes; the rims part for a wide
+ *   figure and close for text, as a pupil does.
+ * - mode "lesson": Space plays a block. The lit word is where the eye is;
+ *   the page keeps the spoken block on the reading line.
+ *
+ * Narrow windows fall back to round 1's single arc under the upper lid.
+ */
+
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PrevNext } from "./Rail";
+import { Rim } from "./Rim";
+import { Body, LinkedLists, PageHead, lidBottom, midLine, navBottom, sampleOf, two, useSpy } from "./shared";
+import type { VariantProps } from "./types";
+import "./globe.css";
+
+type Mode = "globe" | "fixation" | "lesson";
+
+interface Item {
+  key: string;
+  label: string;
+  href?: string;
+  kind: "page" | "here" | "sec" | "link" | "next";
+  s: number;
+  n?: number;
+  note?: string;
+}
+
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const STEP = 44;
+
+function useDims() {
+  const [d, setD] = useState<{ w: number; h: number; nav: number; lid: number } | null>(null);
+  useEffect(() => {
+    const read = () => setD({ w: window.innerWidth, h: window.innerHeight, nav: navBottom(), lid: lidBottom() });
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
+  return d;
+}
+
+/** The block of the page the eye is on: the one under the pointer, else the one on the reading line. */
+function useFixation(on: boolean, forced: Element | null): Element | null {
+  const [el, setEl] = useState<Element | null>(null);
+  const cur = useRef<Element | null>(null);
+  const set = useCallback((next: Element | null) => {
+    if (cur.current === next) return;
+    cur.current?.removeAttribute("data-rr-focus");
+    next?.setAttribute("data-rr-focus", "");
+    cur.current = next;
+    setEl(next);
+  }, []);
+
+  useEffect(() => {
+    if (!on) return set(null);
+    if (forced) return set(forced);
+    const root = document.querySelector("[data-rr-body] > div");
+    if (!root) return;
+    const blocks = () => Array.from(root.children);
+    const byLine = () => {
+      const line = midLine();
+      let best: Element | null = null;
+      let gap = Infinity;
+      for (const b of blocks()) {
+        const r = b.getBoundingClientRect();
+        const g = line < r.top ? r.top - line : line > r.bottom ? line - r.bottom : 0;
+        if (g < gap) {
+          gap = g;
+          best = b;
+        }
+      }
+      set(best);
+    };
+    let raf = 0;
+    const onScroll = () => {
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          byLine();
+        });
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      let t = e.target as Element | null;
+      while (t && t.parentElement !== root) t = t.parentElement;
+      if (t) set(t);
+    };
+    byLine();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    root.addEventListener("pointermove", onMove as EventListener);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      root.removeEventListener("pointermove", onMove as EventListener);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [on, forced, set]);
+
+  useEffect(() => () => cur.current?.removeAttribute("data-rr-focus"), []);
+  return el;
+}
+
+interface Word {
+  node: Text;
+  start: number;
+  end: number;
+  /** Its offset in the string handed to the voice. */
+  at: number;
+  text: string;
+}
+
+function wordsOf(block: Element): Word[] {
+  const out: Word[] = [];
+  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  let at = 0;
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const text = n.nodeValue ?? "";
+    for (const m of text.matchAll(/\S+/g)) {
+      out.push({ node: n as Text, start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, at, text: m[0] });
+      at += m[0].length + 1;
+    }
+  }
+  return out;
+}
+
+const SPOKEN = /^(P|UL|OL|H2|H3|H4|BLOCKQUOTE)$/;
+/** The lit word: where the eye is. */
+const WORD_CSS = "::highlight(rr-word){background-color:var(--rr-accent,Highlight);color:var(--bg-main,HighlightText)}";
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const highlights = () => (typeof CSS !== "undefined" ? ((CSS as any).highlights as Map<string, unknown> | undefined) : undefined);
+
+function lightWord(w?: Word) {
+  const reg = highlights();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const H = (globalThis as any).Highlight;
+  if (!reg || !H) return;
+  if (!w) return void reg.delete("rr-word");
+  const range = new Range();
+  range.setStart(w.node, w.start);
+  range.setEnd(w.node, w.end);
+  reg.set("rr-word", new H(range));
+}
+
+/** The narrated read: one block at a time, the lit word following the voice (or a steady pace without one). */
+function useLesson(on: boolean) {
+  const [playing, setPlaying] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [block, setBlock] = useState<Element | null>(null);
+  const [sound, setSound] = useState(true);
+  const [voice, setVoice] = useState(false);
+  const blocks = useRef<Element[]>([]);
+  const timer = useRef(0);
+  const run = useRef(0);
+
+  useEffect(() => {
+    if (!on) return;
+    const root = document.querySelector("[data-rr-body] > div");
+    blocks.current = root ? Array.from(root.children).filter((b) => (b.textContent ?? "").trim() || b.querySelector("img,svg")) : [];
+    setTotal(blocks.current.length);
+    const synth = window.speechSynthesis;
+    const check = () => setVoice(Boolean(synth && synth.getVoices().length));
+    check();
+    synth?.addEventListener?.("voiceschanged", check);
+    return () => synth?.removeEventListener?.("voiceschanged", check);
+  }, [on]);
+
+  const stop = useCallback(() => {
+    run.current++;
+    window.clearTimeout(timer.current);
+    window.speechSynthesis?.cancel();
+    lightWord();
+    setPlaying(false);
+  }, []);
+
+  const play = useCallback(
+    (i: number): void => {
+      const list = blocks.current;
+      if (i < 0 || i >= list.length) return stop();
+      const mine = ++run.current;
+      window.clearTimeout(timer.current);
+      window.speechSynthesis?.cancel();
+      const b = list[i];
+      setIndex(i);
+      setBlock(b);
+      setPlaying(true);
+      const r = b.getBoundingClientRect();
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: window.scrollY + r.top + Math.min(r.height / 2, 110) - midLine(), behavior: calm ? "instant" : "smooth" });
+      const next = (): void => {
+        if (mine === run.current) play(i + 1);
+      };
+
+      // a picture is looked at, not read
+      if (!SPOKEN.test(b.tagName)) {
+        lightWord();
+        timer.current = window.setTimeout(next, 2600);
+        return;
+      }
+      const words = wordsOf(b);
+      if (!words.length) return next();
+
+      let k = 0;
+      let led = false; // the voice reports its own words: follow it instead of the clock
+      const speaking = sound && voice;
+      const tick = () => {
+        if (mine !== run.current || led) return;
+        if (k >= words.length) return speaking ? undefined : void (timer.current = window.setTimeout(next, 420));
+        const w = words[k++];
+        lightWord(w);
+        const pause = /[.!?:]$/.test(w.text) ? 300 : /[,;]$/.test(w.text) ? 140 : 0;
+        timer.current = window.setTimeout(tick, (60000 / 175) * (0.55 + w.text.length / 11) + pause);
+      };
+      if (speaking) {
+        const u = new SpeechSynthesisUtterance(words.map((w) => w.text).join(" "));
+        u.onboundary = (e) => {
+          if (mine !== run.current || (e.name && e.name !== "word")) return;
+          led = true;
+          window.clearTimeout(timer.current);
+          let w = words[0];
+          for (const x of words) if (x.at <= e.charIndex) w = x;
+          lightWord(w);
+        };
+        u.onend = () => window.setTimeout(next, 380);
+        u.onerror = () => undefined;
+        window.speechSynthesis.speak(u);
+      }
+      tick();
+    },
+    [sound, voice, stop],
+  );
+
+  useEffect(() => stop, [stop]);
+
+  return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, blocks };
+}
+
+export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode }) {
+  const ids = doc.sections.map((s) => s.id);
+  const spy = useSpy(ids, midLine);
+  const dims = useDims();
+  const lesson = useLesson(mode === "lesson");
+  const focus = useFixation(mode !== "globe", lesson.block);
+  const [browse, setBrowse] = useState({ l: 0, r: 0 });
+
+  useEffect(() => {
+    const back = () => setBrowse((b) => (b.l || b.r ? { l: 0, r: 0 } : b));
+    window.addEventListener("scroll", back, { passive: true });
+    return () => window.removeEventListener("scroll", back);
+  }, []);
+
+  // Space plays and pauses, as in the reference; never while typing or on a control
+  useEffect(() => {
+    if (mode !== "lesson") return;
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== " " || !t || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName) || t.isContentEditable) return;
+      e.preventDefault();
+      if (lesson.playing) lesson.stop();
+      else lesson.play(Math.max(0, focus ? lesson.blocks.current.indexOf(focus) : lesson.index));
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [mode, lesson, focus]);
+
+  const left = useMemo(() => {
+    const out: Item[] = [];
+    let s = 0;
+    let shelf = "";
+    for (const p of all) {
+      if (shelf && p.shelf !== shelf) s += STEP * 0.7;
+      shelf = p.shelf;
+      out.push({ key: `p${p.n}`, label: p.title, href: hrefOf(p), kind: p.href === doc.page.href ? "here" : "page", s, n: p.n, note: p.shelfTitle });
+      s += STEP;
+    }
+    return out;
+  }, [all, doc.page.href, hrefOf]);
+
+  const right = useMemo(() => {
+    const out: Item[] = [];
+    let s = 0;
+    doc.sections.forEach((sec, i) => {
+      out.push({ key: `s${sec.id}`, label: sec.text, href: `#${sec.id}`, kind: "sec", s, n: i + 1 });
+      s += STEP;
+    });
+    s += STEP * 0.7;
+    for (const g of doc.linked)
+      for (const p of g.pages) {
+        out.push({ key: `l${g.label}${p.href}`, label: p.title, href: hrefOf({ href: p.href, sample: sampleOf(p.href) }), kind: "link", s, note: g.label });
+        s += STEP;
+      }
+    if (doc.next) out.push({ key: "next", label: doc.next.title, href: hrefOf(doc.next), kind: "next", s, note: "Next" });
+    return out;
+  }, [doc, hrefOf]);
+
+  const narrow = dims ? dims.w < 1120 : false;
+  if (dims && narrow)
+    return (
+      <div data-rr-mode={mode}>
+        {mode === "lesson" ? <style>{WORD_CSS}</style> : null}
+        <Rim doc={doc} all={all} hrefOf={hrefOf} />
+        {mode === "lesson" ? <LessonBar lesson={lesson} focus={focus} /> : null}
+      </div>
+    );
+
+  // the globe: one circle centred between the lids
+  const cx = dims ? dims.w / 2 : 0;
+  const band = dims ? dims.h - dims.nav - dims.lid : 0;
+  const cy = band / 2;
+  const R = dims ? Math.max(380, Math.min(dims.w / 2 - 204, 620)) : 0;
+  // what is left outside the globe for a name, at its widest point
+  const room = Math.max(96, cx - R - 48);
+  const reach = R * Math.asin(Math.min(0.98, (band / 2) / R));
+
+  const hereAt = left.findIndex((it) => it.kind === "here");
+  const markL = (left[hereAt]?.s ?? 0) + STEP * spy.page + browse.l;
+  const secAt = spy.active >= 0 ? right[spy.active]?.s ?? 0 : -STEP * 0.6;
+  const secTo = spy.active >= 0 && spy.active + 1 < doc.sections.length ? right[spy.active + 1].s : secAt + STEP;
+  const markR = secAt + (secTo - secAt) * (spy.active >= 0 ? spy.within : 0) + browse.r;
+
+  // the pupil: the rims part when the eye is on something wider than the column of text
+  const wide = mode !== "globe" && focus ? focus.getBoundingClientRect().width > 700 || !SPOKEN.test(focus.tagName) : false;
+  const open = wide ? 26 : 0;
+
+  const arc = (side: "l" | "r", items: Item[], mark: number) => (
+    <div
+      className={`gl-arc gl-arc--${side}`}
+      style={{ transform: `translateX(${side === "l" ? -open : open}px)` }}
+      onWheel={(e) => setBrowse((b) => ({ ...b, [side]: Math.max(-mark + b[side], Math.min(items[items.length - 1].s - mark + b[side], b[side] + e.deltaY * 0.5)) }))}
+      onMouseLeave={() => setBrowse((b) => ({ ...b, [side]: 0 }))}
+    >
+      <svg aria-hidden="true">
+        <circle cx={r2(cx)} cy={r2(cy)} r={r2(R)} />
+        <circle className="gl-fine" cx={r2(cx)} cy={r2(cy)} r={r2(R + (side === "l" ? 9 : 9))} />
+      </svg>
+      <span className="gl-mark" style={{ left: side === "l" ? r2(cx - R - 10) : r2(cx + R - 26), top: r2(cy) }} aria-hidden="true" />
+      <ol>
+        {items.map((it) => {
+          const d = it.s - mark;
+          if (Math.abs(d) > reach) return null;
+          const th = d / R;
+          const x = side === "l" ? cx - R * Math.cos(th) : cx + R * Math.cos(th);
+          const y = cy + R * Math.sin(th);
+          const deg = ((side === "l" ? -th : th) * 180) / Math.PI;
+          const near = Math.abs(d) < STEP / 2;
+          const inner = (
+            <>
+              <span className="gl-tick" aria-hidden="true" />
+              <span className="gl-name" title={it.label}>
+                {it.kind === "sec" ? <span className="gl-n">{two(it.n ?? 0)}</span> : null}
+                {it.label}
+                {near && it.note ? <small>{it.note}</small> : null}
+              </span>
+            </>
+          );
+          return (
+            <li key={it.key} data-kind={it.kind} data-near={near ? "" : undefined} style={{ transform: `translate(${r2(x)}px, ${r2(y)}px) rotate(${r2(deg)}deg)`, opacity: r2(0.2 + 0.8 * (1 - Math.abs(d) / reach)) }}>
+              {it.href?.startsWith("#") ? (
+                <a href={it.href} aria-current={near ? "location" : undefined}>
+                  {inner}
+                </a>
+              ) : it.href ? (
+                <Link href={it.href} aria-current={it.kind === "here" ? "page" : undefined}>
+                  {inner}
+                </Link>
+              ) : (
+                <span>{inner}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+
+  return (
+    <div className="gl" data-rr-mode={mode}>
+      {mode === "lesson" ? <style>{WORD_CSS}</style> : null}
+      {dims ? (
+        <div className="gl-eye" style={{ top: dims.nav, height: band, ["--gl-room" as string]: `${Math.round(room)}px` }}>
+          <nav aria-label="Every page of Read">{arc("l", left, markL)}</nav>
+          <nav aria-label="This page, and what it links to">{arc("r", right, markR)}</nav>
+        </div>
+      ) : null}
+
+      <article className="gl-col">
+        <PageHead doc={doc} />
+        <Body doc={doc} />
+        <footer className="rr-end" data-rr-end>
+          <LinkedLists doc={doc} hrefOf={hrefOf} />
+          <PrevNext prev={doc.prev} next={doc.next} hrefOf={hrefOf} />
+        </footer>
+      </article>
+
+      {mode === "lesson" ? <LessonBar lesson={lesson} focus={focus} /> : null}
+    </div>
+  );
+}
+
+function LessonBar({ lesson, focus }: { lesson: ReturnType<typeof useLesson>; focus: Element | null }) {
+  const from = () => Math.max(0, focus ? lesson.blocks.current.indexOf(focus) : lesson.index);
+  return (
+    <div className="gl-lesson" role="group" aria-label="Narrated read">
+      <button type="button" className="gl-lesson__play" onClick={() => (lesson.playing ? lesson.stop() : lesson.play(from()))}>
+        {lesson.playing ? "Pause" : "Listen"}
+        <kbd>Space</kbd>
+      </button>
+      <button type="button" aria-label="Previous block" onClick={() => lesson.play(Math.max(0, lesson.index - 1))}>
+        ↑
+      </button>
+      <button type="button" aria-label="Next block" onClick={() => lesson.play(lesson.index + 1)}>
+        ↓
+      </button>
+      <span className="gl-lesson__n">
+        {two(Math.min(lesson.index + 1, lesson.total))}/{lesson.total}
+      </span>
+      <button type="button" aria-pressed={lesson.sound && lesson.voice} disabled={!lesson.voice} onClick={() => lesson.setSound((v) => !v)}>
+        {lesson.voice ? (lesson.sound ? "Voice on" : "Voice off") : "No voice here"}
+      </button>
+    </div>
+  );
+}

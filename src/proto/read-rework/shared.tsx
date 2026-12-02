@@ -14,10 +14,22 @@ import type { ProtoDoc, ProtoPage } from "./types";
 export const two = (n: number) => String(n).padStart(2, "0");
 
 /** The navbar's bottom edge, read from the live page, so sticky parts sit under it. */
-function navBottom(): number {
+export function navBottom(): number {
   const v = getComputedStyle(document.documentElement).getPropertyValue("--simple-game-nav-bottom");
   return parseFloat(v) || 72;
 }
+
+/** The lower lid's top edge, as a height from the bottom of the window. */
+export function lidBottom(): number {
+  const v = getComputedStyle(document.documentElement).getPropertyValue("--eye-lid-bottom");
+  return parseFloat(v) || 0;
+}
+
+/** The reading line of the globe directions: halfway between the lids, where both rims carry their mark. */
+export const midLine = () => {
+  const nav = navBottom();
+  return nav + (window.innerHeight - nav - lidBottom()) / 2;
+};
 
 export interface Spy {
   /** Index of the section being read, or -1 above the first. */
@@ -29,14 +41,14 @@ export interface Spy {
 }
 
 /** Which section the reader is in: the last heading that has passed a line a third of the way down. */
-export function useSpy(ids: string[]): Spy {
+export function useSpy(ids: string[], lineAt?: () => number): Spy {
   const [spy, setSpy] = useState<Spy>({ active: -1, within: 0, page: 0 });
   const key = ids.join("|");
   useEffect(() => {
     let raf = 0;
     const read = () => {
       raf = 0;
-      const line = navBottom() + window.innerHeight * 0.25;
+      const line = lineAt ? lineAt() : navBottom() + window.innerHeight * 0.25;
       const tops = ids.map((id) => document.getElementById(id)?.getBoundingClientRect().top ?? Infinity);
       let active = -1;
       tops.forEach((t, i) => {

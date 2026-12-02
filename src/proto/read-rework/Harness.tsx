@@ -14,6 +14,7 @@ import { ReadCursor } from "@/components/read/ReadCursor";
 import { ReadEraSurface } from "@/components/read/ReadEraSurface";
 import type { RailGroup } from "@/components/read/ReadShell";
 import { Book } from "./Book";
+import { Globe } from "./Globe";
 import { Now } from "./Now";
 import { Rail } from "./Rail";
 import { Rim } from "./Rim";
@@ -23,9 +24,14 @@ import "@/components/read/read.css";
 import "./picker.css";
 import "./rr.css";
 
-const NAMES = ["Now", "Rail", "Rim", "Book"];
+/** Round 1 was the three directions; round 2 (the default) grows the one chosen, Rim, into the eye. */
+const ROUNDS: Record<number, string[]> = {
+  1: ["Now", "Rail", "Rim", "Book"],
+  2: ["Rim", "Globe", "Fixation", "Lesson"],
+};
 
-export function Harness({ initial, doc, all, rail }: { initial: number; doc: ProtoDoc; all: ProtoPage[]; rail: RailGroup[] }) {
+export function Harness({ initial, round, doc, all, rail }: { initial: number; round: number; doc: ProtoDoc; all: ProtoPage[]; rail: RailGroup[] }) {
+  const NAMES = ROUNDS[round] ?? ROUNDS[2];
   const [current, setCurrent] = useState(() => Math.min(Math.max(initial - 1, 0), NAMES.length - 1));
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
@@ -61,7 +67,7 @@ export function Harness({ initial, doc, all, rail }: { initial: number; doc: Pro
     const url = new URL(window.location.href);
     url.searchParams.set("v", String(i + 1));
     window.history.replaceState(null, "", url);
-  }, []);
+  }, [NAMES.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -78,12 +84,12 @@ export function Harness({ initial, doc, all, rail }: { initial: number; doc: Pro
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [current, setActive]);
+  }, [current, setActive, NAMES.length]);
 
   /** A sample page opens inside the prototype, in the same direction; any other page at its real address. */
   const hrefOf = useCallback(
-    (p: { href?: string; sample?: string }) => (p.sample ? `/proto/read-rework?p=${p.sample}&v=${current + 1}` : p.href),
-    [current],
+    (p: { href?: string; sample?: string }) => (p.sample ? `/proto/read-rework?p=${p.sample}&v=${current + 1}${round === 1 ? "&round=1" : ""}` : p.href),
+    [current, round],
   );
 
   const props = { doc, all, hrefOf };
@@ -122,6 +128,9 @@ export function Harness({ initial, doc, all, rail }: { initial: number; doc: Pro
         {name === "Rail" ? <Rail {...props} /> : null}
         {name === "Rim" ? <Rim {...props} /> : null}
         {name === "Book" ? <Book {...props} /> : null}
+        {name === "Globe" ? <Globe {...props} mode="globe" /> : null}
+        {name === "Fixation" ? <Globe {...props} mode="fixation" /> : null}
+        {name === "Lesson" ? <Globe {...props} mode="lesson" /> : null}
       </div>
     </ReadEraSurface>
   );
