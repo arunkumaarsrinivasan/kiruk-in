@@ -89,3 +89,18 @@
 /* The 1970 shell draws scan lines over the whole screen; they would run over
    the real pictures too, so they are off while a reading page is up. */
 html[data-real-assets] .era-shell-scan { display: none; }
+
+/* Inside the eye (since 2026-12-03, components/read/eye): the case and the
+   pictures take the space between the two rims, never past them. The rims
+   sit at the centre ± R, R = min(50vw − 290px, 620px), so 100vw − 46rem
+   keeps clear of both with room for the arc's curve. Narrower screens have
+   no rims and the column is the limit. */
+.gl-col .work-read-wide,
+.gl-col .work-read-gallery {
+  position: relative;
+  left: 50%;
+  width: max(100%, min(1120px, calc(100vw - 46rem)));
+  max-width: none;
+  transform: translateX(-50%);
+}
+.gl-col .work-read-cover { max-width: none; }

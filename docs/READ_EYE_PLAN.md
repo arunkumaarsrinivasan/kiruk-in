@@ -326,3 +326,7 @@ Second pass the same day (his screenshots of the loader-eye page: the boxed ASCI
 | 2026-12-02 | Default on real pages: Read + Page (the prototype defaulted to Listen) | A real page opens still; nothing plays or moves until asked | self |
 | 2026-12-02 | Readability fixes on every Read page (measure per era, body size, lists, h3, glow, boxes, label floor) | Arun: "start this readability in this chat" | user, 2026-12-02 |
 | 2026-12-02 | Every Read page on the eye (making, practice, skills, notebook essays); work cases and spread essays keep the rail | Arun: "Yes, all Read pages" | user, 2026-12-02 |
+
+## Work cases inside the eye (2026-12-03)
+
+Arun: the Work part should be like Read, with the same outer shell. `/work/<id>/read` now uses `EyeSurface` instead of `ReadSurface` (rail): the left rim lists every Read page with this case marked, the right rim its sections, and the island gives read / scroll / listen as on any other Read page. The case's scenes and the pictures are wider than the reading column; inside the eye they take the space between the rims (`min(1120px, 100vw − 46rem)`, `src/app/work/styles/read.css`) and never cross them. The prose takes Read's own type, no longer `.work-read`'s. The desktops at `/work` and `/work/<id>` are unchanged.

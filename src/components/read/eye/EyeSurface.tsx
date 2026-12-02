@@ -3,7 +3,7 @@
  * the page belongs to one. The server half: it gathers the directory for the
  * left rim (and the next page on the shelf, when the page does not say) and
  * hands everything to the client component. Since 2026-12-02 every Read page
- * is read this way, except the work cases (/work/<id>/read), which keep theirs.
+ * is read this way, and since 2026-12-03 the work cases (/work/<id>/read) too.
  */
 
 import type { ReactNode } from "react";

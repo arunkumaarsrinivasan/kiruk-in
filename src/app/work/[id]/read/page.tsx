@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import sharp from "sharp";
 import { notFound } from "next/navigation";
-import { ReadSurface } from "@/components/read/ReadSurface";
-import { readRail, sectionsOf } from "@/lib/content/read/rail";
+import { EyeSurface } from "@/components/read/eye/EyeSurface";
+import { sectionsOf } from "@/lib/content/read/rail";
 import { portfolioData } from "@/data/portfolio-data";
 import { getProjectCoverLabel } from "@/data/project-media";
 import { WORK_MDX } from "@/components/work-showcase/mdx";
@@ -23,6 +23,8 @@ import "../../styles/read.css";
  * A work as a plain page in the active era's design: the same generated
  * Markdown the site serves at /work/<id>/agent.md, rendered here as HTML in
  * the era's tokens. For anyone who would rather read than drive a desktop.
+ * Since 2026-12-03 it is read from inside the eye like every other Read page
+ * (components/read/eye): the rims list Read and this page's sections.
  */
 
 export const dynamicParams = false;
@@ -103,28 +105,33 @@ export default async function WorkReadPage({ params }: { params: Promise<{ id: s
   const presentation = kase ? await renderMdx(kase.body, WORK_MDX as unknown as MdxComponentScope) : null;
   const media = await pictures(id);
 
+  const here = `/work/${project.id}/read`;
   return (
-    <ReadSurface
+    <EyeSurface
       trail={[{ label: "Read", href: "/notebook" }, { label: "Work", href: "/notebook#work" }, { label: name }]}
-      rail={readRail({ shelf: "work", href: `/work/${project.id}/read`, sections: sectionsOf(text) })}
-      blueprint="work-read"
+      pageKey={`work-${project.id}`}
+      here={here}
+      title={name}
+      sections={sectionsOf(text)}
+      head={
+        <header className="read-page-head">
+          <p className="read-kicker">
+            Work · {kase ? kase.frontmatter.when : project.timeline.startDate.slice(0, 4)}
+          </p>
+          <h1 className="read-page-title">{name}</h1>
+          <p className="read-page-lede">{project.description}</p>
+          <ul className="read-meta">
+            <li>{project.role}</li>
+            <li>
+              <Link href={`/work/${project.id}`}>See it on the desktop</Link>
+            </li>
+            <li>
+              <a href={workMarkdownPath(project.id)}>As Markdown</a>
+            </li>
+          </ul>
+        </header>
+      }
     >
-      <header className="read-page-head">
-        <p className="read-kicker">
-          Work · {kase ? kase.frontmatter.when : project.timeline.startDate.slice(0, 4)}
-        </p>
-        <h1 className="read-page-title">{name}</h1>
-        <p className="read-page-lede">{project.description}</p>
-        <ul className="read-meta">
-          <li>{project.role}</li>
-          <li>
-            <Link href={`/work/${project.id}`}>See it on the desktop</Link>
-          </li>
-          <li>
-            <a href={workMarkdownPath(project.id)}>As Markdown</a>
-          </li>
-        </ul>
-      </header>
       {/* the work itself first: the case's scenes, charts and versions, or the project's cover */}
       {kase && presentation ? (
         <section className="work-read-wide" aria-labelledby="case-h">
@@ -149,7 +156,7 @@ export default async function WorkReadPage({ params }: { params: Promise<{ id: s
         <section className="work-read-gallery" aria-label="Pictures">
           {media.map((m) => (
             <figure key={m.src}>
-              {/* the grid is auto-fit, min 240px, inside a column of at most 60rem */}
+              {/* the grid is auto-fit, min 240px, inside the space between the rims */}
               <Image
                 src={m.src}
                 alt={m.alt}
@@ -163,7 +170,8 @@ export default async function WorkReadPage({ params }: { params: Promise<{ id: s
         </section>
       ) : null}
 
-      <div className="work-read">{content}</div>
-    </ReadSurface>
+      {/* the words, block by block, so the eye's reading line and steps can take them one at a time */}
+      {content}
+    </EyeSurface>
   );
 }
