@@ -1,0 +1,2 @@
+# Vault blobs are ciphertext: never let line-ending conversion touch them.
+public/vault/**/*.bin binary
