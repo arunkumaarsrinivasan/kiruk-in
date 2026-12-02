@@ -76,6 +76,36 @@ export interface VaultMeta {
   title: string;
   groups: { id: string; label: string }[];
   items: VaultItem[];
+  /** Blob name of the set's atlas index, when the set has one (scripts/vault/seal-atlas.ts). */
+  atlas?: string;
+}
+
+/**
+ * The decrypted atlas index: the atlas as AtlasData without `base`
+ * (src/components/work-showcase/atlas/layout.ts), its chapters and words,
+ * and the blob holding each of its files, by path ("overview.webp",
+ * "<cluster>/sheet.webp", "<cluster>/01-lg.webp").
+ */
+export interface VaultAtlasIndex {
+  label: string;
+  summary: string;
+  chapters: { id: string; label: string; groups: string[]; note: string }[];
+  data: {
+    colors: Record<string, string>;
+    anchors: Record<string, [number, number]>;
+    clusters: {
+      id: string;
+      label: string;
+      group: string;
+      cell: "screen" | "sketch" | "mark" | "sheet" | "phone";
+      note: string;
+      tiles: [number, number][];
+      sprite: [number, number, number];
+      sheetCols: number;
+    }[];
+    links: [string, string][];
+  };
+  files: Record<string, string>;
 }
 
 export const DEFAULT_GROUPS: VaultMeta["groups"] = [

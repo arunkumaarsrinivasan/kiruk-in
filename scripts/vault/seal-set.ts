@@ -11,6 +11,7 @@ import {
   type VaultView,
 } from "../../src/lib/vault/format";
 import { contentKey, fail, newContentKey, readManifest, sealBlob, sweepBlobs, writeManifest } from "./lib";
+import { atlasDir, sealAtlas } from "./seal-atlas";
 
 /**
  * Seals one set: reads <private>/<set>/set.json and the originals beside it,
@@ -161,7 +162,10 @@ export async function sealSet(root: string, set: string, { freshKey = false } = 
     });
   }
 
-  const metadata: VaultMeta = { v: VAULT_VERSION, set, title: config.title?.trim() || titleOf(set), groups, items };
+  const atlasFolder = atlasDir(dir);
+  const atlas = atlasFolder ? sealAtlas(atlasFolder, put) : null;
+  if (atlas) console.log(`  ${set}: atlas of ${atlas.files} files.`);
+  const metadata: VaultMeta = { v: VAULT_VERSION, set, title: config.title?.trim() || titleOf(set), groups, items, ...(atlas ? { atlas: atlas.index } : {}) };
   const manifest: VaultManifest = {
     v: VAULT_VERSION,
     set,

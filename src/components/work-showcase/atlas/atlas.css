@@ -181,6 +181,13 @@
   margin: 0 auto;
   object-fit: contain;
 }
+.at-box__wait {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 110px);
+  margin: 0 auto;
+  background: #ececE6;
+}
 .at-box__fig figcaption {
   display: flex;
   align-items: center;

@@ -1,0 +1,115 @@
+/* The locked atlas: a card in the page's own type until it opens, then the
+   atlas with a Lock button above it. */
+
+.vat-card {
+  max-width: 560px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.15));
+  border-radius: 14px;
+}
+.vat-note {
+  margin-top: 10px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.vat-note > * {
+  margin: 0;
+}
+.vat-note > * + * {
+  margin-top: 0.7em;
+}
+.vat-status {
+  margin: 14px 0 0;
+  color: var(--text-muted, #666);
+  font-size: 14px;
+}
+.vat-form {
+  margin-top: 16px;
+}
+.vat-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.vat-row {
+  display: flex;
+  gap: 8px;
+}
+.vat-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.2));
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.vat-input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.vat-input[aria-invalid] {
+  border-color: #c0392b;
+}
+.vat-open,
+.vat-lock {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text-main, #111);
+  color: var(--bg-main, #fff);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 0.15s ease;
+}
+.vat-open:active,
+.vat-lock:active {
+  transform: scale(0.97);
+}
+.vat-open:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.vat-open:focus-visible,
+.vat-lock:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.vat-error {
+  margin: 8px 0 0;
+  color: #c0392b;
+  font-size: 14px;
+}
+.vat-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.vat-lock {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.15));
+  background: transparent;
+  color: var(--text-main, #111);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vat-open,
+  .vat-lock {
+    transition: none;
+  }
+}

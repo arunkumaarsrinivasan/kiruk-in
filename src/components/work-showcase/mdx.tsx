@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { SceneId } from "@/data/work-cases";
 import { Vault } from "@/components/work-vault/Vault";
+import { VaultAtlas } from "@/components/work-vault/VaultAtlas";
 import { Spans, Trend } from "./charts";
 import { Clip } from "./Clip";
 import { FileAtlas, Part, Wall } from "./media";
@@ -186,4 +187,4 @@ export function Facts({ role, team, platform, stack, when }: { role: string; tea
   );
 }
 
-export const WORK_MDX = { Hero, Shot, Metrics, Lead, Stat, Meter, Trend, Spans, Iterations, Iteration, Facts, Part, Wall, Clip, FileAtlas, Vault };
+export const WORK_MDX = { Hero, Shot, Metrics, Lead, Stat, Meter, Trend, Spans, Iterations, Iteration, Facts, Part, Wall, Clip, FileAtlas, Vault, VaultAtlas };

@@ -74,6 +74,23 @@ Why it is locked, and a link to /contact.
 
 6. Grant yourself a test password, check the page on localhost, revoke it.
 
+## An atlas of a set
+
+A set can also be drawn as an atlas: the same private work as clusters of tiles, like the public atlases on the Square Bridge and Spera cases (`src/components/work-showcase/atlas/`). It opens with the same password as the gallery, and a key the gallery already holds for the tab opens it too.
+
+1. Cut tiles from the originals with `node scripts/work-intake/atlas-slices.cjs <spec.json> <private>\<set>tlas <tiles.json>`, then pack them with `node scripts/work-intake/atlas-sprites.cjs <private>\<set>tlas <cells.json> <sprites.json>`. Everything stays in `work-private`.
+2. Write `<private>\<set>tlastlas.json`: `label`, `summary`, `chapters` and `data` (colours, anchors, clusters with their tile sizes, sprite positions and sheet columns, links). Its shape is `VaultAtlasIndex` in `src/lib/vault/format.ts`, without `files`.
+3. `npm run vault:seal -- --set <set>` seals the atlas with the pictures (`scripts/vault/seal-atlas.ts`) and records it in the encrypted metadata. Reseal and sweep handle it like any other blob.
+4. Put the tag in the case's MDX:
+
+```mdx
+<VaultAtlas set="hp-print-ai" title="HP Print AI, as an atlas">
+What is inside, in neutral words.
+</VaultAtlas>
+```
+
+Locked, it shows the title, the note and a password field. Open, each tile sheet is decrypted in the browser as the atlas needs it, into object URLs that Lock releases.
+
 ## What the visitor gets
 
 Locked: the title, the note from the MDX, the item count, and a password field. Unlocking tries the password against each grant in turn. Each try is one PBKDF2 run of 600,000 rounds, which takes a second or so on a laptop and longer on an old phone, so the button says "Unlocking…" while it works. Twenty grants means up to twenty runs for a wrong password.

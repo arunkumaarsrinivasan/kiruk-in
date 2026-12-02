@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { createEngine, type Engine } from "./engine";
+import { createEngine, plainResolve, type AtlasResolve, type Engine } from "./engine";
 import { layoutAtlas, type AtlasData } from "./layout";
 import "./atlas.css";
 
@@ -31,6 +31,8 @@ interface Props {
   /** One line for the whole picture, shown when nothing is chosen. */
   summary: string;
   label: string;
+  /** Where the atlas's files come from; plain URLs under `data.base` unless given. */
+  resolve?: AtlasResolve;
 }
 
 type Box = { index: number; cluster: string } | null;
@@ -49,9 +51,10 @@ function useReducedMotion(): boolean {
   return reduced;
 }
 
-const large = (base: string, cluster: string, i: number) => `${base}/${cluster}/${String(i + 1).padStart(2, "0")}-lg.webp`;
+const largePath = (cluster: string, i: number) => `${cluster}/${String(i + 1).padStart(2, "0")}-lg.webp`;
 
-export function Atlas({ data, chapters, summary, label }: Props) {
+export function Atlas({ data, chapters, summary, label, resolve: given }: Props) {
+  const resolve = useMemo(() => given ?? plainResolve(data.base), [given, data.base]);
   const layout = useMemo(() => layoutAtlas(data), [data]);
   const byId = useMemo(() => new Map(data.clusters.map((c) => [c.id, c])), [data]);
   const total = useMemo(() => data.clusters.reduce((n, c) => n + c.tiles.length, 0), [data]);
@@ -82,13 +85,13 @@ export function Atlas({ data, chapters, summary, label }: Props) {
   // the engine lives as long as the canvas does
   useEffect(() => {
     if (!canvas.current) return;
-    const made = createEngine(canvas.current, layout, data);
+    const made = createEngine(canvas.current, layout, data, resolve);
     setEngine(made);
     return () => {
       made.destroy();
       setEngine(null);
     };
-  }, [layout, data]);
+  }, [layout, data, resolve]);
 
   // size the stage to its column
   useEffect(() => {
@@ -248,6 +251,16 @@ export function Atlas({ data, chapters, summary, label }: Props) {
   const chapterNow = chapters.find((c) => c.id === chapter);
   const boxCluster = box ? byId.get(box.cluster) : null;
   const boxTile = boxCluster && box ? boxCluster.tiles[box.index] : null;
+  const [boxSrc, setBoxSrc] = useState<string | null>(null);
+  useEffect(() => {
+    setBoxSrc(null);
+    if (!box) return;
+    let live = true;
+    resolve(largePath(box.cluster, box.index)).then((url) => live && setBoxSrc(url), () => {});
+    return () => {
+      live = false;
+    };
+  }, [box, resolve]);
 
   return (
     <section className="at" aria-label={label}>
@@ -329,7 +342,7 @@ export function Atlas({ data, chapters, summary, label }: Props) {
         {boxCluster && box && boxTile ? (
           <figure className="at-box__fig">
             {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized local WebP */}
-            <img key={`${box.cluster}-${box.index}`} src={large(data.base, box.cluster, box.index)} alt={`${boxCluster.label}: ${boxCluster.note}`} width={boxTile[0]} height={boxTile[1]} />
+            {boxSrc ? <img key={`${box.cluster}-${box.index}`} src={boxSrc} alt={`${boxCluster.label}: ${boxCluster.note}`} width={boxTile[0]} height={boxTile[1]} /> : <span className="at-box__wait" style={{ aspectRatio: `${boxTile[0]} / ${boxTile[1]}`, width: boxTile[0] }} />}
             <figcaption>
               <span className="at-box__label">
                 {boxCluster.label} · {box.index + 1} of {boxCluster.tiles.length}

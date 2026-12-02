@@ -71,7 +71,15 @@ function grey(image: HTMLImageElement): HTMLCanvasElement | null {
   return canvas;
 }
 
-export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, data: AtlasData): Engine {
+/**
+ * Where a file in the atlas's folder is fetched from: a plain URL by default,
+ * or an object URL made after decrypting it (the vault).
+ */
+export type AtlasResolve = (path: string) => Promise<string>;
+
+export const plainResolve = (base: string): AtlasResolve => (path) => Promise.resolve(`${base}/${path}`);
+
+export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, data: AtlasData, resolve: AtlasResolve = plainResolve(data.base)): Engine {
   const maybe = canvas.getContext("2d");
   if (!maybe) throw new Error("no 2d canvas");
   const ctx: CanvasRenderingContext2D = maybe;
@@ -418,7 +426,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
         overview = image;
         kick();
       };
-      image.src = `${data.base}/overview.webp`;
+      resolve("overview.webp").then((url) => (image.src = url), () => (overviewAsked = false));
     },
     loadSheet(id) {
       const c = index.get(id);
@@ -431,7 +439,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
         kick();
       };
       image.onerror = () => sheets.delete(c);
-      image.src = `${data.base}/${id}/sheet.webp`;
+      resolve(`${id}/sheet.webp`).then((url) => (image.src = url), () => sheets.delete(c));
     },
     reshuffle(id) {
       const c = index.get(id);
