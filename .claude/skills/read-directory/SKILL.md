@@ -56,9 +56,9 @@ The blog's MDX elements carry `mdx-*` classes (`mdx-p`, `mdx-list`, `mdx-li`, `m
 
 ## Figures
 
-**On Read pages (making, practice, skills) the figures are Read's own**: `src/components/read/figures`, spread into `MAKING_MDX` over mdxcn's. Same tags, same Markdown inside, so content never changes; drawn in the era's body face with real lines, large numbers and sentence-case titles. mdxcn's text-drawn look (mono, dashed rules, `[ BRACKET ]` titles, box-drawing glyphs) was rejected for reading on 2026-12-03: "ascii and not clear with the intention". Reference for the grammar: tcosta.com/fragments (a label, a large measured number, one line of what it means; figures answer the sentence before them).
+**Every MDX page uses Read's own figures** (making, practice, skills, notebook essays, the desk preview): `src/components/read/figures`, spread into the blog's `mdxComponents` over mdxcn's, and with it Read's `table` for every plain Markdown table. Same tags, same Markdown inside, so content never changes; drawn in the era's body face with real lines, large numbers and sentence-case titles. mdxcn's text-drawn look (mono, dashed rules, `[ BRACKET ]` titles, box-drawing glyphs) was rejected for reading on 2026-12-03: "ascii and not clear with the intention". Reference for the grammar: tcosta.com/fragments (a label, a large measured number, one line of what it means; figures answer the sentence before them).
 
-Outside Read (blog posts in `mdxComponents`, the work cases) mdxcn's figures stay as they were: source in `src/registry/default/`, themed by `mdxcn.css`, wrapped in `src/components/figures` with `frame="rule"`. Read's figures reuse its Markdown parsers (`graph-frame`).
+mdxcn still supplies the rarer figures (kpi, compare, spec, callout) and the Read home prototype; the work cases have their own set (`WORK_MDX`). mdxcn's source is in `src/registry/default/`, themed by `mdxcn.css`, wrapped in `src/components/figures` with `frame="rule"`. Read's figures reuse its Markdown parsers (`graph-frame`).
 
 Figure titles are sentence case (`title="One cut"`), never capitals. Write the figure for the sentence before it: what to look at, and the number that proves it.
 

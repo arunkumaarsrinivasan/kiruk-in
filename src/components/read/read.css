@@ -549,8 +549,9 @@
 }
 [data-rr] .rr-head .mk-crumb a { color: var(--text-main); }
 /* the lede is the page's subtitle: larger, softer, no rule beside it */
-[data-rr] .rr-head :is(.era-lede, .read-page-lede) {
+[data-rr] :is(.rr-head, .era-record-copy) :is(.era-lede, .read-page-lede) {
   max-width: 34em;
+  font-family: var(--font-main);
   margin-top: 1.25rem;
   border: 0;
   padding-left: 0;
