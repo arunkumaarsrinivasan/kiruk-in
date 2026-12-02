@@ -342,3 +342,6 @@ a.eb-label:focus-visible { outline: 2px solid var(--eb-quiet); outline-offset: 1
 .et .eb-label.is-focus .eb-label__title { font-weight: 700; }
 .et .eb-label.is-focus { background: color-mix(in srgb, var(--eb-bg) 86%, transparent); }
 .et-stage { cursor: default; }
+.et-cue { fill: var(--eb-lit); font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; animation: et-cue 2.4s ease-in-out infinite; }
+@keyframes et-cue { 50% { opacity: 0.4; } }
+@media (prefers-reduced-motion: reduce) { .et-cue { animation: none; } }

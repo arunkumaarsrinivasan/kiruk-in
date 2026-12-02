@@ -52,7 +52,7 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
   const groups = getLineage(entry.slug);
   const edges = getLineageEdges(entry.slug);
   const linked = groups.reduce((n, g) => n + g.nodes.length, 0);
-  const { prev, next } = getTrail(entry.slug);
+  const { next } = getTrail(entry.slug);
   const body = await renderMdx(entry.body, MAKING_MDX as unknown as MdxComponentScope);
 
   const url = `${SITE_URL}${making.route(entry.slug)}`;
@@ -139,25 +139,6 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
           )}
           {/* /proto:lineage-eyeball */}
         </section>
-      ) : null}
-
-      {prev || next ? (
-        <nav className="mk-trail" aria-label="Making-of entries">
-          {prev ? (
-            <Link href={prev.href} className="mk-trail__link">
-              <span className="mk-trail__dir">Previous · {prev.kindLabel}</span>
-              {prev.title}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link href={next.href} className="mk-trail__link mk-trail__link--next">
-              <span className="mk-trail__dir">Next · {next.kindLabel}</span>
-              {next.title}
-            </Link>
-          ) : null}
-        </nav>
       ) : null}
     </>
   );

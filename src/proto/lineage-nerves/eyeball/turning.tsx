@@ -104,33 +104,80 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
 
   const band = view ? view.vh - view.nav - view.lid : 0;
   const g = useMemo(() => (view ? geo(view.w, band - 16) : null), [view, band]);
-  const step = N <= 24 ? 56 : clamp(3200 / N, 14, 56);
-  const travel = N * step;
   const pinTop = view && g ? view.nav + (band - g.H) / 2 : 0;
+  const [fit, setFit] = useState({ spacer: 0, extra: 0 });
+  const fitRef = useRef(fit);
+  fitRef.current = fit;
+  const [turned, setTurned] = useState(false);
+  const kRef = useRef(k0);
+  kRef.current = k;
+  const settle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const endRef = useRef(false);
 
-  // Scroll turns the dial while it is held.
+  // The dial is the last thing on the page: leave just enough room below it
+  // that, scrolled to the end, it sits at the centre of the page's eye.
+  useEffect(() => {
+    if (!g || g.phone) return;
+    const fit = () => {
+      const fig = pinRef.current;
+      if (!fig) return;
+      const r = fig.getBoundingClientRect();
+      const docH = document.documentElement.scrollHeight;
+      const { spacer, extra } = fitRef.current;
+      // where the dial's box would sit at the very end of the page, with no spacer and no shift
+      const boxTop = r.top + window.scrollY - extra;
+      const endTop = boxTop - (docH - spacer - window.innerHeight);
+      const need = Math.round(pinTop - endTop);
+      // a short page gets room below; a page with deep bottom padding lets the dial drop into it
+      setFit({ spacer: Math.max(0, -need), extra: Math.max(0, need) });
+    };
+    const id = window.setTimeout(fit, 60);
+    window.addEventListener("resize", fit);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener("resize", fit);
+    };
+
+  }, [g, pinTop]);
+
+  // At the end of the page the dial is held; there, scrolling turns it.
   useEffect(() => {
     if (!g || g.phone) return;
     let raf = 0;
     const read = () => {
       raf = 0;
-      const pr = pinRef.current?.getBoundingClientRect();
-      if (!pr) return;
-      const p = clamp((pinTop - pr.top) / travel, 0, 1);
-      setK(k0 + p * N);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
       const sr = stage.current?.getBoundingClientRect();
-      setPinned(Boolean(sr && Math.abs(sr.top - pinTop) < 1.5));
+      const end = Boolean(sr && Math.abs(sr.top - pinTop) < 3 && window.scrollY >= max - 3);
+      endRef.current = end;
+      setPinned(end);
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(read);
     };
+    const wheel = (ev: WheelEvent) => {
+      if (!endRef.current || ev.ctrlKey) return;
+      const dy = ev.deltaMode === 1 ? ev.deltaY * 32 : ev.deltaY;
+      // turning back past this page hands the scroll back to the page
+      if (dy < 0 && kRef.current <= k0 + 0.01) return;
+      ev.preventDefault();
+      const next = clamp(kRef.current + dy / 70, k0, k0 + N - 1);
+      setK(next);
+      setTurned(true);
+      if (settle.current) clearTimeout(settle.current);
+      settle.current = setTimeout(() => setK((v) => Math.round(v)), 160);
+    };
     read();
     window.addEventListener("scroll", on, { passive: true });
+    window.addEventListener("resize", on);
+    window.addEventListener("wheel", wheel, { passive: false });
     return () => {
       window.removeEventListener("scroll", on);
+      window.removeEventListener("resize", on);
+      window.removeEventListener("wheel", wheel);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [g, pinTop, travel, N, k0]);
+  }, [g, pinTop, N, k0]);
 
   // The dial follows k with a short glide; reduced motion steps from entry to entry.
   useEffect(() => {
@@ -248,19 +295,17 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
   const rel = fn && here && fn.slug !== here ? relWord(edges, here, fn.slug) : undefined;
 
   /** Turn an entry to the reading line by scrolling the page the right amount. */
+  /** Turn an entry to the reading line; from anywhere else on the page, go to the end first. */
   const turnTo = (i: number) => {
-    const pr = pinRef.current?.getBoundingClientRect();
-    if (!pr) {
-      // phones: no pin, a tap turns the dial directly
-      setK(i);
-      return;
-    }
     let target = i;
     while (target < k0) target += N;
-    while (target > k0 + N) target -= N;
-    const top = window.scrollY + pr.top - pinTop + ((target - k0) / N) * travel;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+    while (target > k0 + N - 1) target -= N;
+    setK(target);
+    setTurned(true);
+    if (!g.phone && !endRef.current) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: reduce ? "auto" : "smooth" });
+    }
   };
   const nearestAt = (x: number, y: number) => {
     const th = Math.atan2(y - g.C[1], x - g.C[0]);
@@ -340,6 +385,11 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
         </g>
         <path d={`M${f(pipA[0])} ${f(pipA[1])} L${f(pipB[0] + 6)} ${f(pipB[1])}`} className="et-pip" />
         {pinned ? <path d={`M${f(g.C[0] + g.RL + g.LBL + 8)} ${f(g.C[1])} H${f(rimX)}`} className="et-line" /> : null}
+        {pinned && !turned ? (
+          <text x={f(g.C[0] + g.r1 + 22)} y={f(g.C[1] + 18)} className="et-cue">
+            scroll to turn
+          </text>
+        ) : null}
       </svg>
       <Pupil
         g={g}
@@ -377,10 +427,8 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
       {g.phone ? (
         dial
       ) : (
-        <div ref={pinRef} className="eb-pin" style={{ height: g.H + travel }}>
-          <div className="eb-pin__in" style={{ top: pinTop }}>
-            {dial}
-          </div>
+        <div ref={pinRef} className="eb-pin" style={{ height: g.H, marginBottom: fit.spacer, transform: fit.extra ? `translateY(${fit.extra}px)` : undefined }}>
+          {dial}
         </div>
       )}
       {!g.phone && pinned && focus ? <Threads stage={stage} g={g} ths={ths} ord={ord.list} lit={[focus, ...near]} /> : null}

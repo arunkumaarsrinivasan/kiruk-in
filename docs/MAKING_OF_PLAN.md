@@ -286,6 +286,14 @@ Arun on round 6: "Concentric leads to a different way. I want it like round 5 bu
 
 Round 5 stays in the picker for comparison.
 
+### Turning, round 7b (2026-12-03)
+
+Arun: remove the previous/next links from under the dial, and turn the dial only at the end of the scroll, because a long scroll that turns the dial mid-page was confusing and pulled away from the page's eye.
+
+- The previous / next trail is removed from making entry pages (`src/app/making/[slug]/page.tsx`). The right rim still lists the next page, and the left rim lists every page of Read. This bends the 2026-11-10 decision to keep the trail; the rims now carry it.
+- The dial is the last thing on the page. There is no extra scroll section. Scrolled to the end, the dial sits on the centre of the page's eye: a short page gets room below it, and a page with deep bottom padding lets the dial drop into that empty padding (measured: 486 px vs the eye's 485).
+- Only there, at the end, the wheel turns the dial instead of the page: down turns it forward, one entry per 70 px, settling on an entry 160 ms after the wheel stops. Up turns it back to this page, and past that the scroll goes back to the page. A pulsing "scroll to turn" cue sits at the reading line until the first turn. Clicking a tick from higher up the page scrolls to the end and turns to it.
+
 ## Close & retro
 
 - Done-criteria: —
