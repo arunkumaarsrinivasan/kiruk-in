@@ -43,11 +43,33 @@ interface Props {
   resolve?: AtlasResolve;
 }
 
+/** 16 px line icons, drawn in the era's text colour. */
+const ICON: Record<Mode | "full" | "unfull", string> = {
+  // four ways out: move anywhere
+  field: "M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2",
+  // on to the next one
+  tour: "M2 8h9M8 5l3 3-3 3M13.5 3v10",
+  // a magnifier
+  lens: "M6.75 11.5a4.75 4.75 0 1 0 0-9.5 4.75 4.75 0 0 0 0 9.5zM10.25 10.25 14 14",
+  full: "M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4",
+  unfull: "M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4",
+};
+function Icon({ d }: { d: string }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={d} />
+    </svg>
+  );
+}
+
 const MODES: { id: Mode; label: string }[] = [
-  { id: "field", label: "Free" },
-  { id: "tour", label: "Tour" },
-  { id: "lens", label: "Lens" },
+  { id: "field", label: "Free: drag and zoom" },
+  { id: "tour", label: "Tour: one cluster at a time" },
+  { id: "lens", label: "Lens: look closer" },
 ];
+
+/** Whole screen: the browser's own full screen where it has one for any element, else the top layer (an iPhone). */
+type Full = "off" | "native" | "layer";
 
 // Atlases on screen; while any is, the 1970 screen shader stays off the pictures (atlas.css).
 let showing = 0;
@@ -140,6 +162,7 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
   const [stop, setStop] = useState(0);
   const [mac, setMac] = useState(false);
   const [mode, setMode] = useState<Mode>("field");
+  const [full, setFull] = useState<Full>("off");
   const chose = useRef(false);
   const compact = !!size && size.w < WIDE;
   const foot = compact ? 128 : 56;
@@ -178,7 +201,7 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
     const fit = () => {
       const w = el.clientWidth;
       const shape = layout.bounds.h / layout.bounds.w;
-      const h = w >= WIDE ? Math.round(Math.min(720, Math.max(520, w * 0.62))) : Math.round(Math.min(w * 1.35, Math.max(w * 0.95, (w - 32) * shape + 150)));
+      const h = full !== "off" ? el.clientHeight : w >= WIDE ? Math.round(Math.min(720, Math.max(520, w * 0.62))) : Math.round(Math.min(w * 1.35, Math.max(w * 0.95, (w - 32) * shape + 150)));
       if (w < 40) return; // hidden or not laid out yet
       setSize((o) => (o && o.w === w && o.h === h ? o : { w, h }));
     };
@@ -186,7 +209,57 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [layout]);
+  }, [layout, full]);
+
+  // whole screen: in and out
+  const enterFull = useCallback(() => {
+    const el = root.current;
+    if (!el) return;
+    // no element full screen (an iPhone), or the browser said no: lift the atlas into the top layer, over the page and its transforms
+    const layer = () => {
+      if (typeof el.showPopover !== "function") return;
+      el.setAttribute("popover", "manual");
+      el.showPopover();
+      document.documentElement.style.overflow = "hidden";
+      setFull("layer");
+    };
+    if (document.fullscreenEnabled && el.requestFullscreen) {
+      el.requestFullscreen({ navigationUI: "hide" }).then(() => setFull("native"), layer);
+      return;
+    }
+    layer();
+  }, []);
+  const exitFull = useCallback(() => {
+    const el = root.current;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    if (el?.hasAttribute("popover")) {
+      if (el.matches(":popover-open")) el.hidePopover();
+      el.removeAttribute("popover");
+      document.documentElement.style.overflow = "";
+    }
+    setFull("off");
+  }, []);
+  useEffect(() => {
+    const sync = () => {
+      if (!document.fullscreenElement && full === "native") setFull("off");
+    };
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, [full]);
+  // in whole screen there is no page to scroll, so a touch moves the canvas at once; Escape leaves the top layer too
+  useEffect(() => {
+    if (full === "off") return;
+    setEngaged(true);
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && full === "layer" && !dialog.current?.open) exitFull();
+    };
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("keydown", esc);
+      setEngaged(false);
+    };
+  }, [full, exitFull]);
+  useEffect(() => exitFull, [exitFull]);
 
   useEffect(() => {
     if (size) engine?.resize(size.w, size.h, foot);
@@ -372,6 +445,7 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
     if (k === "Escape") {
       if (picked) setPicked(null);
       else if (inside && mode !== "tour") leave();
+      else if (full !== "off") exitFull();
       else if (engaged) setEngaged(false);
       else return;
       e.preventDefault();
@@ -419,7 +493,7 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
   const touchy = mode !== "tour";
 
   return (
-    <section ref={root} className="cat" data-mode={mode} aria-label={label}>
+    <section ref={root} className="cat" data-mode={mode} data-full={full !== "off" || undefined} aria-label={label}>
       <div className="cat-chips" role="group" aria-label="Show a part of the file">
         <button type="button" className="cat-chip" aria-pressed={chapter === "all"} onClick={() => pick("all")}>
           Everything <span className="cat-chip__n">{total}</span>
@@ -438,7 +512,7 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
         data-compact={compact || undefined}
         data-engaged={engaged || undefined}
         data-touchy={touchy || undefined}
-        style={{ height: size?.h ?? 560 }}
+        style={full !== "off" ? undefined : { height: size?.h ?? 560 }}
         tabIndex={0}
         role="group"
         aria-roledescription="canvas"
@@ -507,8 +581,8 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
         <div className="cat-tools">
           <div className="cat-bar cat-modes" role="group" aria-label="How to move">
             {MODES.map((m) => (
-              <button key={m.id} type="button" className="cat-btn cat-btn--text" aria-pressed={mode === m.id} onClick={() => choose(m.id)}>
-                {m.label}
+              <button key={m.id} type="button" className="cat-btn" aria-pressed={mode === m.id} aria-label={m.label} data-tip={m.label} onClick={() => choose(m.id)}>
+                <Icon d={ICON[m.id]} />
               </button>
             ))}
           </div>
@@ -544,12 +618,23 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
               </button>
             </div>
           ) : null}
-          {engaged ? (
+          {engaged && full === "off" ? (
             <button type="button" className="cat-btn cat-btn--text cat-done" onClick={() => setEngaged(false)}>
               Done
             </button>
           ) : null}
         </div>
+
+        <button
+          type="button"
+          className="cat-btn cat-full"
+          aria-label={full !== "off" ? "Leave full screen" : "Full screen"}
+          data-tip={full !== "off" ? "Leave full screen" : "Full screen"}
+          aria-pressed={full !== "off"}
+          onClick={full !== "off" ? exitFull : enterFull}
+        >
+          <Icon d={ICON[full !== "off" ? "unfull" : "full"]} />
+        </button>
 
         {touchy && !engaged ? (
           <p className="cat-touch" aria-hidden>

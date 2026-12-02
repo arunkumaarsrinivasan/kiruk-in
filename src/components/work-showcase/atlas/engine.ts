@@ -170,12 +170,17 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
   let pointerX = -1;
   let pointerY = -1;
 
-  // lens (lens mode)
+  // the loupe (lens mode): a round glass over the still map, showing what is under it zoomed in.
+  // `lensX/Y` is the point it looks at; `glassX/Y` where the glass is drawn. With a mouse they are
+  // one point; under a finger the glass sits above it, so the finger never covers what it shows.
   let lensX = -1;
   let lensY = -1;
+  let glassX = -1;
+  let glassY = -1;
   let lensA = 0;
   let lensOn = false;
-  const lensRect = new Float32Array(count * 4); // drawn x, y, w, h of each tile, for hits under the lens
+  let loupeM = 3;
+  let loupeWant = 0; // 0: as much as makes a tile some 120 px wide
 
   // ---------- camera ----------
   function fitCam() {
@@ -268,11 +273,11 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     canvas.setPointerCapture?.(e.pointerId);
     aim.on = false;
     vx = vy = 0;
-    if (pointers.size === 2 && mode === "field") {
+    if (pointers.size === 2 && mode !== "tour") {
       const [a, b] = [...pointers.values()];
       const mx = (a.x + b.x) / 2;
       const my = (a.y + b.y) / 2;
-      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: cam.z, ax: wx(mx), ay: wy(my) };
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: mode === "lens" ? loupeM : cam.z, ax: wx(mx), ay: wy(my) };
       dragging = true;
       return;
     }
@@ -287,11 +292,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
       pointerX = p.x;
       pointerY = p.y;
       if (!down) {
-        if (mode === "lens") {
-          lensX = p.x;
-          lensY = p.y;
-          lensOn = true;
-        }
+        if (mode === "lens") look(p.x, p.y, false);
         const h = hit(p.x, p.y);
         const c = h.cluster ? (index.get(h.cluster) ?? -1) : -1;
         if (c !== wantC || h.tile !== wantT) {
@@ -299,7 +300,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
           wantT = h.tile;
           wantAt = performance.now();
         }
-        canvas.style.cursor = h.tile >= 0 ? "zoom-in" : h.cluster ? "pointer" : mode === "field" ? "grab" : "default";
+        canvas.style.cursor = h.tile >= 0 ? "zoom-in" : mode === "lens" ? "crosshair" : h.cluster ? "pointer" : mode === "field" ? "grab" : "default";
         kick();
         return;
       }
@@ -309,6 +310,12 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     if (!down && !pinch) return;
     if (e.pointerType === "touch" && !engaged && mode !== "tour") return;
 
+    if (pinch && pointers.size >= 2 && mode === "lens") {
+      const [a, b] = [...pointers.values()];
+      loupeWant = Math.max(LOUPE_MIN, Math.min(LOUPE_MAX, pinch.z * (Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)));
+      kick();
+      return;
+    }
     if (pinch && pointers.size >= 2) {
       const [a, b] = [...pointers.values()];
       const mx = (a.x + b.x) / 2;
@@ -343,9 +350,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     } else if (mode === "tour") {
       tourOffset = dx;
     } else {
-      lensX = p.x;
-      lensY = p.y;
-      lensOn = true;
+      look(p.x, p.y, down.type !== "mouse");
     }
     kick();
   }
@@ -392,10 +397,11 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
         return;
       }
       lastTap = { t: now, x: p.x, y: p.y };
-      if (mode === "lens" && e.pointerType !== "mouse") {
-        lensX = p.x;
-        lensY = p.y;
-        lensOn = true;
+      // a tap on the glass picks what it shows; a tap beside it moves the glass there
+      if (mode === "lens" && e.pointerType !== "mouse" && !(lensOn && onGlass(p.x, p.y))) {
+        look(p.x, p.y, true);
+        kick();
+        return;
       }
       on.pick(hit(p.x, p.y));
       return;
@@ -451,11 +457,17 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     const dx = e.deltaX * unit;
     const dy = e.deltaY * unit;
     if (e.ctrlKey || e.metaKey) {
-      if (mode !== "field") return;
+      if (mode === "tour") return;
       e.preventDefault();
       // a trackpad pinch sends small fractional steps, a mouse wheel big round ones
       const mouse = Math.abs(dy) >= 50 && Number.isInteger(e.deltaY);
       const k = Math.exp(-dy * (mouse ? 0.0025 : 0.012));
+      if (mode === "lens") {
+        loupeWant = Math.max(LOUPE_MIN, Math.min(LOUPE_MAX, (loupeWant || loupeM) * k));
+        look(p.x, p.y, false);
+        kick();
+        return;
+      }
       const ax = wx(p.x);
       const ay = wy(p.y);
       const raw = (aim.on ? aim.z : cam.z) * k;
@@ -489,7 +501,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
       }
       return;
     }
-    if (mode === "field" && Math.abs(dy) > 0) on.hint();
+    if (mode !== "tour" && Math.abs(dy) > 0) on.hint();
   }
 
   canvas.addEventListener("pointerdown", onDown);
@@ -509,27 +521,16 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
 
   // ---------- hits ----------
   function hit(x: number, y: number): Hit {
-    if (mode === "lens" && lensA > 0.5) {
-      let best = -1;
-      let bestS = 0;
-      for (let i = 0; i < count; i++) {
-        const o = i * 4;
-        if (x >= lensRect[o] && x <= lensRect[o] + lensRect[o + 2] && y >= lensRect[o + 1] && y <= lensRect[o + 1] + lensRect[o + 3] && lensRect[o + 2] > bestS) {
-          best = i;
-          bestS = lensRect[o + 2];
-        }
-      }
-      if (best >= 0 && bestS >= TILE_AIM * 0.8) {
-        let c = 0;
-        while (c + 1 < clusters.length && first[c + 1] <= best) c++;
-        return { cluster: clusters[c].data.id, tile: best - first[c] };
-      }
-    }
+    // on the glass, aim through it
+    if (mode === "lens" && lensA > 0.5 && onGlass(x, y)) return inLoupe(() => hitAt(x, y));
+    return hitAt(x, y);
+  }
+  function hitAt(x: number, y: number): Hit {
     const X = wx(x);
     const Y = wy(y);
     for (let c = clusters.length - 1; c >= 0; c--) {
       const cl = clusters[c];
-      const aimable = cl.cw * cam.z >= TILE_AIM && mode !== "lens";
+      const aimable = cl.cw * cam.z >= TILE_AIM;
       if (aimable) {
         for (let i = cl.slots.length - 1; i >= 0; i--) {
           const t = first[c] + i;
@@ -610,8 +611,11 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
       on.hover({ cluster: hoverC >= 0 ? clusters[hoverC].data.id : null, tile: hoverT });
       busy = true;
     }
-    lensA = ease(lensA, lensOn && mode === "lens" ? 1 : 0, k(9));
-    if (Math.abs(lensA - (lensOn ? 1 : 0)) > 0.004 && mode === "lens") busy = true;
+    const wantA = lensOn && mode === "lens" ? 1 : 0;
+    lensA = ease(lensA, wantA, k(9));
+    const wantM = loupeWant || loupeAuto();
+    loupeM = ease(loupeM, wantM, k(10));
+    if (Math.abs(lensA - wantA) > 0.004 || (mode === "lens" && Math.abs(loupeM / wantM - 1) > 0.002)) busy = true;
 
     if (overview && shownAt < 0) shownAt = clock;
     const selC = view.selected ? (index.get(view.selected.cluster) ?? -1) : -1;
@@ -716,15 +720,46 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     else last = 0;
   }
 
-  /** How much the lens may enlarge a cluster this frame (so its sheet loads in time). */
+  /** How much the loupe may enlarge a cluster this frame (so its sheet loads in time). */
   function lensMax(c: number) {
     if (mode !== "lens" || lensA < 0.05) return 1;
     const cl = clusters[c];
     const d = Math.hypot(scrX(cl.x) - lensX, scrY(cl.y) - lensY);
-    return d < lensR() + cl.r * cam.z ? LENS_M + 1 : 1;
+    return d < lensR() / loupeM + cl.r * cam.z ? loupeM : 1;
   }
-  const LENS_M = 6;
-  const lensR = () => Math.max(80, Math.min(150, Math.min(W, H) * 0.24));
+  const LOUPE_MIN = 1.6;
+  const LOUPE_MAX = 12;
+  const lensR = () => Math.max(84, Math.min(170, Math.min(W, H) * 0.28));
+  /** The loupe's own choice: enough to make a tile some 120 px wide on screen. */
+  const loupeAuto = () => Math.max(LOUPE_MIN, Math.min(LOUPE_MAX, 120 / (30 * cam.z)));
+  /** Point the loupe at (x, y); under a finger the glass rides above it (below, near the top). */
+  function look(x: number, y: number, finger: boolean) {
+    lensX = x;
+    lensY = y;
+    lensOn = true;
+    const R = lensR();
+    glassX = Math.max(R * 0.6, Math.min(W - R * 0.6, x));
+    glassY = finger ? (y - R - 28 > R * 0.4 ? y - R - 28 : y + R + 28) : y;
+  }
+  const onGlass = (x: number, y: number) => Math.hypot(x - glassX, y - glassY) <= lensR();
+  /** Run `fn` with the loupe's camera: the point it looks at sits under the glass's centre, zoomed in by its power. */
+  function inLoupe<R>(fn: () => R): R {
+    const x0 = cam.x;
+    const y0 = cam.y;
+    const z0 = cam.z;
+    const m = 1 + (loupeM - 1) * smooth(Math.min(1, lensA));
+    const z = z0 * m;
+    cam.x = wx(lensX) - (glassX - W / 2) / z;
+    cam.y = wy(lensY) - (glassY - H / 2) / z;
+    cam.z = z;
+    try {
+      return fn();
+    } finally {
+      cam.x = x0;
+      cam.y = y0;
+      cam.z = z0;
+    }
+  }
 
   // ---------- draw ----------
   const ox = new Float32Array(clusters.length);
@@ -733,14 +768,70 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
   function draw(now: number) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    const T = theme;
+    for (let c = 0; c < clusters.length; c++) {
+      const ph = c * 1.37;
+      const calm = moving && cam.z < fitZ * 1.4 && mode !== "lens" ? 1 : 0;
+      ox[c] = clusters[c].x + Math.sin(clock * 0.36 + ph) * 2.4 * calm;
+      oy[c] = clusters[c].y + Math.cos(clock * 0.29 + ph * 1.7) * 2 * calm;
+    }
+    scene(tourOffset, false);
+
+    if (mode === "lens" && lensA > 0.01) {
+      const a = smooth(Math.min(1, lensA));
+      const R = lensR() * (0.7 + 0.3 * a);
+      // the glass lifts off the map: a soft shadow on light grounds, a glow on 1970's black
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.beginPath();
+      ctx.arc(glassX, glassY, R, 0, Math.PI * 2);
+      ctx.shadowColor = T.glow ? rgba(T.ink, 0.45) : "rgba(0, 0, 0, 0.22)";
+      ctx.shadowBlur = T.glow ? 16 : 26;
+      ctx.shadowOffsetY = T.glow ? 0 : 8;
+      ctx.fillStyle = rgba(T.ground, 1);
+      ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(glassX, glassY, R, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = rgba(T.ground, 1);
+      ctx.fillRect(glassX - R, glassY - R, R * 2, R * 2);
+      inLoupe(() => scene(0, true));
+      ctx.restore();
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = rgba(T.ink, 0.6);
+      ctx.lineWidth = 1.5;
+      if (T.dash) ctx.setLineDash([T.dash, T.dash + 2]);
+      ctx.beginPath();
+      ctx.arc(glassX, glassY, R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // its power, on the rim
+      ctx.font = `500 11px ${T.font}`;
+      ctx.textBaseline = "alphabetic";
+      const tag = `${loupeM < 10 ? loupeM.toFixed(1) : Math.round(loupeM)}×`;
+      const tw = ctx.measureText(tag).width + 12;
+      const tx0 = glassX + R * 0.71 - tw / 2;
+      const ty0 = glassY + R * 0.71 - 9;
+      ctx.fillStyle = rgba(T.ink, 0.9);
+      ctx.fillRect(tx0, ty0, tw, 18);
+      ctx.fillStyle = rgba(T.ground, 1);
+      ctx.fillText(tag, tx0 + 6, ty0 + 13);
+      ctx.globalAlpha = 1;
+    }
+    void now;
+  }
+
+  /** The map once: ground grid, threads, clusters, labels. Drawn again through the loupe's camera. */
+  function scene(shift: number, loupe: boolean) {
     const z = cam.z;
-    const shift = tourOffset;
     const T = theme;
 
     // the ground's dot grid, fixed to the world so moving reads as moving
     const step = 48;
     const gs = step * z;
-    if (gs >= 10) {
+    if (gs >= 10 && gs < 400) {
       ctx.fillStyle = rgba(T.muted, Math.min(0.35, (gs - 10) / 60) * (T.glow ? 0.9 : 0.6));
       const gx0 = Math.floor(wx(-shift) / step) * step;
       const gy0 = Math.floor(wy(0) / step) * step;
@@ -750,13 +841,6 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
           ctx.fillRect(scrX(gx) + shift - r / 2, scrY(gy) - r / 2, r, r);
         }
       }
-    }
-
-    for (let c = 0; c < clusters.length; c++) {
-      const ph = c * 1.37;
-      const calm = moving && z < fitZ * 1.4 ? 1 : 0;
-      ox[c] = clusters[c].x + Math.sin(clock * 0.36 + ph) * 2.4 * calm;
-      oy[c] = clusters[c].y + Math.cos(clock * 0.29 + ph * 1.7) * 2 * calm;
     }
 
     // threads
@@ -777,24 +861,15 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
 
     // dim clusters first, lit over them, the hovered one last
     const order = clusters.map((_, c) => c).sort((a, b) => dim[b] - dim[a] || (a === hoverC ? 1 : b === hoverC ? -1 : 0));
+    // in lens mode the tile in hand lifts inside the glass, not on the map under it
+    const lift = mode !== "lens" || loupe;
     let lifted: [number, number] | null = null;
     for (const c of order) {
-      const l = drawCluster(c, shift);
+      const l = drawCluster(c, shift, lift);
       if (l >= 0) lifted = [c, l];
     }
     if (lifted) drawTile(lifted[0], lifted[1], shift, true);
-    drawLabels(shift);
-
-    if (mode === "lens" && lensA > 0.01) {
-      ctx.strokeStyle = rgba(T.ink, 0.5 * lensA);
-      ctx.lineWidth = 1;
-      if (T.dash) ctx.setLineDash([T.dash, T.dash + 2]);
-      ctx.beginPath();
-      ctx.arc(lensX, lensY, lensR() * (0.6 + 0.4 * lensA), 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    void now;
+    drawLabels(shift, loupe);
   }
 
   /** Where tile t of cluster c lands this frame, on screen. */
@@ -803,44 +878,19 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     const t = first[c] + i;
     const r = smooth(reveal[c]);
     const spread = 0.6 + 0.4 * r;
-    let x = scrX(ox[c] + (px[t] + sx[t]) * spread) + shift;
-    let y = scrY(oy[c] + (py[t] + sy[t]) * spread);
-    let s = ss[t] * spread;
-    if (mode === "lens" && lensA > 0.001) {
-      const R = lensR();
-      const dx = x - lensX;
-      const dy = y - lensY;
-      const d = Math.hypot(dx, dy);
-      if (d < R) {
-        const u = d / R;
-        const g = ((LENS_M + 1) * u) / (LENS_M * u + 1);
-        const nd = g * R;
-        // between the ratio g/u and the slope g': big in the middle, packed at the rim, few overlaps
-        const m = Math.sqrt(((LENS_M + 1) / (LENS_M * u + 1)) * ((LENS_M + 1) / ((LENS_M * u + 1) * (LENS_M * u + 1))));
-        const a = lensA;
-        x = lensX + (d ? (dx / d) * (d + (nd - d) * a) : 0);
-        y = lensY + (d ? (dy / d) * (d + (nd - d) * a) : 0);
-        s *= 1 + (m - 1) * a;
-      }
-    }
-    return { x, y, w: cl.cw * z0() * s, h: cl.ch * z0() * s, s };
+    const x = scrX(ox[c] + (px[t] + sx[t]) * spread) + shift;
+    const y = scrY(oy[c] + (py[t] + sy[t]) * spread);
+    const s = ss[t] * spread;
+    return { x, y, w: cl.cw * cam.z * s, h: cl.ch * cam.z * s, s };
   }
-  const z0 = () => cam.z;
 
-  function drawCluster(c: number, shift: number) {
+  function drawCluster(c: number, shift: number, lift: boolean) {
     const cl = clusters[c];
     const r = smooth(reveal[c]);
     if (r < 0.01) return -1;
     let lifted = -1;
-    const lensing = mode === "lens" && lensA > 0.001;
-    // in the lens, tiles further from the centre draw first so the big ones sit on top
-    const idx = Array.from({ length: cl.slots.length }, (_, i) => i);
-    if (lensing) {
-      const sc = idx.map((i) => place(c, i, shift).s);
-      idx.sort((a, b) => sc[a] - sc[b]);
-    }
-    for (const i of idx) {
-      if (c === hoverC && i === hoverT && mode !== "lens") {
+    for (let i = 0; i < cl.slots.length; i++) {
+      if (lift && c === hoverC && i === hoverT) {
         lifted = i;
         continue;
       }
@@ -856,11 +906,6 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     const p = place(c, i, shift);
     const x = p.x - p.w / 2;
     const y = p.y - p.h / 2;
-    const o = t * 4;
-    lensRect[o] = x;
-    lensRect[o + 1] = y;
-    lensRect[o + 2] = p.w;
-    lensRect[o + 3] = p.h;
     if (x > W || y > H || x + p.w < 0 || y + p.h < 0) return;
     const r = smooth(reveal[c]);
     const d = dim[c];
@@ -922,7 +967,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     ctx.globalAlpha = 1;
   }
 
-  function drawLabels(shift: number) {
+  function drawLabels(shift: number, loupe = false) {
     const T = theme;
     const z = cam.z;
     ctx.font = `500 ${T.glow ? 12 : 11.5}px ${T.font}`;
@@ -933,7 +978,8 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
     for (const c of rank) {
       const cl = clusters[c];
       const r = smooth(reveal[c]);
-      const lensFade = mode === "lens" ? 1 - 0.75 * lensA * (Math.hypot(scrX(cl.x) - lensX, scrY(cl.y) - lensY) < lensR() + cl.r * z ? 1 : 0) : 1;
+      // on the map, a label under the glass steps back; inside it, every label shows
+      const lensFade = mode === "lens" && !loupe ? 1 - 0.85 * smooth(Math.min(1, lensA)) * (Math.hypot(scrX(cl.x) - glassX, scrY(cl.y) - glassY) < lensR() + cl.r * z ? 1 : 0) : 1;
       const a = r * (1 - 0.6 * dim[c]) * lensFade;
       if (a < 0.02) continue;
       const x = scrX(ox[c] + cl.box.x) + shift;
@@ -1137,9 +1183,7 @@ export function createEngine(canvas: HTMLCanvasElement, layout: AtlasLayout, dat
       if (c === undefined) {
         lensOn = pointerX >= 0;
       } else {
-        lensX = scrX(clusters[c].x);
-        lensY = scrY(clusters[c].y);
-        lensOn = true;
+        look(scrX(clusters[c].x), scrY(clusters[c].y), false);
       }
       kick();
     },

@@ -15,7 +15,9 @@ Arun compared four options behind a picker: Now, Field, Tour and Lens. He chose 
 - **One atlas, three ways to move it**, switched under the canvas:
   - **Free**: drag to pan; pinch or ⌘/Ctrl + scroll to zoom at the pointer; double-click zooms in; − / % / + buttons, where % fits the whole file.
   - **Tour**: one cluster at a time, in chapter order. Move with a swipe, a sideways scroll, ← → buttons or the arrow keys.
-  - **Lens**: the whole file stays still and a magnifier follows the pointer.
+  - **Lens**: the whole file stays still and a round loupe follows the pointer. It shows what is under it zoomed in, drawn again at its own power (about 120 px a tile by default, 1.6× to 12×). Sharp sheets load for what it covers. ⌘/Ctrl + scroll or a pinch changes the power, and the power shows on the rim. Under a finger the glass rides above the finger, so the finger never covers what it shows. A tap on the glass opens what it shows; a tap beside it moves the glass there. This replaced a fisheye in which tiles overlapped.
+- **Compact icon controls.** Free, Tour and Lens are 16 px line icons in one small bar with a tooltip after half a second of rest. Buttons are 32 px with a mouse and 40 px on touch.
+- **Full screen**, top right: the browser's own full screen for the atlas, chips included. Where there isn't one (an iPhone), or the browser refuses, the atlas lifts into the top layer as a popover over the page and its transforms, and the page stops scrolling underneath. In full screen a touch moves the canvas at once. Escape or the same button leaves.
 - **Mode by device.** Desktop starts on Free. A phone (stage under 640 px) starts on Tour, which needs no tap before it takes a swipe.
 - **Pictures stay true.** Tiles are drawn in their real colours in every era, 1970 included. A cluster that steps back fades toward the ground instead of turning grey.
 - **No shader over the work.** On reading pages the whole 1970 screen layer is off, not only the scan lines (`read.css`): no vignette, bloom, beam or flicker. Elsewhere the layer fades out while an atlas is on screen (`html[data-atlas-view]`, `atlas.css`).

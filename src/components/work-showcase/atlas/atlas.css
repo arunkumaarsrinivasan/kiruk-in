@@ -134,7 +134,7 @@ body[data-era="1970"] .cat-stage,
   position: absolute;
   bottom: 14px;
   left: 16px;
-  max-width: min(440px, max(220px, calc(100% - 450px)));
+  max-width: min(440px, max(220px, calc(100% - 300px)));
   pointer-events: none;
 }
 .cat-stage[data-compact] .cat-cap {
@@ -179,8 +179,8 @@ body[data-era="1970"] .cat-cap__title,
 .cat-bar {
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
+  gap: 0;
+  padding: 2px;
   border: 1px solid var(--cat-edge);
   border-radius: calc(var(--cat-radius) * 0.7 + 4px);
   background: var(--bg-card, var(--bg-main, #fff));
@@ -188,9 +188,10 @@ body[data-era="1970"] .cat-cap__title,
 .cat-btn {
   display: inline-grid;
   place-items: center;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0 8px;
+  position: relative;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0 7px;
   border: 0;
   border-radius: calc(var(--cat-radius) * 0.7);
   background: transparent;
@@ -240,7 +241,7 @@ body[data-era="1970"] .cat-cap__title,
   .cat-stage[data-touchy] .cat-touch {
     position: absolute;
     top: 12px;
-    right: 12px;
+    left: 12px;
     display: block;
     margin: 0;
     padding: 6px 10px;
@@ -276,7 +277,7 @@ body[data-era="1970"] .cat-cap__title,
 
 .cat-drawer {
   position: absolute;
-  top: 12px;
+  top: 54px;
   right: 12px;
   bottom: 64px;
   display: flex;
@@ -410,6 +411,16 @@ body[data-era="1970"] .cat-drawer,
 }
 
 /* Mode switch and the bar beside it */
+.cat-btn svg {
+  display: block;
+}
+/* fingers get bigger targets */
+@media (pointer: coarse) {
+  .cat-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+}
 .cat-modes .cat-btn[aria-pressed="true"] {
   background: var(--text-main, #111);
   color: var(--bg-main, #fff);
@@ -428,4 +439,94 @@ body[data-era="1970"] .cat-drawer,
 }
 html[data-atlas-view] [data-terminal-shell] {
   opacity: 0;
+}
+
+/* Full screen, top right */
+.cat-full {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: 1px solid var(--cat-edge);
+  background: var(--bg-card, var(--bg-main, #fff));
+}
+
+/* Tooltips on icon buttons: half a second of rest, mouse only */
+@media (hover: hover) and (pointer: fine) {
+  .cat-btn[data-tip]::after {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--text-main, #111);
+    color: var(--bg-main, #fff);
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+    content: attr(data-tip);
+    opacity: 0;
+    transform: translate(-50%, 2px);
+    transition:
+      opacity 0.12s ease,
+      transform 0.12s ease;
+    pointer-events: none;
+  }
+  .cat-btn[data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 0.5s;
+  }
+  .cat-full[data-tip]::after {
+    top: calc(100% + 8px);
+    right: 0;
+    bottom: auto;
+    left: auto;
+    transform: translateY(-2px);
+  }
+  .cat-full[data-tip]:hover::after {
+    transform: none;
+  }
+}
+
+/* The atlas on the whole screen: chips on top, the canvas takes the rest.
+   Native full screen, or the top layer (popover) where there is none. */
+.cat[data-full] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  border: 0;
+  overflow: hidden;
+  background: var(--bg-main, #fff);
+  color: var(--text-main, #111);
+}
+.cat[data-full] .cat-chips {
+  flex: none;
+  flex-wrap: nowrap;
+  margin-bottom: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.cat[data-full] .cat-chips::-webkit-scrollbar {
+  display: none;
+}
+.cat[data-full] .cat-chip {
+  flex: none;
+}
+.cat[data-full] .cat-stage {
+  flex: 1;
+  min-height: 0;
+}
+.cat:fullscreen::backdrop {
+  background: #000;
 }
