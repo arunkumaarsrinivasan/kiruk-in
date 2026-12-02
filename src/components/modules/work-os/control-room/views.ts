@@ -1045,7 +1045,7 @@ function fillTab(flow: Flow, tab: TabId, v: ViewState, P: Pal, u: Unit, kase: Wo
     }
     if (kase.vaults.length) {
       flow.gap();
-      flow.p("A locked set of real screens opens with a password on this work's reading page. Ask for one on the contact page.", P.dim);
+      flow.p("A locked set of the real screens is shared one person at a time. Ask for it on this work's reading page.", P.dim);
     }
     flow.gap();
     kase.links.forEach((link, i) => {

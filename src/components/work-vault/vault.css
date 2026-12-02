@@ -11,15 +11,15 @@
   color: var(--text-main);
 }
 
+
 .wv__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
-  align-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: start;
   gap: 20px clamp(24px, 4vw, 56px);
 }
-.wv[data-open] .wv__head {
+.wv[data-phase="open"] .wv__head {
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
 }
 .wv__title {
   margin: 8px 0 0;
@@ -50,26 +50,59 @@
   text-underline-offset: 4px;
 }
 .wv__inside,
-.wv__missing {
+.wv__note {
   margin: 10px 0 0;
   color: var(--text-muted);
   font-size: 14px;
   line-height: 1.45;
 }
+.wv__note--quiet {
+  margin: 0;
+}
+/* the action column keeps its height while the device is checked, so nothing jumps */
+.wv__action {
+  min-height: 44px;
+}
 
-/* The form: the label above, the field and its button on one line, the error under the field */
+/* ── forms: label above, error under its field ──────────── */
+
+.wv__form {
+  display: grid;
+  gap: 12px;
+}
+.wv__fields {
+  display: grid;
+  gap: 12px;
+}
+.wv__field {
+  min-width: 0;
+}
 .wv__label {
   display: block;
   margin-bottom: 6px;
   font-size: 13px;
   font-weight: 600;
 }
-.wv__row {
+.wv__optional {
+  margin-left: 4px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.wv__row,
+.wv__submitrow {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.wv__row {
+  flex-wrap: nowrap;
   gap: 8px;
 }
 .wv__input {
+  display: block;
   flex: 1;
+  width: 100%;
   min-width: 0;
   height: 44px;
   padding: 0 12px;
@@ -81,11 +114,31 @@
   /* 16px or iOS zooms the page on focus */
   font-size: 16px;
 }
+.wv__textarea {
+  height: auto;
+  min-height: 68px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  resize: vertical;
+}
+.wv__input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
 .wv__input[aria-invalid="true"] {
   border-color: #d92d20;
 }
+/* a field for bots: out of sight and out of the tab order */
+.wv__trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  opacity: 0;
+}
 .wv__submit,
-.wv__lock {
+.wv__ghost {
   flex: none;
   min-width: 96px;
   height: 44px;
@@ -101,13 +154,28 @@
   touch-action: manipulation;
   transition: transform 0.16s var(--wv-ease), opacity 0.16s ease;
 }
-.wv__lock {
+.wv__ghost {
   border: 1px solid var(--border-color);
   background: transparent;
   color: inherit;
 }
+.wv__text {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--border-color);
+  text-underline-offset: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  justify-self: start;
+}
 .wv__submit:active,
-.wv__lock:active {
+.wv__ghost:active {
   transform: scale(0.97);
 }
 .wv__submit:disabled {
@@ -115,15 +183,53 @@
   cursor: progress;
 }
 .wv__error {
-  min-height: 20px;
   margin: 6px 0 0;
   color: #d92d20;
   font-size: 13px;
-  line-height: 20px;
+  line-height: 1.4;
+}
+.wv__error:empty {
+  display: none;
+}
+.wv__how {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.wv__notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.wv__asked {
+  display: grid;
+  gap: 10px;
+}
+.wv__asked-lead {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.wv__asked-body {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.wv__asked-body strong {
+  color: var(--text-main);
+  font-weight: 600;
+  overflow-wrap: anywhere;
 }
 .wv__input:focus-visible,
 .wv__submit:focus-visible,
-.wv__lock:focus-visible,
+.wv__ghost:focus-visible,
+.wv__text:focus-visible,
 .wv__why a:focus-visible,
 .wv-tile:focus-visible {
   outline: 2px solid currentColor;
@@ -196,6 +302,14 @@
   height: auto;
   max-height: 100%;
 }
+.wv-tile__pic img {
+  animation: wv-in 0.24s ease-out;
+}
+@keyframes wv-in {
+  from {
+    opacity: 0;
+  }
+}
 .wv-tile__failed {
   color: #ddd;
   font-size: 12px;
@@ -227,8 +341,11 @@
   .wv__submit:not(:disabled):hover {
     opacity: 0.86;
   }
-  .wv__lock:hover {
+  .wv__ghost:hover {
     border-color: currentColor;
+  }
+  .wv__text:hover {
+    color: var(--text-main);
   }
 }
 
@@ -407,12 +524,8 @@
 
 @media (max-width: 720px) {
   .wv__head,
-  .wv[data-open] .wv__head {
+  .wv[data-phase="open"] .wv__head {
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-  .wv__lock {
-    justify-self: start;
   }
   .wv-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
@@ -420,8 +533,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .wv-tile__pic img {
+    animation: none;
+  }
   .wv__submit,
-  .wv__lock,
+  .wv__ghost,
   .wv-tile__pic,
   .wv-view__btn,
   .wv-view__chip {

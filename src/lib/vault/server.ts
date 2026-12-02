@@ -1,6 +1,7 @@
 import "server-only";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { getWorkCases } from "@/lib/content/work";
 import { SET_ID, type VaultManifest } from "./format";
 
 /**
@@ -18,4 +19,22 @@ export function vaultSummary(set: string): { count: number } | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Where a set appears: the case that holds its <Vault> tag, the title given
+ * there and the project it belongs to. The emails and the viewing page use it.
+ */
+export function vaultEntry(set: string): { title: string; project: string; readHref: string } | null {
+  if (!SET_ID.test(set)) return null;
+  for (const entry of getWorkCases()) {
+    for (const m of entry.body.matchAll(/<Vault\b([^>]*)>/g)) {
+      const attrs = m[1];
+      if (attrs.match(/\bset="([^"]*)"/)?.[1] !== set) continue;
+      const title = attrs.match(/\btitle="([^"]*)"/)?.[1] ?? "Private gallery";
+      const project = [entry.frontmatter.project, ...(entry.frontmatter.also ?? [])].includes(set) ? set : entry.frontmatter.project;
+      return { title, project, readHref: `/work/${project}/read` };
+    }
+  }
+  return null;
 }
