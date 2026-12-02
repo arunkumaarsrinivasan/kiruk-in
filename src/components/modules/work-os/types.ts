@@ -103,6 +103,8 @@ export interface WorkCaseDigest {
   spans?: { label: string; from: string; to: string; rows: { name: string; from: string; to: string }[] };
   iterations: { tag: string; when: string; title: string; note: string; best: boolean }[];
   facts?: { role: string; team?: string; platform?: string; stack?: string; when?: string };
+  /** Private galleries in the case, by the project they belong to. Only that they exist, never what is inside. */
+  vaults: { set: string }[];
 }
 
 export interface DesktopProps {

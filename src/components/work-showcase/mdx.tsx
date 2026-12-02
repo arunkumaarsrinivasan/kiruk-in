@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { SceneId } from "@/data/work-cases";
+import { Vault } from "@/components/work-vault/Vault";
 import { Spans, Trend } from "./charts";
 import { Clip } from "./Clip";
 import { FileAtlas, Part, Wall } from "./media";
@@ -12,6 +13,7 @@ import { ShowcaseScene } from "./ShowcaseScene";
  *   <Metrics> <Lead/> <Trend/> <Spans/> <Stat/> <Meter/> </Metrics>
  *   <Iterations> <Iteration …>caption</Iteration> … </Iterations>
  *   <Facts role team platform stack when />
+ *   <Vault set title>why it is locked</Vault>   a private, encrypted gallery (docs/WORK_VAULT.md)
  *
  * Real material (media.tsx): <Part title>prose</Part>, <Wall of> for a
  * project's source pages, <Clip> for a recording (it can sit in a Hero),
@@ -184,4 +186,4 @@ export function Facts({ role, team, platform, stack, when }: { role: string; tea
   );
 }
 
-export const WORK_MDX = { Hero, Shot, Metrics, Lead, Stat, Meter, Trend, Spans, Iterations, Iteration, Facts, Part, Wall, Clip, FileAtlas };
+export const WORK_MDX = { Hero, Shot, Metrics, Lead, Stat, Meter, Trend, Spans, Iterations, Iteration, Facts, Part, Wall, Clip, FileAtlas, Vault };

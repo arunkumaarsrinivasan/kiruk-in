@@ -20,7 +20,12 @@
     "dev:trace": "set NODE_OPTIONS=--trace-deprecation && next dev --turbopack",
     "newpost": "node scripts/newpost.mjs",
     "pupil:eval": "node scripts/pupil-eval.mjs",
-    "test:eye": "node --import tsx --test \"src/components/three/eye/twin/*.test.ts\""
+    "test:eye": "node --import tsx --test \"src/components/three/eye/twin/*.test.ts\"",
+    "vault:seal": "tsx scripts/vault/seal.ts",
+    "vault:grant": "tsx scripts/vault/grant.ts",
+    "vault:revoke": "tsx scripts/vault/revoke.ts",
+    "vault:list": "tsx scripts/vault/list.ts",
+    "vault:reseal": "tsx scripts/vault/reseal.ts"
   },
   "dependencies": {
     "@arcjet/next": "^1.0.0-beta.9",
