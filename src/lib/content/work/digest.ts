@@ -9,7 +9,7 @@ import { getWorkCases } from "./index";
  * numbers without rendering the MDX.
  */
 
-const TAG = /<(Shot|Lead|Trend|Spans|Stat|Meter|Iteration|Facts)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
+const TAG = /<(Shot|Lead|Trend|Spans|Stat|Meter|Iteration|Facts|Vault)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
 const ATTR = /([A-Za-z][\w-]*)(?:="([^"]*)")?/g;
 
 function attrs(raw: string): Record<string, string> {
@@ -39,6 +39,7 @@ export function getWorkCaseDigests(): WorkCaseDigest[] {
       stats: [],
       meters: [],
       iterations: [],
+      vaults: [],
     };
 
     for (const m of entry.body.matchAll(TAG)) {
@@ -89,6 +90,10 @@ export function getWorkCaseDigests(): WorkCaseDigest[] {
           break;
         case "Facts":
           digest.facts = { role: a.role ?? "", team: a.team, platform: a.platform, stack: a.stack, when: a.when };
+          break;
+        case "Vault":
+          // only that a locked set exists: its title and note stay on the page that can unlock it
+          if (a.set) digest.vaults.push({ set: a.set });
           break;
         default:
       }

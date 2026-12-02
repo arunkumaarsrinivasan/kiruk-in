@@ -1,0 +1,225 @@
+/* The atlas: a design file laid out as clusters of tiles on a pale ground.
+   Its look is fixed; only the chips above it take the era's page type. */
+
+.at {
+  --at-ground: #f2f2ee;
+  --at-ink: #1d1d1b;
+  --at-ink-2: #8a8a84;
+  --at-line: #c9c9c2;
+  --at-line-on: #6b6b65;
+  --at-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* chapters */
+.at-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.at-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.15));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-main, #111);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    transform 0.16s var(--at-ease);
+}
+.at-chip:active {
+  transform: scale(0.97);
+}
+.at-chip[aria-pressed="true"] {
+  border-color: var(--text-main, #111);
+  background: var(--text-main, #111);
+  color: var(--bg-main, #fff);
+}
+.at-chip__mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--mark, currentColor);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35);
+}
+.at-chip__n {
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+.at-chip:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* the stage */
+.at-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--at-ground);
+  color: var(--at-ink);
+  font-family: "Inter", "Geist", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: normal;
+  text-shadow: none;
+  text-transform: none;
+  touch-action: pan-y;
+  -webkit-font-smoothing: antialiased;
+}
+.at-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The graph again as a list, for the keyboard and screen readers. It is
+   there but not seen; focus shows on the canvas instead. */
+.at-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  list-style: none;
+  white-space: nowrap;
+}
+
+/* the caption, in screen space */
+.at-cap {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  left: 16px;
+  max-width: 460px;
+  pointer-events: none;
+}
+.at-cap > * {
+  pointer-events: auto;
+}
+.at-cap__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.at-cap__title span {
+  color: var(--at-ink-2);
+  font-weight: 400;
+}
+.at-cap__note {
+  margin: 3px 0 0;
+  color: #55554f;
+  font-size: 13px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.at-back {
+  min-height: 32px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 1px solid #cfcfc8;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--at-ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: transform 0.16s var(--at-ease);
+}
+.at-back:active {
+  transform: scale(0.97);
+}
+.at-back:focus-visible {
+  outline: 2px solid var(--at-ink);
+  outline-offset: 2px;
+}
+
+/* the large picture */
+.at-box {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  outline: none;
+  max-width: min(960px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  color: #1d1d1b;
+  font-family: "Inter", "Geist", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: normal;
+  text-shadow: none;
+  text-transform: none;
+}
+.at-box::backdrop {
+  background: rgba(20, 20, 18, 0.72);
+}
+.at-box__fig {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.at-box__fig img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 110px);
+  margin: 0 auto;
+  object-fit: contain;
+}
+.at-box__wait {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100dvh - 110px);
+  margin: 0 auto;
+  background: #ececE6;
+}
+.at-box__fig figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-top: 1px solid #ececE6;
+  font-size: 13px;
+}
+.at-box__nav {
+  display: flex;
+  gap: 6px;
+}
+.at-box__nav button {
+  min-width: 40px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #d6d6cf;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.at-box__nav button:focus-visible {
+  outline: 2px solid #1d1d1b;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-chip,
+  .at-back {
+    transition: none;
+  }
+}

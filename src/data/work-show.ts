@@ -8,6 +8,8 @@
  * `public/work/<folder>/`. Nothing else has to change.
  */
 
+import { SB_SKETCHES } from "./square-bridge-media";
+
 /** The moving pictures the tube knows how to play (control-room/scenes.ts). */
 export type SceneKind =
   | "chart"
@@ -83,7 +85,7 @@ export const WORK_SHOW: Record<string, WorkShow> = {
   "square-bridge": {
     scene: "bridge",
     plays: "Three roles, student, recruiter and placement officer, pass profiles across one bridge; the pointer lights the role it is nearest.",
-    media: [],
+    media: SB_SKETCHES.map(({ src, alt, caption }) => ({ src, alt, caption })),
   },
   "peoplegamez-hr": {
     scene: "game",

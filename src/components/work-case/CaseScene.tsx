@@ -12,6 +12,9 @@ const spera = (name: keyof typeof import("./scenes/spera")) =>
 const other = (name: keyof typeof import("./scenes/others")) =>
   dynamic<SceneProps>(() => import("./scenes/others").then((m) => m[name] as ComponentType<SceneProps>), { ssr: false, loading: () => null });
 
+const squareBridge = (name: keyof typeof import("./scenes/square-bridge")) =>
+  dynamic<SceneProps>(() => import("./scenes/square-bridge").then((m) => m[name] as ComponentType<SceneProps>), { ssr: false, loading: () => null });
+
 const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
   "spera-workspace": spera("SperaWorkspace"),
   "spera-spark": spera("SperaHero"),
@@ -30,6 +33,9 @@ const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
   "sb-portfolio": other("SbPortfolio"),
   "sb-system": other("SbSystem"),
   "sb-ship": other("SbShip"),
+  "sb-quick-access": squareBridge("SbQuickAccess"),
+  "sb-student-profile": squareBridge("SbStudentProfile"),
+  "sb-college-profile": squareBridge("SbCollegeProfile"),
 };
 
 export function useSceneLook(mode: CaseLook): SceneLook {
