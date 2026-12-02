@@ -10,14 +10,15 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { synth } from "../dial/data";
 import type { PEdge, PNode } from "../model";
+import { ConcentricDial } from "./concentric";
 import { OrbitsDial } from "./orbits";
 import "./eyeball.css";
 
-const NAMES = ["Today", "Contained", "Concentric", "Globe"];
+const NAMES = ["Today", "Round 5", "Concentric"];
 const SIZES = [0, 60, 200];
 
 export function EyeballProto({ nodes, edges, here, today }: { nodes: PNode[]; edges: PEdge[]; here?: string; today: ReactNode }) {
-  const [v, setV] = useState(1);
+  const [v, setV] = useState(2);
   const [size, setSize] = useState(0);
   const [era, setEra] = useState("1970");
   const [ready, setReady] = useState(false);
@@ -25,7 +26,7 @@ export function EyeballProto({ nodes, edges, here, today }: { nodes: PNode[]; ed
 
   useEffect(() => {
     const q = new URLSearchParams(location.search);
-    const d = parseInt(q.get("dial") ?? "2", 10);
+    const d = parseInt(q.get("dial") ?? "3", 10);
     if (d >= 1 && d <= NAMES.length) setV(d - 1);
     const n = parseInt(q.get("n") ?? "0", 10);
     if (SIZES.includes(n)) setSize(n);
@@ -63,7 +64,7 @@ export function EyeballProto({ nodes, edges, here, today }: { nodes: PNode[]; ed
 
   return (
     <div ref={root}>
-      {v === 0 ? today : <OrbitsDial key={`${v}-${size}`} {...p} mode={v === 1 ? "contained" : v === 2 ? "concentric" : "globe"} />}
+      {v === 0 ? today : v === 1 ? <OrbitsDial key={`r5-${size}`} {...p} mode="concentric" /> : <ConcentricDial key={`c-${size}`} {...p} />}
       <Picker names={NAMES} current={v} onPick={setV} />
       <div className="proto-eb-controls" role="group" aria-label="Prototype data">
         <label>

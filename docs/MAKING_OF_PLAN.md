@@ -261,6 +261,19 @@ The idea: a Read page is read inside one eyeball, and the lineage dial is the ir
 - **Concentric**: the dial holds at the exact centre of the page's eye while you read through the section (sticky; checked to within 1 px), so the two circles read as one eyeball.
 - **Globe**: the lineage takes the eye's own geometry. Entries sit on two arcs just inside the rims, kinds split between left and right, titles facing in towards the pupil, orbits run round the top and bottom, and the pupil sits at the eye's centre. Desktop only, so phones fall back to Contained.
 
+## Concentric, round 6 (2026-12-03)
+
+Arun picked Concentric. His notes: hard to read, no room for text, threads sticking out oddly at the start and end of the scroll, the design unclear, the tie to the page's eye unclear, and an absolute mess at scale. What changed, with the reason:
+
+- **Titles on a plate.** Titles are level, in two columns either side of the dial, each tied to its tick by a leader, like an anatomical plate. Radial titles were unreadable near twelve and six. The columns are sized to stay inside the page eye's own circle, so they never touch the rim names.
+- **Scale.** When the columns cannot hold every entry, they keep only this page and what it links to (and whatever is pointed at); every other entry is a tick you can point at. At 200 test entries with 30 links on one page, the plate stays orderly.
+- **Orbits for the focus only.** Orbits are drawn only for the entry in focus, re-packed over all the room between the pupil and the marks (up to 16 px apart). With no focus, a small map (40 entries or fewer) shows every link faintly and a large map shows none.
+- **Threads.** Threads draw only while the dial is held at the eye's centre and you are pointing at something. They run from the title out to the same page's name on the rim on that side, never across the dial and never at rest. Rim names light only while the dial is held.
+- **Intent.** The first focus waits 60 ms; moving between entries is instant; leaving holds the focus for 280 ms, so the trip from a title to a rim name does not drop it. Arrow keys step through the placed titles, and a keyboard step swaps the pupil without the 140 ms fade. A tap on the ring picks the nearest entry on touch.
+- **Pupil.** The picture is masked into the background, so the words are never covered. On phones the pupil is larger and shows the title and its links only.
+
+Round 5 Concentric stays in the picker for comparison.
+
 ## Close & retro
 
 - Done-criteria: —
