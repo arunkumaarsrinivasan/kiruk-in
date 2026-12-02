@@ -1,0 +1,596 @@
+{
+ "voice": "Preston",
+ "engine": "Phonon 31m (Gradium, Apache 2.0)",
+ "source": "estimated-per-sentence",
+ "duration": 33.61,
+ "words": [
+  {
+   "block": 0,
+   "word": 0,
+   "text": "The",
+   "start": 0.17,
+   "end": 0.347
+  },
+  {
+   "block": 0,
+   "word": 1,
+   "text": "site",
+   "start": 0.347,
+   "end": 0.553
+  },
+  {
+   "block": 0,
+   "word": 2,
+   "text": "opens",
+   "start": 0.553,
+   "end": 0.789
+  },
+  {
+   "block": 0,
+   "word": 3,
+   "text": "on",
+   "start": 0.789,
+   "end": 0.936
+  },
+  {
+   "block": 0,
+   "word": 4,
+   "text": "an",
+   "start": 0.936,
+   "end": 1.084
+  },
+  {
+   "block": 0,
+   "word": 5,
+   "text": "eye",
+   "start": 1.084,
+   "end": 1.26
+  },
+  {
+   "block": 0,
+   "word": 6,
+   "text": "that",
+   "start": 1.26,
+   "end": 1.467
+  },
+  {
+   "block": 0,
+   "word": 7,
+   "text": "fills",
+   "start": 1.467,
+   "end": 1.702
+  },
+  {
+   "block": 0,
+   "word": 8,
+   "text": "the",
+   "start": 1.702,
+   "end": 1.879
+  },
+  {
+   "block": 0,
+   "word": 9,
+   "text": "frame.",
+   "start": 1.879,
+   "end": 2.26
+  },
+  {
+   "block": 0,
+   "word": 10,
+   "text": "You",
+   "start": 3.53,
+   "end": 3.728
+  },
+  {
+   "block": 0,
+   "word": 11,
+   "text": "stand",
+   "start": 3.728,
+   "end": 3.992
+  },
+  {
+   "block": 0,
+   "word": 12,
+   "text": "where",
+   "start": 3.992,
+   "end": 4.256
+  },
+  {
+   "block": 0,
+   "word": 13,
+   "text": "a",
+   "start": 4.256,
+   "end": 4.388
+  },
+  {
+   "block": 0,
+   "word": 14,
+   "text": "screen",
+   "start": 4.388,
+   "end": 4.685
+  },
+  {
+   "block": 0,
+   "word": 15,
+   "text": "once",
+   "start": 4.685,
+   "end": 4.916
+  },
+  {
+   "block": 0,
+   "word": 16,
+   "text": "stood",
+   "start": 4.916,
+   "end": 5.18
+  },
+  {
+   "block": 0,
+   "word": 17,
+   "text": "and",
+   "start": 5.18,
+   "end": 5.378
+  },
+  {
+   "block": 0,
+   "word": 18,
+   "text": "look",
+   "start": 5.378,
+   "end": 5.609
+  },
+  {
+   "block": 0,
+   "word": 19,
+   "text": "back",
+   "start": 5.609,
+   "end": 5.84
+  },
+  {
+   "block": 0,
+   "word": 20,
+   "text": "at",
+   "start": 5.84,
+   "end": 6.005
+  },
+  {
+   "block": 0,
+   "word": 21,
+   "text": "the",
+   "start": 6.005,
+   "end": 6.203
+  },
+  {
+   "block": 0,
+   "word": 22,
+   "text": "one",
+   "start": 6.203,
+   "end": 6.401
+  },
+  {
+   "block": 0,
+   "word": 23,
+   "text": "person",
+   "start": 6.401,
+   "end": 6.698
+  },
+  {
+   "block": 0,
+   "word": 24,
+   "text": "using",
+   "start": 6.698,
+   "end": 6.962
+  },
+  {
+   "block": 0,
+   "word": 25,
+   "text": "it.",
+   "start": 6.962,
+   "end": 7.29
+  },
+  {
+   "block": 0,
+   "word": 26,
+   "text": "Scroll",
+   "start": 8.54,
+   "end": 8.812
+  },
+  {
+   "block": 0,
+   "word": 27,
+   "text": "and",
+   "start": 8.812,
+   "end": 8.994
+  },
+  {
+   "block": 0,
+   "word": 28,
+   "text": "the",
+   "start": 8.994,
+   "end": 9.176
+  },
+  {
+   "block": 0,
+   "word": 29,
+   "text": "eye",
+   "start": 9.176,
+   "end": 9.358
+  },
+  {
+   "block": 0,
+   "word": 30,
+   "text": "blinks.",
+   "start": 9.358,
+   "end": 9.78
+  },
+  {
+   "block": 0,
+   "word": 31,
+   "text": "When",
+   "start": 10.85,
+   "end": 11.124
+  },
+  {
+   "block": 0,
+   "word": 32,
+   "text": "it",
+   "start": 11.124,
+   "end": 11.32
+  },
+  {
+   "block": 0,
+   "word": 33,
+   "text": "opens,",
+   "start": 11.32,
+   "end": 11.729
+  },
+  {
+   "block": 0,
+   "word": 34,
+   "text": "the",
+   "start": 11.729,
+   "end": 11.964
+  },
+  {
+   "block": 0,
+   "word": 35,
+   "text": "screen",
+   "start": 11.964,
+   "end": 12.316
+  },
+  {
+   "block": 0,
+   "word": 36,
+   "text": "has",
+   "start": 12.316,
+   "end": 12.55
+  },
+  {
+   "block": 0,
+   "word": 37,
+   "text": "changed,",
+   "start": 12.55,
+   "end": 13.038
+  },
+  {
+   "block": 0,
+   "word": 38,
+   "text": "and",
+   "start": 13.038,
+   "end": 13.273
+  },
+  {
+   "block": 0,
+   "word": 39,
+   "text": "so",
+   "start": 13.273,
+   "end": 13.468
+  },
+  {
+   "block": 0,
+   "word": 40,
+   "text": "has",
+   "start": 13.468,
+   "end": 13.703
+  },
+  {
+   "block": 0,
+   "word": 41,
+   "text": "everything",
+   "start": 13.703,
+   "end": 14.211
+  },
+  {
+   "block": 0,
+   "word": 42,
+   "text": "a",
+   "start": 14.211,
+   "end": 14.368
+  },
+  {
+   "block": 0,
+   "word": 43,
+   "text": "screen",
+   "start": 14.368,
+   "end": 14.72
+  },
+  {
+   "block": 0,
+   "word": 44,
+   "text": "does",
+   "start": 14.72,
+   "end": 14.993
+  },
+  {
+   "block": 0,
+   "word": 45,
+   "text": "to",
+   "start": 14.993,
+   "end": 15.189
+  },
+  {
+   "block": 0,
+   "word": 46,
+   "text": "a",
+   "start": 15.189,
+   "end": 15.346
+  },
+  {
+   "block": 0,
+   "word": 47,
+   "text": "face:",
+   "start": 15.346,
+   "end": 15.813
+  },
+  {
+   "block": 0,
+   "word": 48,
+   "text": "the",
+   "start": 15.813,
+   "end": 16.048
+  },
+  {
+   "block": 0,
+   "word": 49,
+   "text": "light,",
+   "start": 16.048,
+   "end": 16.457
+  },
+  {
+   "block": 0,
+   "word": 50,
+   "text": "the",
+   "start": 16.457,
+   "end": 16.692
+  },
+  {
+   "block": 0,
+   "word": 51,
+   "text": "grain,",
+   "start": 16.692,
+   "end": 17.101
+  },
+  {
+   "block": 0,
+   "word": 52,
+   "text": "the",
+   "start": 17.101,
+   "end": 17.336
+  },
+  {
+   "block": 0,
+   "word": 53,
+   "text": "way",
+   "start": 17.336,
+   "end": 17.571
+  },
+  {
+   "block": 0,
+   "word": 54,
+   "text": "the",
+   "start": 17.571,
+   "end": 17.806
+  },
+  {
+   "block": 0,
+   "word": 55,
+   "text": "picture",
+   "start": 17.806,
+   "end": 18.197
+  },
+  {
+   "block": 0,
+   "word": 56,
+   "text": "itself",
+   "start": 18.197,
+   "end": 18.548
+  },
+  {
+   "block": 0,
+   "word": 57,
+   "text": "is",
+   "start": 18.548,
+   "end": 18.744
+  },
+  {
+   "block": 0,
+   "word": 58,
+   "text": "drawn.",
+   "start": 18.744,
+   "end": 19.25
+  },
+  {
+   "block": 0,
+   "word": 59,
+   "text": "Click",
+   "start": 20.54,
+   "end": 20.792
+  },
+  {
+   "block": 0,
+   "word": 60,
+   "text": "the",
+   "start": 20.792,
+   "end": 20.981
+  },
+  {
+   "block": 0,
+   "word": 61,
+   "text": "iris",
+   "start": 20.981,
+   "end": 21.201
+  },
+  {
+   "block": 0,
+   "word": 62,
+   "text": "and",
+   "start": 21.201,
+   "end": 21.39
+  },
+  {
+   "block": 0,
+   "word": 63,
+   "text": "you",
+   "start": 21.39,
+   "end": 21.579
+  },
+  {
+   "block": 0,
+   "word": 64,
+   "text": "fall",
+   "start": 21.579,
+   "end": 21.799
+  },
+  {
+   "block": 0,
+   "word": 65,
+   "text": "through",
+   "start": 21.799,
+   "end": 22.113
+  },
+  {
+   "block": 0,
+   "word": 66,
+   "text": "the",
+   "start": 22.113,
+   "end": 22.302
+  },
+  {
+   "block": 0,
+   "word": 67,
+   "text": "pupil",
+   "start": 22.302,
+   "end": 22.554
+  },
+  {
+   "block": 0,
+   "word": 68,
+   "text": "into",
+   "start": 22.554,
+   "end": 22.774
+  },
+  {
+   "block": 0,
+   "word": 69,
+   "text": "that",
+   "start": 22.774,
+   "end": 22.994
+  },
+  {
+   "block": 0,
+   "word": 70,
+   "text": "era's",
+   "start": 22.994,
+   "end": 23.215
+  },
+  {
+   "block": 0,
+   "word": 71,
+   "text": "site.",
+   "start": 23.215,
+   "end": 23.59
+  },
+  {
+   "block": 3,
+   "word": 0,
+   "text": "Four",
+   "start": 25.49,
+   "end": 25.77
+  },
+  {
+   "block": 3,
+   "word": 1,
+   "text": "eyes",
+   "start": 25.77,
+   "end": 26.05
+  },
+  {
+   "block": 4,
+   "word": 0,
+   "text": "Nothing",
+   "start": 28.17,
+   "end": 28.47
+  },
+  {
+   "block": 4,
+   "word": 1,
+   "text": "here",
+   "start": 28.47,
+   "end": 28.68
+  },
+  {
+   "block": 4,
+   "word": 2,
+   "text": "arrived",
+   "start": 28.68,
+   "end": 28.981
+  },
+  {
+   "block": 4,
+   "word": 3,
+   "text": "in",
+   "start": 28.981,
+   "end": 29.131
+  },
+  {
+   "block": 4,
+   "word": 4,
+   "text": "one",
+   "start": 29.131,
+   "end": 29.311
+  },
+  {
+   "block": 4,
+   "word": 5,
+   "text": "go.",
+   "start": 29.311,
+   "end": 29.61
+  },
+  {
+   "block": 4,
+   "word": 6,
+   "text": "It",
+   "start": 30.87,
+   "end": 31.037
+  },
+  {
+   "block": 4,
+   "word": 7,
+   "text": "took",
+   "start": 31.037,
+   "end": 31.27
+  },
+  {
+   "block": 4,
+   "word": 8,
+   "text": "four",
+   "start": 31.27,
+   "end": 31.503
+  },
+  {
+   "block": 4,
+   "word": 9,
+   "text": "eyes.",
+   "start": 31.503,
+   "end": 31.9
+  }
+ ]
+}

@@ -53,7 +53,7 @@ function useDims() {
 }
 
 /** The block of the page the eye is on: the one under the pointer, else the one on the reading line. */
-function useFixation(on: boolean, forced: Element | null): Element | null {
+function useFixation(on: boolean, forced: Element | null, layout: string): Element | null {
   const [el, setEl] = useState<Element | null>(null);
   const cur = useRef<Element | null>(null);
   const set = useCallback((next: Element | null) => {
@@ -106,7 +106,7 @@ function useFixation(on: boolean, forced: Element | null): Element | null {
       root.removeEventListener("pointermove", onMove as EventListener);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [on, forced, set]);
+  }, [on, forced, set, layout]);
 
   useEffect(() => () => cur.current?.removeAttribute("data-rr-focus"), []);
   return el;
@@ -154,7 +154,24 @@ function lightWord(w?: Word) {
 }
 
 /** The narrated read: one block at a time, the lit word following the voice (or a steady pace without one). */
-function useLesson(on: boolean) {
+interface Take {
+  voice: string;
+  slug: string;
+  seconds: number;
+  description: string;
+}
+interface TakeWord {
+  block: number;
+  word: number;
+  start: number;
+  end: number;
+}
+
+/** Generated takes exist for one page so far (narrate.py): the first blocks of the loader eye, in four Phonon voices. */
+const TAKES_FOR = "eye";
+const TAKES_AT = "/proto/read-voices";
+
+function useLesson(on: boolean, pageKey: string, layout: string) {
   const [playing, setPlaying] = useState(false);
   const [index, setIndex] = useState(0);
   const [total, setTotal] = useState(0);
@@ -164,6 +181,46 @@ function useLesson(on: boolean) {
   const blocks = useRef<Element[]>([]);
   const timer = useRef(0);
   const run = useRef(0);
+  // generated takes: which voices exist, which is chosen, its audio and word times
+  const [takes, setTakes] = useState<{ blocks: number[]; voices: Take[] } | null>(null);
+  const [take, setTake] = useState<string | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const times = useRef<TakeWord[]>([]);
+  const frame = useRef(0);
+
+  useEffect(() => {
+    if (!on || pageKey !== TAKES_FOR) return;
+    let live = true;
+    fetch(`${TAKES_AT}/index.json`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (live && d) {
+          setTakes(d);
+          setTake(d.voices[0]?.slug ?? null);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [on, pageKey]);
+
+  useEffect(() => {
+    audio.current?.pause();
+    audio.current = null;
+    times.current = [];
+    if (!take) return;
+    const a = new Audio(`${TAKES_AT}/${take}.mp3`);
+    a.preload = "auto";
+    audio.current = a;
+    fetch(`${TAKES_AT}/${take}.json`)
+      .then((r) => r.json())
+      .then((d) => {
+        times.current = d.words;
+      })
+      .catch(() => undefined);
+    return () => a.pause();
+  }, [take]);
 
   useEffect(() => {
     if (!on) return;
@@ -175,11 +232,14 @@ function useLesson(on: boolean) {
     check();
     synth?.addEventListener?.("voiceschanged", check);
     return () => synth?.removeEventListener?.("voiceschanged", check);
-  }, [on]);
+    // the wide and the narrow layout render the page's words in different trees: collect them again
+  }, [on, layout]);
 
   const stop = useCallback(() => {
     run.current++;
     window.clearTimeout(timer.current);
+    cancelAnimationFrame(frame.current);
+    audio.current?.pause();
     window.speechSynthesis?.cancel();
     lightWord();
     setPlaying(false);
@@ -191,6 +251,7 @@ function useLesson(on: boolean) {
       if (i < 0 || i >= list.length) return stop();
       const mine = ++run.current;
       window.clearTimeout(timer.current);
+      cancelAnimationFrame(frame.current);
       window.speechSynthesis?.cancel();
       const b = list[i];
       setIndex(i);
@@ -204,13 +265,36 @@ function useLesson(on: boolean) {
       };
 
       // a picture is looked at, not read
+      const a = sound && take ? audio.current : null;
       if (!SPOKEN.test(b.tagName)) {
+        a?.pause();
         lightWord();
         timer.current = window.setTimeout(next, 2600);
         return;
       }
       const words = wordsOf(b);
       if (!words.length) return next();
+
+      // a generated take: the audio leads, the lit word is read off its clock
+      if (a) {
+        const mineTimes = times.current.filter((t) => t.block === i);
+        if (!mineTimes.length) return stop(); // the take ends here
+        const from = mineTimes[0].start;
+        const to = mineTimes[mineTimes.length - 1].end;
+        if (a.paused || a.currentTime < from - 1.2 || a.currentTime > to) a.currentTime = Math.max(0, from - 0.08);
+        void a.play().catch(() => stop());
+        const follow = () => {
+          if (mine !== run.current) return;
+          const t = a.currentTime;
+          let at = -1;
+          for (const w of mineTimes) if (w.start <= t) at = w.word;
+          lightWord(at >= 0 ? words[at] : undefined);
+          if (t > to + 0.3 || a.ended) return next();
+          frame.current = requestAnimationFrame(follow);
+        };
+        follow();
+        return;
+      }
 
       let k = 0;
       let led = false; // the voice reports its own words: follow it instead of the clock
@@ -239,20 +323,21 @@ function useLesson(on: boolean) {
       }
       tick();
     },
-    [sound, voice, stop],
+    [sound, voice, take, stop],
   );
 
   useEffect(() => stop, [stop]);
 
-  return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, blocks };
+  return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, blocks, takes, take, setTake };
 }
 
 export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode }) {
   const ids = doc.sections.map((s) => s.id);
   const spy = useSpy(ids, midLine);
   const dims = useDims();
-  const lesson = useLesson(mode === "lesson");
-  const focus = useFixation(mode !== "globe", lesson.block);
+  const narrow = dims ? dims.w < 1120 : false;
+  const lesson = useLesson(mode === "lesson", doc.key, narrow ? "narrow" : "wide");
+  const focus = useFixation(mode !== "globe", lesson.block, narrow ? "narrow" : "wide");
   const [browse, setBrowse] = useState({ l: 0, r: 0 });
 
   useEffect(() => {
@@ -305,7 +390,6 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
     return out;
   }, [doc, hrefOf]);
 
-  const narrow = dims ? dims.w < 1120 : false;
   if (dims && narrow)
     return (
       <div data-rr-mode={mode}>
@@ -426,9 +510,41 @@ function LessonBar({ lesson, focus }: { lesson: ReturnType<typeof useLesson>; fo
       <span className="gl-lesson__n">
         {two(Math.min(lesson.index + 1, lesson.total))}/{lesson.total}
       </span>
-      <button type="button" aria-pressed={lesson.sound && lesson.voice} disabled={!lesson.voice} onClick={() => lesson.setSound((v) => !v)}>
-        {lesson.voice ? (lesson.sound ? "Voice on" : "Voice off") : "No voice here"}
-      </button>
+      {lesson.takes ? (
+        <span className="gl-lesson__voices" role="radiogroup" aria-label="Voice">
+          {lesson.takes.voices.map((v) => (
+            <button
+              key={v.slug}
+              type="button"
+              role="radio"
+              aria-checked={lesson.take === v.slug}
+              title={v.description}
+              onClick={() => {
+                lesson.stop();
+                lesson.setTake(v.slug);
+              }}
+            >
+              {v.voice}
+            </button>
+          ))}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={lesson.take === null}
+            title="This browser's own speech, for the whole page"
+            onClick={() => {
+              lesson.stop();
+              lesson.setTake(null);
+            }}
+          >
+            Browser
+          </button>
+        </span>
+      ) : (
+        <button type="button" aria-pressed={lesson.sound && lesson.voice} disabled={!lesson.voice} onClick={() => lesson.setSound((v) => !v)}>
+          {lesson.voice ? (lesson.sound ? "Voice on" : "Voice off") : "No voice here"}
+        </button>
+      )}
     </div>
   );
 }

@@ -37,7 +37,7 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
 - [ ] **1. The globe.** Rim on both sides as one eyeball between the lids. Left edge: every page of Read (the wheel's file). Right edge: this page's sections, then what it links to. Built in round 2 as "Globe". Open: what the phone does (today: one arc under the upper lid).
 - [ ] **2. Fixation and aperture.** The block being read is sharp, the rest recedes; the pointer is the gaze. The rims part for a wide figure and close for text. Built in round 2 as "Fixation". Open: how far the rest recedes (0.5 now), whether the aperture should also set the measure.
 - [ ] **3. The narrated read.** Space plays a block: the lit word is where the eye is, the page keeps the spoken block at the reading line, both rims turn with it. Built in round 2 as "Lesson" with the browser's own speech (or silent pacing when it has no voice), only to judge the mechanic. Voice: generated (Arun, 2026-12-02), so every page can have a lesson without a recording session. Next in this phase:
-  1. Pick the engine. Default since 2026-12-02: a small open model run locally at build time (Kokoro, timestamped build), see "Voice: small open models" below. No key, no page text sent anywhere.
+  1. ~~Pick the engine.~~ **Phonon 31m** (Gradium, Apache 2.0), chosen by Arun 2026-12-02 ("cool lets use phonon"). Runs on this machine through the `ptts` Python package; no key, no page text sent anywhere. See "Voice: small open models" and "Phonon, first takes" below.
   2. Pick the voice from real takes: the same paragraph in three or four voices, played in the prototype. Not from a description.
   3. A build-time script: page → blocks (the same blocks the lesson steps through) → one audio file and one timings file per page under `public/read-audio/`. The player uses them when they exist and falls back to the browser's speech when they do not.
   4. Say on the page that the voice is generated.
@@ -85,6 +85,17 @@ This replaces the earlier ElevenLabs proposal as the default. ElevenLabs stays p
 
 Next step, waiting on Arun: generate one paragraph in three or four Kokoro voices (and Phonon) on this machine and play them in the prototype. That installs a package and downloads the model (about 90 MB to 330 MB from Hugging Face), so it needs his yes.
 
+### Phonon, first takes (2026-12-02)
+
+- **Install:** `python -m venv .tts-venv`, then `pip install ptts numpy` (ptts 0.8.0, one Windows wheel for every Python from 3.9). The venv is ignored locally, not committed. The model (`gradium/phonon-31m-en`, pinned) and each voice download from Hugging Face on first use. ffmpeg is on this machine already.
+- **Script:** `src/proto/read-rework/narrate.py` reads `voices-sample.json` (the exact words of three blocks of the loader-eye page, as the lesson sees them) and writes, per voice, `public/proto/read-voices/<voice>.mp3` and `<voice>.json`.
+- **Takes:** Everly, Hugh, Preston, Delia, picked from the catalogue's 37 English voices for calm delivery. About 33 s each; all four took 53 s to make, model download included.
+- **Timings:** Phonon returns none. Each sentence is synthesised on its own, so sentence starts and ends are exact; words inside a sentence are spread by length across the part that has sound (`"source": "estimated-per-sentence"`). Good enough to judge the lit word; a word can be a fraction of a second early or late in a long sentence. Exact word times need an aligner (the package ships a speech-to-text class that reports word times, but no released model for it yet), or Kokoro's timestamped build.
+- **Player:** in Lesson, the bar lists the four voices and "Browser". With a voice chosen, the audio leads and the lit word is read off its clock; the take ends after the third block. Loudness is normalised to -16 LUFS as in the reference.
+- **Speaking rate:** `conditions={"duration_delta": 0.3}` slows a take; not used yet.
+
+Next: Arun picks a voice by ear, then the script narrates one whole page.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -108,4 +119,6 @@ Next step, waiting on Arun: generate one paragraph in three or four Kokoro voice
 | 2026-12-02 | Round 2 built in the prototype (Rim · Globe · Fixation · Lesson; round 1 kept at `?round=1`) | "Use it as right and left part and show it like an enlarged eyeball"; the Effect Institute brief | pending user |
 | 2026-12-02 | Narration will be a generated voice, not a recording | Arun chose "A generated voice" | user, 2026-12-02 |
 | 2026-12-02 | Default engine changed from ElevenLabs to a small open model run locally (Kokoro) | Arun: "check for tiny sized TTS that are OSS and easier to use and have better way to convey" | pending user (listening test) |
+| 2026-12-02 | Engine is Phonon 31m, not Kokoro; four sample takes generated and playable in Lesson | Arun: "cool lets use phonon" | user, 2026-12-02 |
+| 2026-12-02 | Word times for Phonon takes are exact per sentence and estimated inside it | Phonon returns no timings | self |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |

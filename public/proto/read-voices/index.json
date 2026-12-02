@@ -1,0 +1,33 @@
+{
+ "blocks": [
+  0,
+  3,
+  4
+ ],
+ "voices": [
+  {
+   "voice": "Everly",
+   "slug": "everly",
+   "seconds": 33.6,
+   "description": "Rounded, soft-edged tone with gentle lift at the end of phrases and an easy, relaxed delivery."
+  },
+  {
+   "voice": "Hugh",
+   "slug": "hugh",
+   "seconds": 32.5,
+   "description": "Soft and close, airy in texture, with lively pitch movement and an attentive, sincere delivery."
+  },
+  {
+   "voice": "Preston",
+   "slug": "preston",
+   "seconds": 33.6,
+   "description": "Trim, focused delivery with clean edges on every consonant and a steady, low-set core that carries through phone bandwidth."
+  },
+  {
+   "voice": "Delia",
+   "slug": "delia",
+   "seconds": 32.7,
+   "description": "Low, grounded and quick to the point, with a sincerity that keeps an apology honest."
+  }
+ ]
+}
