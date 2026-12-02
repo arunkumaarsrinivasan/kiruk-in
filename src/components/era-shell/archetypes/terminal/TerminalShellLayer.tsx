@@ -30,7 +30,7 @@ export function TerminalShellLayer({ active }: ShellLayerProps) {
     // A page that draws its own glass (the vector home) hides this by the attribute.
     <div data-terminal-shell className="absolute inset-0">
       {/* Fine scanlines — multiply blend so it darkens pixels without recoloring */}
-      {/* `era-shell-scan`: a page that shows real pictures can switch these lines off (read.css) */}
+      {/* A page that shows real pictures switches this whole layer off (read.css, and the work atlas while it is on screen) */}
       <div
         className="era-shell-scan absolute inset-0"
         style={{

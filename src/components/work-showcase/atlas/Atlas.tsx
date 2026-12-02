@@ -1,20 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { createEngine, plainResolve, type AtlasResolve, type Engine } from "./engine";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { createEngine, type AtlasResolve, type Engine, type Hit, type Mode, type RGB, type Theme } from "./engine";
 import { layoutAtlas, type AtlasData } from "./layout";
 import "./atlas.css";
 
 /**
- * A whole design file as one picture: every frame of it a small tile, the
- * tiles gathered into clusters, the clusters joined by thin lines where one
- * led to the next. It drifts and reshuffles a little while it is on screen,
- * and walks through its chapters, fading the rest to grey. Point at a
- * cluster to light it, click it to go in, click a tile to see it large.
+ * A whole design file as one canvas you move yourself: every frame a small
+ * tile, the tiles packed into clusters, the clusters joined by threads where
+ * one led to the next. The idea is stackedlol/canvas
+ * (github.com/stackedlol/canvas; no licence, so the idea only, no code).
  *
- * The picture is one canvas (engine.ts). This component holds what is
- * chosen, the words around the canvas, and a plain list of the same
- * clusters and tiles for the keyboard and for screen readers.
+ * Three ways to move through the same picture, switched under it: Free (drag,
+ * pinch, ⌘/Ctrl + scroll), Tour (one cluster at a time, swipe or arrows) and
+ * Lens (the whole file still, a magnifier under the pointer). The tile under
+ * the pointer swells and its neighbours give way; a click opens it in a
+ * drawer. Every colour and the font come from the era's tokens; 1970 adds a
+ * glow and dashed threads (atlas.css). The pictures are always shown as they
+ * really are: no era tint, and no screen shader over them while the atlas is
+ * in view.
+ *
+ * The canvas is drawn by engine.ts; this holds the words, the controls, the
+ * drawer, and a plain list of the same clusters and tiles for the keyboard
+ * and for screen readers.
  */
 
 export interface AtlasChapter {
@@ -35,74 +43,144 @@ interface Props {
   resolve?: AtlasResolve;
 }
 
-type Box = { index: number; cluster: string } | null;
+const MODES: { id: Mode; label: string }[] = [
+  { id: "field", label: "Free" },
+  { id: "tour", label: "Tour" },
+  { id: "lens", label: "Lens" },
+];
 
-const WIDE_MIN = 640;
-
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const q = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(q.matches);
-    sync();
-    q.addEventListener("change", sync);
-    return () => q.removeEventListener("change", sync);
-  }, []);
-  return reduced;
+// Atlases on screen; while any is, the 1970 screen shader stays off the pictures (atlas.css).
+let showing = 0;
+function shown(on: boolean) {
+  showing = Math.max(0, showing + (on ? 1 : -1));
+  document.documentElement.toggleAttribute("data-atlas-view", showing > 0);
 }
 
+const WIDE = 640;
 const largePath = (cluster: string, i: number) => `${cluster}/${String(i + 1).padStart(2, "0")}-lg.webp`;
 
+function useReduced() {
+  const [r, setR] = useState(false);
+  useEffect(() => {
+    const q = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const s = () => setR(q.matches);
+    s();
+    q.addEventListener("change", s);
+    return () => q.removeEventListener("change", s);
+  }, []);
+  return r;
+}
+
+let probe: CanvasRenderingContext2D | null = null;
+function toRGB(css: string, fallback: RGB): RGB {
+  if (!css) return fallback;
+  // color-mix() computes to color(srgb r g b), which a canvas may not parse
+  const srgb = css.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+  if (srgb) return [Number(srgb[1]) * 255, Number(srgb[2]) * 255, Number(srgb[3]) * 255];
+  probe ??= document.createElement("canvas").getContext("2d");
+  if (!probe) return fallback;
+  probe.fillStyle = "#010203";
+  probe.fillStyle = css.trim();
+  const v = probe.fillStyle;
+  if (v === "#010203" && css.trim() !== "#010203") return fallback;
+  if (v.startsWith("#")) return [parseInt(v.slice(1, 3), 16), parseInt(v.slice(3, 5), 16), parseInt(v.slice(5, 7), 16)];
+  const m = v.match(/[\d.]+/g);
+  return m ? [Number(m[0]), Number(m[1]), Number(m[2])] : fallback;
+}
+
+function readTheme(el: HTMLElement): Theme {
+  const s = getComputedStyle(el);
+  const v = (n: string) => s.getPropertyValue(n).trim();
+  // the stage's own ground: the era's page, or what the era's knob says
+  const ground = toRGB(s.backgroundColor === "rgba(0, 0, 0, 0)" ? v("--bg-main") : s.backgroundColor, [242, 242, 238]);
+  return {
+    ground,
+    ink: toRGB(v("--text-main"), [29, 29, 27]),
+    muted: toRGB(v("--text-muted"), [138, 138, 132]),
+    font: s.fontFamily || "system-ui",
+    glow: Number(v("--at-glow")) || 0,
+    dash: Number(v("--at-dash")) || 0,
+  };
+}
+
 export function Atlas({ data, chapters, summary, label, resolve: given }: Props) {
-  const resolve = useMemo(() => given ?? plainResolve(data.base), [given, data.base]);
+  const resolve = useMemo<AtlasResolve>(() => given ?? ((p) => Promise.resolve(`${data.base}/${p}`)), [given, data.base]);
   const layout = useMemo(() => layoutAtlas(data), [data]);
   const byId = useMemo(() => new Map(data.clusters.map((c) => [c.id, c])), [data]);
   const total = useMemo(() => data.clusters.reduce((n, c) => n + c.tiles.length, 0), [data]);
+  // the tour walks the chapters in order, and inside each, left to right
+  const stops = useMemo(() => {
+    const rank = (g: string) => {
+      const i = chapters.findIndex((c) => c.groups.includes(g));
+      return i < 0 ? 99 : i;
+    };
+    return [...layout.clusters].sort((a, b) => rank(a.data.group) - rank(b.data.group) || a.x - b.x).map((c) => c.data.id);
+  }, [layout, chapters]);
 
+  const root = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  // the engine is state, so every effect below re-applies itself to a new one
-  const [engine, setEngine] = useState<Engine | null>(null);
-  const engineRef = useRef<Engine | null>(null);
-  engineRef.current = engine;
-  const [near, setNear] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [engine, setEngine] = useState<Engine | null>(null);
+  const eng = useRef<Engine | null>(null);
+  eng.current = engine;
+  const reduced = useReduced();
+
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const [near, setNear] = useState(false);
   const [inView, setInView] = useState(false);
-  const reduced = useReducedMotion();
-
   const [chapter, setChapter] = useState("all");
-  const [auto, setAuto] = useState(true);
-  const [hover, setHover] = useState<string | null>(null);
+  const [inside, setInside] = useState<string | null>(null);
+  const [hover, setHover] = useState<Hit>({ cluster: null, tile: -1 });
   const [focus, setFocus] = useState<string | null>(null);
-  const [zoom, setZoom] = useState<string | null>(null);
-  const [box, setBox] = useState<Box>(null);
-  const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<{ cluster: string; tile: number } | null>(null);
+  const [zoomPct, setZoomPct] = useState(100);
+  const [engaged, setEngaged] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [stop, setStop] = useState(0);
+  const [mac, setMac] = useState(false);
+  const [mode, setMode] = useState<Mode>("field");
+  const chose = useRef(false);
+  const compact = !!size && size.w < WIDE;
+  const foot = compact ? 128 : 56;
 
-  const compact = !!size && size.w < WIDE_MIN;
-  const moving = inView && !reduced;
+  useEffect(() => setMac(/Mac|iPhone|iPad/.test(navigator.platform)), []);
 
-  // the engine lives as long as the canvas does
+  // events from the canvas reach the latest state through a ref
+  const handlers = useRef({ pick: (_h: Hit) => {}, step: (_d: 1 | -1 | 0) => {} });
+
   useEffect(() => {
     if (!canvas.current) return;
-    const made = createEngine(canvas.current, layout, data, resolve);
+    let hintT = 0;
+    const made = createEngine(canvas.current, layout, data, resolve, {
+      pick: (h) => handlers.current.pick(h),
+      hover: (h) => setHover((o) => (o.cluster === h.cluster && o.tile === h.tile ? o : h)),
+      zoom: (r) => setZoomPct(Math.round(r * 100)),
+      engage: () => setEngaged(true),
+      hint: () => {
+        setHint(true);
+        window.clearTimeout(hintT);
+        hintT = window.setTimeout(() => setHint(false), 1600);
+      },
+      step: (d) => handlers.current.step(d),
+    }, "field");
     setEngine(made);
     return () => {
+      window.clearTimeout(hintT);
       made.destroy();
       setEngine(null);
     };
   }, [layout, data, resolve]);
 
-  // size the stage to its column
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
     const fit = () => {
       const w = el.clientWidth;
-      // a phone gets the network's own shape plus room for the caption, not a tall empty box
       const shape = layout.bounds.h / layout.bounds.w;
-      const h = w >= WIDE_MIN ? Math.round(Math.min(700, Math.max(520, w * 0.6))) : Math.round(Math.min(w * 1.32, Math.max(w * 0.9, (w - 36) * shape + 118)));
-      setSize((old) => (old && old.w === w && old.h === h ? old : { w, h }));
+      const h = w >= WIDE ? Math.round(Math.min(720, Math.max(520, w * 0.62))) : Math.round(Math.min(w * 1.35, Math.max(w * 0.95, (w - 32) * shape + 150)));
+      if (w < 40) return; // hidden or not laid out yet
+      setSize((o) => (o && o.w === w && o.h === h ? o : { w, h }));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -111,166 +189,244 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
   }, [layout]);
 
   useEffect(() => {
-    if (size) engine?.resize(size.w, size.h);
-  }, [engine, size]);
+    if (size) engine?.resize(size.w, size.h, foot);
+  }, [engine, size, foot]);
 
-  // fetch the sprite as the stage nears the screen; draw only while it is on it
+  // a phone starts on the tour, which needs no tap to take a swipe
+  useEffect(() => {
+    if (compact && !chose.current) setMode("tour");
+  }, [compact]);
+
+  // the era's look, again whenever the era changes
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || !engine) return;
+    const sync = () => engine.theme(readTheme(el));
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["data-era", "data-era-surface", "class"] });
+    return () => mo.disconnect();
+  }, [engine]);
+
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const approach = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "600px 0px" });
-    const on = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.15 });
-    approach.observe(el);
-    on.observe(el);
+    const a = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "600px 0px" });
+    const b = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.1 });
+    a.observe(el);
+    b.observe(el);
     return () => {
-      approach.disconnect();
-      on.disconnect();
+      a.disconnect();
+      b.disconnect();
     };
   }, []);
-
   useEffect(() => {
-    const sync = () => engine?.running(inView && !document.hidden);
-    sync();
-    document.addEventListener("visibilitychange", sync);
-    return () => document.removeEventListener("visibilitychange", sync);
+    const s = () => engine?.running(inView && !document.hidden);
+    s();
+    document.addEventListener("visibilitychange", s);
+    return () => document.removeEventListener("visibilitychange", s);
   }, [engine, inView]);
-
   useEffect(() => {
-    engine?.moving(moving);
-  }, [engine, moving]);
-
+    engine?.reduce(reduced);
+    engine?.moving(inView && !reduced);
+  }, [engine, inView, reduced]);
   useEffect(() => {
     if (near) engine?.load();
   }, [engine, near]);
+  useEffect(() => engine?.engage(engaged), [engine, engaged]);
+
+  // a tap anywhere else hands the page its scroll back
+  useEffect(() => {
+    if (!engaged) return;
+    const off = (e: PointerEvent) => {
+      if (!stage.current?.contains(e.target as Node)) setEngaged(false);
+    };
+    document.addEventListener("pointerdown", off);
+    return () => document.removeEventListener("pointerdown", off);
+  }, [engaged]);
 
   const lit = useMemo(() => {
-    if (zoom) return new Set([zoom]);
-    if (hover) return new Set([hover]);
-    if (focus) return new Set([focus]);
+    if (inside) return new Set([inside]);
+    if (hover.cluster && mode !== "lens") return new Set([hover.cluster]);
     const ch = chapters.find((c) => c.id === chapter);
-    if (!ch) return null;
-    return new Set(data.clusters.filter((c) => ch.groups.includes(c.group)).map((c) => c.id));
-  }, [zoom, hover, focus, chapter, chapters, data]);
+    return ch ? new Set(data.clusters.filter((c) => ch.groups.includes(c.group)).map((c) => c.id)) : null;
+  }, [inside, hover.cluster, chapter, chapters, data, mode]);
 
   useEffect(() => {
-    engine?.view({ zoom, lit, focus, compact });
-    if (zoom) engine?.loadSheet(zoom);
-  }, [engine, zoom, lit, focus, compact]);
+    engine?.view({ lit, focus, selected: picked });
+  }, [engine, lit, focus, picked]);
 
-  // walk the chapters on its own until someone takes over
+  // now and then, at a distance, one cluster reshuffles
   useEffect(() => {
-    if (!moving || !auto || zoom || busy) return;
-    const order = ["all", ...chapters.map((c) => c.id)];
-    const t = window.setInterval(() => setChapter((c) => order[(order.indexOf(c) + 1) % order.length]), 4200);
-    return () => window.clearInterval(t);
-  }, [moving, auto, zoom, busy, chapters]);
+    if (!inView) return;
+    shown(true);
+    return () => shown(false);
+  }, [inView]);
 
-  // now and then one cluster reshuffles its tiles
   useEffect(() => {
-    if (!moving || zoom) return;
+    if (!inView || reduced || inside || picked) return;
     let k = 0;
-    const t = window.setInterval(() => {
-      k += 1;
-      engineRef.current?.reshuffle(data.clusters[(k * 7) % data.clusters.length].id);
-    }, 2400);
+    const t = window.setInterval(() => eng.current?.reshuffle(data.clusters[(++k * 7) % data.clusters.length].id), 2600);
     return () => window.clearInterval(t);
-  }, [moving, zoom, data]);
+  }, [inView, reduced, inside, picked, data]);
 
-  const pick = (id: string) => {
-    setAuto(false);
-    setChapter(id);
-    setZoom(null);
+  const go = useCallback(
+    (i: number) => {
+      const n = (i + stops.length) % stops.length;
+      setStop(n);
+      setInside(stops[n]);
+      eng.current?.frame([stops[n]]);
+    },
+    [stops],
+  );
+
+  // one engine, three ways to move it; each mode starts from its own view
+  useEffect(() => {
+    if (!engine || !size) return;
+    engine.setMode(mode);
+    setPicked(null);
+    setEngaged(false);
+    if (mode === "tour") {
+      const at = inside ? Math.max(0, stops.indexOf(inside)) : stop;
+      setStop(at);
+      setInside(stops[at]);
+      engine.frame([stops[at]]);
+    } else if (mode === "field" && inside) engine.frame([inside]);
+    else {
+      setInside(null);
+      engine.fit();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- on a mode change, and once the engine has a size
+  }, [mode, engine, !!size]);
+
+  const choose = (m: Mode) => {
+    chose.current = true;
+    setMode(m);
   };
 
-  const enter = useCallback((id: string) => {
-    setAuto(false);
-    setHover(null);
-    setZoom(id);
-  }, []);
+  const enter = useCallback(
+    (id: string) => {
+      if (mode === "tour") return go(stops.indexOf(id));
+      setInside(id);
+      if (mode === "field") eng.current?.frame([id]);
+      else eng.current?.lensOn(id);
+    },
+    [mode, go, stops],
+  );
+  const leave = useCallback(() => {
+    setInside(null);
+    setPicked(null);
+    if (mode === "field") eng.current?.fit();
+    if (mode === "lens") eng.current?.lensOn(null);
+  }, [mode]);
 
-  const open = useCallback((cluster: string, index: number) => {
-    setBox({ cluster, index });
-    dialog.current?.showModal();
-  }, []);
+  handlers.current.pick = (h) => {
+    if (h.cluster && h.tile >= 0) {
+      setPicked({ cluster: h.cluster, tile: h.tile });
+      if (mode !== "tour") setInside((o) => (mode === "field" ? h.cluster : o));
+      return;
+    }
+    if (h.cluster) {
+      if (picked) setPicked(null);
+      if (mode === "lens") return;
+      if (h.cluster !== inside) enter(h.cluster);
+      return;
+    }
+    if (picked) return setPicked(null);
+  };
+  handlers.current.step = (d) => {
+    setPicked(null);
+    if (d === 0) return go(stop);
+    go(stop + d);
+  };
 
-  const step = useCallback(
+  const pick = (id: string) => {
+    setChapter(id);
+    setPicked(null);
+    const ch = chapters.find((c) => c.id === id);
+    const ids = ch ? data.clusters.filter((c) => ch.groups.includes(c.group)).map((c) => c.id) : [];
+    if (mode === "tour") {
+      const first = stops.findIndex((s) => ids.includes(s));
+      return go(first < 0 ? 0 : first);
+    }
+    setInside(null);
+    if (mode === "field") {
+      if (ids.length) eng.current?.frame(ids);
+      else eng.current?.fit();
+    }
+  };
+
+  const stepTile = useCallback(
     (d: number) =>
-      setBox((b) => {
-        if (!b) return b;
-        const n = byId.get(b.cluster)?.tiles.length ?? 1;
-        return { ...b, index: (b.index + d + n) % n };
+      setPicked((p) => {
+        if (!p) return p;
+        const n = byId.get(p.cluster)?.tiles.length ?? 1;
+        return { ...p, tile: (p.tile + d + n) % n };
       }),
     [byId],
   );
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (box) {
-        if (e.key === "ArrowRight") step(1);
-        if (e.key === "ArrowLeft") step(-1);
-        return;
-      }
-      if (e.key === "Escape" && zoom) setZoom(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [box, zoom, step]);
-
-  const at = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    return engineRef.current?.hit(e.clientX - r.left, e.clientY - r.top) ?? { cluster: null, tile: -1 };
-  };
-
-  const onMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    if (e.pointerType === "touch") return;
-    const h = at(e);
-    const el = e.currentTarget;
-    if (zoom) {
-      engineRef.current?.hoverTile(h.cluster === zoom ? h.tile : -1);
-      el.style.cursor = h.cluster === zoom && h.tile >= 0 ? "zoom-in" : h.cluster && h.cluster !== zoom ? "pointer" : "zoom-out";
+  const onKey = (e: ReactKeyboardEvent) => {
+    if (e.target !== e.currentTarget && !(e.target as HTMLElement).closest(".cat-list")) return;
+    const k = e.key;
+    if (k === "Escape") {
+      if (picked) setPicked(null);
+      else if (inside && mode !== "tour") leave();
+      else if (engaged) setEngaged(false);
+      else return;
+      e.preventDefault();
       return;
     }
-    el.style.cursor = h.cluster ? "zoom-in" : "default";
-    engineRef.current?.hoverCluster(h.cluster);
-    if (h.cluster) engineRef.current?.loadSheet(h.cluster);
-    setHover((old) => (old === h.cluster ? old : h.cluster));
-  };
-
-  const onClick = (e: ReactPointerEvent<HTMLCanvasElement>) => {
-    const h = at(e);
-    if (zoom && h.cluster === zoom) {
-      if (h.tile >= 0) open(zoom, h.tile);
+    if (picked && (k === "ArrowRight" || k === "ArrowLeft")) {
+      stepTile(k === "ArrowRight" ? 1 : -1);
+      e.preventDefault();
       return;
     }
-    engineRef.current?.hoverTile(-1);
-    if (h.cluster) enter(h.cluster);
-    else if (zoom) setZoom(null);
+    if (mode === "tour" && (k === "ArrowRight" || k === "ArrowLeft")) {
+      go(stop + (k === "ArrowRight" ? 1 : -1));
+      e.preventDefault();
+      return;
+    }
+    if (mode !== "field" || e.target !== e.currentTarget) return;
+    const pan = 80;
+    if (k === "+" || k === "=") eng.current?.zoomBy(1.4);
+    else if (k === "-" || k === "_") eng.current?.zoomBy(1 / 1.4);
+    else if (k === "0") leave();
+    else if (k === "ArrowRight") eng.current?.panBy(pan, 0);
+    else if (k === "ArrowLeft") eng.current?.panBy(-pan, 0);
+    else if (k === "ArrowDown") eng.current?.panBy(0, pan);
+    else if (k === "ArrowUp") eng.current?.panBy(0, -pan);
+    else return;
+    e.preventDefault();
   };
 
-  const active = zoom ? byId.get(zoom) : null;
-  const chapterNow = chapters.find((c) => c.id === chapter);
-  const boxCluster = box ? byId.get(box.cluster) : null;
-  const boxTile = boxCluster && box ? boxCluster.tiles[box.index] : null;
-  const [boxSrc, setBoxSrc] = useState<string | null>(null);
+  const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
-    setBoxSrc(null);
-    if (!box) return;
+    setSrc(null);
+    if (!picked) return;
     let live = true;
-    resolve(largePath(box.cluster, box.index)).then((url) => live && setBoxSrc(url), () => {});
+    resolve(largePath(picked.cluster, picked.tile)).then((u) => live && setSrc(u), () => {});
     return () => {
       live = false;
     };
-  }, [box, resolve]);
+  }, [picked, resolve]);
+
+  const active = inside ? byId.get(inside) : null;
+  const pc = picked ? byId.get(picked.cluster) : null;
+  const pTile = pc && picked ? pc.tiles[picked.tile] : null;
+  const chapterNow = chapters.find((c) => c.id === chapter);
+  const hovered = hover.cluster ? byId.get(hover.cluster) : null;
+  const touchy = mode !== "tour";
 
   return (
-    <section className="at" aria-label={label}>
-      <div className="at-chips" role="group" aria-label="Show a part of the file">
-        <button type="button" className="at-chip" aria-pressed={chapter === "all" && !zoom} onClick={() => pick("all")}>
-          Everything <span className="at-chip__n">{total}</span>
+    <section ref={root} className="cat" data-mode={mode} aria-label={label}>
+      <div className="cat-chips" role="group" aria-label="Show a part of the file">
+        <button type="button" className="cat-chip" aria-pressed={chapter === "all"} onClick={() => pick("all")}>
+          Everything <span className="cat-chip__n">{total}</span>
         </button>
         {chapters.map((c) => (
-          <button key={c.id} type="button" className="at-chip" aria-pressed={chapter === c.id && !zoom} onClick={() => pick(c.id)}>
-            <span className="at-chip__mark" style={{ "--mark": data.colors[c.groups[0]] } as CSSProperties} aria-hidden />
+          <button key={c.id} type="button" className="cat-chip" aria-pressed={chapter === c.id} onClick={() => pick(c.id)}>
+            <span className="cat-chip__mark" style={{ "--mark": data.colors[c.groups[0]] } as CSSProperties} aria-hidden />
             {c.label}
           </button>
         ))}
@@ -278,86 +434,172 @@ export function Atlas({ data, chapters, summary, label, resolve: given }: Props)
 
       <div
         ref={stage}
-        className="at-stage"
+        className="cat-stage"
         data-compact={compact || undefined}
+        data-engaged={engaged || undefined}
+        data-touchy={touchy || undefined}
         style={{ height: size?.h ?? 560 }}
-        onPointerEnter={() => setBusy(true)}
-        onPointerLeave={() => {
-          setBusy(false);
-          setHover(null);
-          engineRef.current?.hoverCluster(null);
-          engineRef.current?.hoverTile(-1);
-        }}
+        tabIndex={0}
+        role="group"
+        aria-roledescription="canvas"
+        aria-label={mode === "field" ? "The atlas. Arrow keys move, plus and minus zoom, 0 fits the whole file." : mode === "tour" ? "The atlas, one cluster at a time. Left and right arrows move between clusters." : "The atlas. Point at it to look closer."}
+        onKeyDown={onKey}
+        onPointerLeave={() => setHover({ cluster: null, tile: -1 })}
       >
-        <canvas ref={canvas} className="at-canvas" aria-hidden onPointerMove={onMove} onClick={onClick} />
+        <canvas ref={canvas} className="cat-canvas" aria-hidden />
 
-        {/* the same graph as a list, for the keyboard and for screen readers */}
-        <ul className="at-list" aria-label={zoom && active ? `${active.label}: its ${active.tiles.length} pieces` : "Clusters"}>
-          {zoom && active
+        <ul className="cat-list" aria-label={active ? `${active.label}: its ${active.tiles.length} pieces` : "Clusters"}>
+          {active
             ? active.tiles.map((_, i) => (
                 <li key={i}>
-                  <button type="button" onFocus={() => engineRef.current?.hoverTile(i)} onBlur={() => engineRef.current?.hoverTile(-1)} onClick={() => open(zoom, i)}>
+                  <button type="button" onClick={() => setPicked({ cluster: active.id, tile: i })}>
                     {active.label}, {i + 1} of {active.tiles.length}
                   </button>
                 </li>
               ))
-            : data.clusters.map((c) => (
-                <li key={c.id}>
-                  <button type="button" onFocus={() => setFocus(c.id)} onBlur={() => setFocus(null)} onClick={() => enter(c.id)}>
-                    {c.label}, {c.tiles.length} pieces. {c.note}
-                  </button>
-                </li>
-              ))}
+            : null}
+          {active && mode !== "tour" ? (
+            <li>
+              <button type="button" onClick={leave}>
+                Back to all clusters
+              </button>
+            </li>
+          ) : null}
+          {!active || mode === "tour"
+            ? stops.map((id) => {
+                const c = byId.get(id)!;
+                return (
+                  <li key={id}>
+                    <button type="button" onFocus={() => setFocus(id)} onBlur={() => setFocus(null)} onClick={() => enter(id)}>
+                      {c.label}, {c.tiles.length} pieces. {c.note}
+                    </button>
+                  </li>
+                );
+              })
+            : null}
         </ul>
 
-        <div className="at-cap" aria-live="polite">
+        <div className="cat-cap" aria-live="polite">
           {active ? (
             <>
-              <p className="at-cap__title">
+              <p className="cat-cap__title">
                 {active.label} <span>{active.tiles.length}</span>
               </p>
-              <p className="at-cap__note">{active.note}</p>
-              <button type="button" className="at-back" onClick={() => setZoom(null)}>
-                ← All clusters
-              </button>
+              <p className="cat-cap__note">{active.note}</p>
+            </>
+          ) : hovered && !compact ? (
+            <>
+              <p className="cat-cap__title">
+                {hovered.label} <span>{hovered.tiles.length}</span>
+              </p>
+              <p className="cat-cap__note">{hovered.note}</p>
             </>
           ) : chapterNow ? (
             <>
-              <p className="at-cap__title">{chapterNow.label}</p>
-              <p className="at-cap__note">{chapterNow.note}</p>
+              <p className="cat-cap__title">{chapterNow.label}</p>
+              <p className="cat-cap__note">{chapterNow.note}</p>
             </>
           ) : (
-            <p className="at-cap__note">{summary}</p>
+            <p className="cat-cap__note">{summary}</p>
           )}
         </div>
-      </div>
 
-      <dialog
-        ref={dialog}
-        className="at-box"
-        aria-label={boxCluster ? `${boxCluster.label}, ${box!.index + 1} of ${boxCluster.tiles.length}` : "Picture"}
-        onClose={() => setBox(null)}
-        onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
-      >
-        {boxCluster && box && boxTile ? (
-          <figure className="at-box__fig">
-            {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized local WebP */}
-            {boxSrc ? <img key={`${box.cluster}-${box.index}`} src={boxSrc} alt={`${boxCluster.label}: ${boxCluster.note}`} width={boxTile[0]} height={boxTile[1]} /> : <span className="at-box__wait" style={{ aspectRatio: `${boxTile[0]} / ${boxTile[1]}`, width: boxTile[0] }} />}
-            <figcaption>
-              <span className="at-box__label">
-                {boxCluster.label} · {box.index + 1} of {boxCluster.tiles.length}
+        <div className="cat-tools">
+          <div className="cat-bar cat-modes" role="group" aria-label="How to move">
+            {MODES.map((m) => (
+              <button key={m.id} type="button" className="cat-btn cat-btn--text" aria-pressed={mode === m.id} onClick={() => choose(m.id)}>
+                {m.label}
+              </button>
+            ))}
+          </div>
+          <span className="cat-spring" />
+          {mode === "field" ? (
+            <div className="cat-bar" role="group" aria-label="Zoom">
+              {active ? (
+                <button type="button" className="cat-btn cat-btn--text" onClick={leave}>
+                  All
+                </button>
+              ) : null}
+              <button type="button" className="cat-btn" aria-label="Zoom out" onClick={() => eng.current?.zoomBy(1 / 1.4)}>
+                −
+              </button>
+              <button type="button" className="cat-btn cat-btn--pct" aria-label="Fit the whole file" onClick={leave}>
+                {zoomPct}%
+              </button>
+              <button type="button" className="cat-btn" aria-label="Zoom in" onClick={() => eng.current?.zoomBy(1.4)}>
+                +
+              </button>
+            </div>
+          ) : mode === "tour" ? (
+            <div className="cat-bar" role="group" aria-label="Clusters">
+              <button type="button" className="cat-btn" aria-label="Previous cluster" onClick={() => go(stop - 1)}>
+                ←
+              </button>
+              <span className="cat-count">
+                {stop + 1}
+                <span> / {stops.length}</span>
               </span>
-              <span className="at-box__nav">
-                <button type="button" onClick={() => step(-1)} aria-label="Previous">
+              <button type="button" className="cat-btn" aria-label="Next cluster" onClick={() => go(stop + 1)}>
+                →
+              </button>
+            </div>
+          ) : null}
+          {engaged ? (
+            <button type="button" className="cat-btn cat-btn--text cat-done" onClick={() => setEngaged(false)}>
+              Done
+            </button>
+          ) : null}
+        </div>
+
+        {touchy && !engaged ? (
+          <p className="cat-touch" aria-hidden>
+            Tap to explore
+          </p>
+        ) : null}
+        <p className="cat-hint" data-on={hint || undefined} aria-hidden>
+          {mac ? "⌘" : "Ctrl"} + scroll to zoom
+        </p>
+
+        {picked && pc && pTile ? (
+          <aside className="cat-drawer" aria-label={`${pc.label}, ${picked.tile + 1} of ${pc.tiles.length}`}>
+            <button type="button" className="cat-drawer__img" onClick={() => dialog.current?.showModal()} aria-label="See it full size">
+              {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized local WebP */}
+              {src ? <img key={src} src={src} alt={`${pc.label}: ${pc.note}`} width={pTile[0]} height={pTile[1]} /> : <span className="cat-wait" style={{ aspectRatio: `${pTile[0]} / ${pTile[1]}` }} />}
+            </button>
+            <div className="cat-drawer__row">
+              <p className="cat-drawer__label">
+                {pc.label} <span>
+                  {picked.tile + 1} of {pc.tiles.length}
+                </span>
+              </p>
+              <span className="cat-drawer__nav">
+                <button type="button" className="cat-btn" aria-label="Previous" onClick={() => stepTile(-1)}>
                   ←
                 </button>
-                <button type="button" onClick={() => step(1)} aria-label="Next">
+                <button type="button" className="cat-btn" aria-label="Next" onClick={() => stepTile(1)}>
                   →
                 </button>
-                <button type="button" onClick={() => dialog.current?.close()}>
+                <button type="button" className="cat-btn cat-btn--text" onClick={() => setPicked(null)}>
                   Close
                 </button>
               </span>
+            </div>
+          </aside>
+        ) : null}
+      </div>
+
+      <dialog ref={dialog} className="cat-box" aria-label={pc ? `${pc.label}, full size` : "Picture"} onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}>
+        {pc && pTile && src ? (
+          <figure>
+            {/* eslint-disable-next-line @next/next/no-img-element -- a pre-sized local WebP */}
+            <img src={src} alt={`${pc.label}: ${pc.note}`} width={pTile[0]} height={pTile[1]} />
+            <figcaption>
+              <span>
+                {pc.label} · {picked!.tile + 1} of {pc.tiles.length}
+              </span>
+              <button type="button" className="cat-btn cat-btn--text" onClick={() => dialog.current?.close()}>
+                Close
+              </button>
             </figcaption>
           </figure>
         ) : null}

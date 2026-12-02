@@ -1,23 +1,36 @@
-/* The atlas: a design file laid out as clusters of tiles on a pale ground.
-   Its look is fixed; only the chips above it take the era's page type. */
+/* The atlas (Atlas.tsx, engine.ts). Every colour comes from the era's tokens;
+   the per-era knobs are the --at-* lines below and the 1970 block. The
+   canvas reads --bg-main / --text-main / --text-muted, the font and the
+   knobs from .cat-stage when the era changes. */
 
-.at {
-  --at-ground: #f2f2ee;
-  --at-ink: #1d1d1b;
-  --at-ink-2: #8a8a84;
-  --at-line: #c9c9c2;
-  --at-line-on: #6b6b65;
-  --at-ease: cubic-bezier(0.22, 1, 0.36, 1);
+.cat {
+  /* label glow in px, thread dash in px (0 = none / solid) */
+  --at-glow: 0;
+  --at-dash: 0;
+  --cat-ground: color-mix(in srgb, var(--text-main, #111) 4%, var(--bg-main, #fff));
+  --cat-edge: color-mix(in srgb, var(--text-main, #111) 12%, transparent);
+  --cat-radius: min(var(--border-radius, 12px), 14px);
+  --cat-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  color: var(--text-main, #111);
 }
 
-/* chapters */
-.at-chips {
+/* 1970: the canvas is part of the tube. Black ground, glowing labels, dashed
+   threads, a dashed edge instead of a box. The pictures keep their colours. */
+body[data-era="1970"] .cat,
+[data-era-surface="1970"] .cat {
+  --at-glow: 7;
+  --at-dash: 3;
+  --cat-ground: var(--bg-main, #000);
+  --cat-edge: color-mix(in srgb, var(--text-main, #0f0) 45%, transparent);
+}
+
+.cat-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 14px;
 }
-.at-chip {
+.cat-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -33,57 +46,79 @@
   transition:
     background-color 0.15s ease,
     color 0.15s ease,
-    transform 0.16s var(--at-ease);
+    transform 0.16s var(--cat-ease);
 }
-.at-chip:active {
+.cat-chip:active {
   transform: scale(0.97);
 }
-.at-chip[aria-pressed="true"] {
+.cat-chip[aria-pressed="true"] {
   border-color: var(--text-main, #111);
   background: var(--text-main, #111);
   color: var(--bg-main, #fff);
 }
-.at-chip__mark {
+.cat-chip__mark {
   width: 8px;
   height: 8px;
   border-radius: 2px;
   background: var(--mark, currentColor);
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--text-main, #000) 40%, transparent);
 }
-.at-chip__n {
+body[data-era="1970"] .cat-chip__mark,
+[data-era-surface="1970"] .cat-chip__mark {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: 0 0 0 1px currentColor;
+}
+.cat-chip__n {
   opacity: 0.6;
   font-variant-numeric: tabular-nums;
 }
-.at-chip:focus-visible {
+.cat-chip:focus-visible,
+.cat-btn:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
-/* the stage */
-.at-stage {
+.cat-stage {
   position: relative;
   overflow: hidden;
-  border-radius: 14px;
-  background: var(--at-ground);
-  color: var(--at-ink);
-  font-family: "Inter", "Geist", "Segoe UI", system-ui, sans-serif;
+  border: 1px solid var(--cat-edge);
+  border-radius: var(--cat-radius);
+  background: var(--cat-ground);
+  color: var(--text-main, #111);
+  font-family: var(--font-main, system-ui), system-ui, sans-serif;
   letter-spacing: normal;
-  text-shadow: none;
   text-transform: none;
-  touch-action: pan-y;
   -webkit-font-smoothing: antialiased;
+  outline: none;
 }
-.at-canvas {
+body[data-era="1970"] .cat-stage,
+[data-era-surface="1970"] .cat-stage {
+  border-style: dashed;
+}
+.cat-stage:focus-visible {
+  box-shadow: 0 0 0 2px var(--text-main, #111);
+}
+.cat-canvas {
   position: absolute;
   inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  /* the page keeps its scroll until the canvas is tapped (see data-engaged) */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.cat-stage[data-engaged] .cat-canvas {
+  touch-action: none;
+}
+.cat[data-mode="field"] .cat-canvas {
+  cursor: grab;
 }
 
-/* The graph again as a list, for the keyboard and screen readers. It is
-   there but not seen; focus shows on the canvas instead. */
-.at-list {
+.cat-list {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -95,131 +130,302 @@
   white-space: nowrap;
 }
 
-/* the caption, in screen space */
-.at-cap {
+.cat-cap {
   position: absolute;
-  right: 16px;
   bottom: 14px;
   left: 16px;
-  max-width: 460px;
+  max-width: min(440px, max(220px, calc(100% - 450px)));
   pointer-events: none;
 }
-.at-cap > * {
-  pointer-events: auto;
+.cat-stage[data-compact] .cat-cap {
+  right: 12px;
+  bottom: 60px;
+  left: 12px;
+  max-width: none;
 }
-.at-cap__title {
+.cat-cap__title {
   margin: 0;
   font-size: 13px;
   font-weight: 600;
 }
-.at-cap__title span {
-  color: var(--at-ink-2);
+.cat-cap__title span {
+  color: var(--text-muted, #777);
   font-weight: 400;
 }
-.at-cap__note {
+.cat-cap__note {
   margin: 3px 0 0;
-  color: #55554f;
+  color: var(--text-muted, #666);
   font-size: 13px;
   line-height: 1.4;
   text-wrap: pretty;
 }
-.at-back {
-  min-height: 32px;
-  margin-top: 8px;
-  padding: 0 12px;
-  border: 1px solid #cfcfc8;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--at-ink);
-  font: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  transition: transform 0.16s var(--at-ease);
-}
-.at-back:active {
-  transform: scale(0.97);
-}
-.at-back:focus-visible {
-  outline: 2px solid var(--at-ink);
-  outline-offset: 2px;
+body[data-era="1970"] .cat-cap__title,
+[data-era-surface="1970"] .cat-cap__title {
+  text-shadow: 0 0 6px color-mix(in srgb, var(--text-main) 70%, transparent);
 }
 
-/* the large picture */
-.at-box {
-  position: fixed;
-  inset: 0;
-  margin: auto;
-  width: fit-content;
-  height: fit-content;
-  outline: none;
-  max-width: min(960px, calc(100vw - 32px));
-  max-height: calc(100dvh - 32px);
-  padding: 0;
+.cat-tools {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.cat-stage[data-compact] .cat-tools {
+  left: 12px;
+  justify-content: flex-end;
+}
+.cat-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--cat-edge);
+  border-radius: calc(var(--cat-radius) * 0.7 + 4px);
+  background: var(--bg-card, var(--bg-main, #fff));
+}
+.cat-btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 8px;
   border: 0;
-  border-radius: 12px;
-  background: #fff;
-  color: #1d1d1b;
-  font-family: "Inter", "Geist", "Segoe UI", system-ui, sans-serif;
-  letter-spacing: normal;
-  text-shadow: none;
-  text-transform: none;
+  border-radius: calc(var(--cat-radius) * 0.7);
+  background: transparent;
+  color: var(--text-main, #111);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.16s var(--cat-ease);
+  -webkit-tap-highlight-color: transparent;
 }
-.at-box::backdrop {
-  background: rgba(20, 20, 18, 0.72);
+.cat-btn:active {
+  transform: scale(0.96);
 }
-.at-box__fig {
+@media (hover: hover) and (pointer: fine) {
+  .cat-btn:hover {
+    background: color-mix(in srgb, var(--text-main, #111) 8%, transparent);
+  }
+}
+.cat-btn--text,
+.cat-btn--pct {
+  font-size: 13px;
+}
+.cat-btn--pct {
+  min-width: 52px;
+  font-variant-numeric: tabular-nums;
+}
+.cat-done {
+  border: 1px solid var(--cat-edge);
+  background: var(--bg-card, var(--bg-main, #fff));
+}
+.cat-count {
+  min-width: 52px;
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.cat-count span {
+  color: var(--text-muted, #777);
+}
+
+/* touch: the canvas waits for a tap before it takes gestures */
+.cat-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .cat-stage[data-touchy] .cat-touch {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: block;
+    margin: 0;
+    padding: 6px 10px;
+    border: 1px solid var(--cat-edge);
+    border-radius: 999px;
+    background: var(--bg-card, var(--bg-main, #fff));
+    font-size: 12px;
+    pointer-events: none;
+  }
+}
+
+.cat-hint {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--text-main, #111);
+  color: var(--bg-main, #fff);
+  font-size: 12px;
+  opacity: 0;
+  transform: translate(-50%, -4px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s var(--cat-ease);
+  pointer-events: none;
+}
+.cat-hint[data-on] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.cat-drawer {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 64px;
   display: flex;
   flex-direction: column;
-  margin: 0;
+  width: min(46%, 440px);
+  border: 1px solid var(--cat-edge);
+  border-radius: var(--cat-radius);
+  background: var(--bg-card, var(--bg-main, #fff));
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--text-main, #000) 14%, transparent);
+  overflow: hidden;
+  animation: cat-in 0.24s var(--cat-ease);
 }
-.at-box__fig img {
-  display: block;
+body[data-era="1970"] .cat-drawer,
+[data-era-surface="1970"] .cat-drawer {
+  box-shadow: none;
+}
+.cat-stage[data-compact] .cat-drawer {
+  top: auto;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
   width: auto;
+  max-height: 78%;
+  animation-name: cat-up;
+}
+@keyframes cat-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+}
+@keyframes cat-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.cat-drawer__img {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.cat-drawer__img img,
+.cat-wait {
+  display: block;
   max-width: 100%;
+  max-height: 100%;
+  width: auto;
   height: auto;
-  max-height: calc(100dvh - 110px);
-  margin: 0 auto;
   object-fit: contain;
 }
-.at-box__wait {
+.cat-wait {
+  width: 100%;
+  background: color-mix(in srgb, var(--text-main, #111) 8%, transparent);
+}
+.cat-drawer__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  border-top: 1px solid var(--cat-edge);
+}
+.cat-drawer__label {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cat-drawer__label span {
+  color: var(--text-muted, #777);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.cat-drawer__nav {
+  display: flex;
+  flex: none;
+}
+
+.cat-box {
+  max-width: min(1100px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--cat-edge);
+  border-radius: var(--cat-radius);
+  background: var(--bg-card, var(--bg-main, #fff));
+  color: var(--text-main, #111);
+  font-family: var(--font-main, system-ui), system-ui, sans-serif;
+}
+.cat-box::backdrop {
+  background: color-mix(in srgb, var(--bg-main, #000) 30%, rgba(0, 0, 0, 0.75));
+}
+.cat-box figure {
+  margin: 0;
+}
+.cat-box img {
   display: block;
   max-width: 100%;
-  max-height: calc(100dvh - 110px);
+  max-height: calc(100dvh - 100px);
+  width: auto;
+  height: auto;
   margin: 0 auto;
-  background: #ececE6;
 }
-.at-box__fig figcaption {
+.cat-box figcaption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 12px;
-  border-top: 1px solid #ececE6;
+  padding: 6px 6px 6px 12px;
+  border-top: 1px solid var(--cat-edge);
   font-size: 13px;
-}
-.at-box__nav {
-  display: flex;
-  gap: 6px;
-}
-.at-box__nav button {
-  min-width: 40px;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 1px solid #d6d6cf;
-  border-radius: 8px;
-  background: #fff;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-.at-box__nav button:focus-visible {
-  outline: 2px solid #1d1d1b;
-  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .at-chip,
-  .at-back {
+  .cat-chip,
+  .cat-btn,
+  .cat-hint {
     transition: none;
   }
+  .cat-drawer {
+    animation: none;
+  }
+}
+
+/* Mode switch and the bar beside it */
+.cat-modes .cat-btn[aria-pressed="true"] {
+  background: var(--text-main, #111);
+  color: var(--bg-main, #fff);
+}
+.cat-spring {
+  flex: 1;
+}
+.cat-stage:not([data-compact]) .cat-spring {
+  display: none;
+}
+
+/* While an atlas is on screen, the 1970 screen shader (scan lines, vignette,
+   beam, flicker) steps off, so the pictures read as they are. */
+[data-terminal-shell] {
+  transition: opacity 0.4s ease;
+}
+html[data-atlas-view] [data-terminal-shell] {
+  opacity: 0;
 }

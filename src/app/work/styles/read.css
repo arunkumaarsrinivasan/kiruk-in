@@ -86,9 +86,10 @@
   image-rendering: auto;
 }
 
-/* The 1970 shell draws scan lines over the whole screen; they would run over
-   the real pictures too, so they are off while a reading page is up. */
-html[data-real-assets] .era-shell-scan { display: none; }
+/* The 1970 shell draws a screen over the whole page (scan lines, vignette,
+   bloom, a travelling beam, flicker); it would sit over the real pictures
+   too, so all of it is off while a reading page is up. */
+html[data-real-assets] [data-terminal-shell] { display: none; }
 
 /* Inside the eye (since 2026-12-03, components/read/eye): the case and the
    pictures may be wider than the reading column, but never wider than the
