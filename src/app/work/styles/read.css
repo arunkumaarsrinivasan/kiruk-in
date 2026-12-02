@@ -91,15 +91,16 @@
 html[data-real-assets] .era-shell-scan { display: none; }
 
 /* Inside the eye (since 2026-12-03, components/read/eye): the case and the
-   pictures take the space between the two rims, never past them. The rims
-   sit at the centre ± R, R = min(50vw − 290px, 620px), so 100vw − 46rem
-   keeps clear of both with room for the arc's curve. Narrower screens have
-   no rims and the column is the limit. */
+   pictures may be wider than the reading column, but never wider than the
+   space between the rims where it is narrowest, at the top and bottom of the
+   band (`--gl-chord`, set by EyeRead), so as they scroll past nothing runs
+   into a rim. Never narrower than the column; on screens without rims the
+   column is the limit. */
 .gl-col .work-read-wide,
 .gl-col .work-read-gallery {
   position: relative;
   left: 50%;
-  width: max(100%, min(1120px, calc(100vw - 46rem)));
+  width: max(100%, min(1120px, var(--gl-chord, 100%)));
   max-width: none;
   transform: translateX(-50%);
 }

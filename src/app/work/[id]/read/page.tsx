@@ -108,7 +108,8 @@ export default async function WorkReadPage({ params }: { params: Promise<{ id: s
   const here = `/work/${project.id}/read`;
   return (
     <EyeSurface
-      trail={[{ label: "Read", href: "/notebook" }, { label: "Work", href: "/notebook#work" }, { label: name }]}
+      // up goes to the Work page, where the nav says you are, not to Read's Work shelf
+      trail={[{ label: "Work", href: "/work" }, { label: name }]}
       pageKey={`work-${project.id}`}
       here={here}
       title={name}

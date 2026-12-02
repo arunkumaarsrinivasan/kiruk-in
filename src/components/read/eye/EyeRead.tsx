@@ -880,6 +880,9 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   const R = dims ? Math.max(360, Math.min(dims.w / 2 - 290, 620)) : 0;
   const room = Math.max(96, cx - R - 40);
   const reach = R * Math.asin(Math.min(0.98, band / 2 / R));
+  // the narrowest the space between the rims gets, at the top and bottom of the band: what a block wider
+  // than the column may take without crossing a rim's ticks (wide work cases, src/app/work/styles/read.css)
+  const chord = 2 * Math.sqrt(Math.max(0, R * R - (band / 2) * (band / 2))) - 2 * 44;
   const geo = useMemo(() => (dims && !narrow ? { cx, R, cy: dims.nav + cy } : null), [dims, narrow, cx, R, cy]);
   // a link to another page on the eye keeps this component: the page's own notes are found again
   const hasNotes = useRimNotes({ narrow, how, geo, layout: `${layout} ${pageKey}` });
@@ -988,6 +991,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       data-narrow={narrow ? "" : undefined}
       data-rr-playing={lesson.playing ? "" : undefined}
       data-rn-mark={mark}
+      style={dims && !narrow ? ({ ["--gl-chord" as string]: `${Math.round(chord)}px` } as React.CSSProperties) : undefined}
     >
       <ReadCursor />
       <style>{WORD_CSS}</style>
