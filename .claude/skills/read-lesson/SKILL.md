@@ -11,11 +11,13 @@ A lesson is a Read page where the sentence and the thing the page does are writt
 
 | Settled (do not reopen) | Open (build as an option, ask) |
 |---|---|
-| Rim on both sides = the eyeball; no eye drawn on the page | Island below or above (`?v=1` / `?v=2`) |
+| Rim on both sides = the eyeball; no eye drawn on the page | The control's form: Tab or Seam (`?v=1` / `?v=2`) |
 | Three ways: Read, Scroll, Listen | Which effects are too loud (era swap, white page) |
 | Voice is generated: Phonon 31m, **Spencer**, mild and unhurried | Which pages become lessons, and their order |
 | An effect is the sentence, done | The phone form of the two rims |
 | Lessons are drafts until he approves the writing | Default mode on real pages |
+| The control sits on the lower lid, small, in the lid's colours | |
+| Progress is shown by text filling, never by bars or dots | |
 
 He changes his mind by looking. When something is open, build the smallest real screen with both choices and let him pick; never argue it in prose.
 
@@ -77,8 +79,10 @@ Dev server on 3066 must be up. Writes `public/proto/read-voices/<key>/spencer.mp
 
 ## The control and the rims
 
-- **Island** (`Island.tsx`): one pill in the thin middle of a lid. Closed: one button, where the reader is, the mode. Open: the three ways, speed (Listen), the line that says the voice is generated. It names each effect as it fires. Two colours only: the page's own, swapped.
-- **Rims** (`Globe.tsx`): the read part of each rim is drawn in the accent; the section being read carries a track with a dot for every cue in it, filled once fired, clickable. A new kind of cue needs nothing here.
+- **The control** (`Island.tsx`) grows out of the lower lid's thin middle and keeps its floor on the lid's **live** line (it reads the navbar's lower-lid path, so it moves with the lid as it widens for reading and comes back). It wears the lid's colours (`--nav-surface`, `--nav-text`), 11 px caps, about 120 × 29 px closed. *Why:* he rejected a floating pill as "too normal and sloppy" and asked for it "very compact … attached fully to the bottom nav eyelid". Never float it over the page, never give it its own colour scheme, never let it grow past about 280 px open.
+  - Closed: one glyph button and one label. Open: the three ways, speed (Listen), one line of what the way does.
+  - The label's letters fill left to right with progress and show an effect's phrase for 1.6 s when it fires.
+- **Rims** (`Globe.tsx`): the read part of each rim is drawn in the accent; the name being read (this page on the left, the section on the right) fills letter by letter with a short accent edge where the reader is. The mark on each rim is 28 px. *Why:* he rejected a track with cue dots and a 64 px mark: "I don't like the progress bar part … the line … looks popped out". Show progress through the words themselves, never with bars, dots or long rules.
 
 ## Before showing him
 

@@ -26,13 +26,14 @@ import "./rr.css";
 
 /**
  * Round 1 was the three directions; round 2 grew the one chosen, Rim, into the eye.
- * Round 3 (the default) is the lesson with its three modes in one control: the
- * choice left is where that control sits.
+ * Round 3 (the default) is the lesson with its three modes in one control
+ * grown out of the lower lid: the choice left is its form, a notch the lid
+ * pushes up (Tab) or words lettered along the lid (Seam).
  */
 const ROUNDS: Record<number, string[]> = {
   1: ["Now", "Rail", "Rim", "Book"],
   2: ["Rim", "Globe", "Fixation", "Lesson"],
-  3: ["Below", "Above"],
+  3: ["Tab", "Seam"],
 };
 
 export function Harness({ initial, round, doc, all, rail }: { initial: number; round: number; doc: ProtoDoc; all: ProtoPage[]; rail: RailGroup[] }) {
@@ -136,8 +137,8 @@ export function Harness({ initial, round, doc, all, rail }: { initial: number; r
         {name === "Globe" ? <Globe {...props} mode="globe" /> : null}
         {name === "Fixation" ? <Globe {...props} mode="fixation" /> : null}
         {name === "Lesson" ? <Globe {...props} mode="lesson" /> : null}
-        {name === "Below" ? <Globe {...props} mode="lesson" island="bottom" /> : null}
-        {name === "Above" ? <Globe {...props} mode="lesson" island="top" /> : null}
+        {name === "Tab" ? <Globe {...props} mode="lesson" island="tab" /> : null}
+        {name === "Seam" ? <Globe {...props} mode="lesson" island="seam" /> : null}
       </div>
     </ReadEraSurface>
   );

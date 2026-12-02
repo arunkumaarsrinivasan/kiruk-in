@@ -18,8 +18,8 @@
  *   read (an article, nothing moves), scroll (no sound; the page acts as each
  *   phrase passes the reading line) and listen (voice, lit word and effects
  *   together). The rims are wider and carry the progress: the part of each
- *   rim already read is drawn in the accent, and the section being read has
- *   a track with a dot for everything the page does in it.
+ *   rim already read is drawn in the accent, and the name being read fills
+ *   from left to right as it is read (round 3b; the track of dots is gone).
  *
  * Narrow windows fall back to round 1's single arc under the upper lid.
  */
@@ -488,7 +488,7 @@ function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
   return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, go, blocks, takes, take, setTake, effects, placed, fire, live, speed, setSpeed, fired, last };
 }
 
-export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProps & { mode: Mode; island?: "bottom" | "top" }) {
+export function Globe({ doc, all, hrefOf, mode, island = "tab" }: VariantProps & { mode: Mode; island?: "tab" | "seam" }) {
   const ids = doc.sections.map((s) => s.id);
   const spy = useSpy(ids, midLine);
   const dims = useDims();
@@ -511,7 +511,7 @@ export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProp
   }, [lessonOn]);
 
   const lesson = useLesson(lessonOn, doc.key, layout, lessonOn ? how : "read");
-  const { effects, live, fire, placed, stop, fired, last } = lesson;
+  const { effects, live, fire, placed, stop, last } = lesson;
   const view: Mode = !lessonOn ? mode : how === "read" ? "globe" : how === "scroll" ? "fixation" : "lesson";
   const focus = useFixation(view !== "globe", lesson.block, layout);
   const [browse, setBrowse] = useState({ l: 0, r: 0 });
@@ -569,29 +569,6 @@ export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProp
     return () => root.removeEventListener("click", onClick);
   }, [lessonOn, effects, live, fire, placed, narrow]);
 
-  // what the page does in each section, and how far through the section each thing is: the dots on the right rim's track
-  const [secCues, setSecCues] = useState<{ k: number; f: number }[][]>([]);
-  const idKey = ids.join("|");
-  useEffect(() => {
-    if (!lessonOn || !live) return setSecCues([]);
-    const tops = ids.map((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? 0) + window.scrollY);
-    const end = (document.querySelector("[data-rr-end]")?.getBoundingClientRect().top ?? 0) + window.scrollY;
-    const out: { k: number; f: number }[][] = ids.map(() => []);
-    placed.current.forEach((p, k) => {
-      const y = p.range.getBoundingClientRect().top + window.scrollY;
-      let sec = -1;
-      tops.forEach((t, i) => {
-        if (t <= y) sec = i;
-      });
-      if (sec < 0) return;
-      const to = sec + 1 < tops.length ? tops[sec + 1] : end;
-      out[sec].push({ k, f: Math.max(0, Math.min(1, (y - tops[sec]) / Math.max(1, to - tops[sec]))) });
-    });
-    setSecCues(out);
-    // ids are compared by value through idKey
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessonOn, live, layout, idKey, dims?.w, placed]);
-
   const left = useMemo(() => {
     const out: Item[] = [];
     let s = 0;
@@ -624,7 +601,7 @@ export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProp
 
   const isle = lessonOn ? (
     <Island
-      at={island}
+      variant={island}
       how={how}
       setHow={setHow}
       playing={lesson.playing}
@@ -632,8 +609,6 @@ export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProp
       onStep={(d) => (how === "listen" ? lesson.play(Math.max(0, lesson.index + d)) : lesson.go(lesson.index + d))}
       index={lesson.index}
       total={lesson.total}
-      title={spy.active >= 0 ? doc.sections[spy.active].text : doc.page.title}
-      n={spy.active + 1}
       progress={spy.page}
       speed={lesson.speed}
       setSpeed={lesson.setSpeed}
@@ -693,7 +668,7 @@ export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProp
         {readArc(side)}
       </svg>
       {/* the mark answers when the page does something: the right one, since the right rim is this page */}
-      <span key={side === "r" ? (last?.n ?? 0) : 0} className="gl-mark" data-ping={side === "r" && last && effects ? "" : undefined} style={{ left: side === "l" ? r2(cx - R - 22) : r2(cx + R - 42), top: r2(cy) }} aria-hidden="true" />
+      <span key={side === "r" ? (last?.n ?? 0) : 0} className="gl-mark" data-ping={side === "r" && last && effects ? "" : undefined} style={{ left: side === "l" ? r2(cx - R - 14) : r2(cx + R - 14), top: r2(cy) }} aria-hidden="true" />
       <ol>
         {items.map((it, at) => {
           const d = it.s - mark;
@@ -703,15 +678,21 @@ export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProp
           const y = cy + R * Math.sin(th);
           const deg = ((side === "l" ? -th : th) * 180) / Math.PI;
           const near = Math.abs(d) < STEP / 2;
-          // the section being read (and, on the left, this page) carries a track: how far through, and what happens on the way
+          // the name being read (the section on the right, this page on the left) fills as it is read
           const reading = (it.kind === "sec" && at === spy.active) || it.kind === "here";
-          const cues = it.kind === "sec" && effects ? (secCues[at] ?? []) : [];
+          const fill = it.kind === "here" ? spy.page : spy.within;
           const inner = (
             <>
               <span className="gl-tick" aria-hidden="true" />
               <span className="gl-name" title={it.label}>
                 {it.kind === "sec" ? <span className="gl-n">{two(it.n ?? 0)}</span> : null}
-                {it.label}
+                {reading ? (
+                  <span className="gl-fill" style={{ ["--fill" as string]: `${r2(fill * 100)}%` }}>
+                    {it.label}
+                  </span>
+                ) : (
+                  it.label
+                )}
                 {near && it.note ? <small>{it.note}</small> : null}
               </span>
             </>
@@ -729,28 +710,6 @@ export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProp
               ) : (
                 <span>{inner}</span>
               )}
-              {reading ? (
-                <span className="gl-track" data-note={near && it.note ? "" : undefined}>
-                  <i style={{ transform: `scaleX(${r2(it.kind === "here" ? spy.page : spy.within)})` }} />
-                  {cues.map((c) => (
-                    <button
-                      key={c.k}
-                      type="button"
-                      className="gl-cue"
-                      data-done={fired.has(c.k) ? "" : undefined}
-                      style={{ left: `${r2(c.f * 100)}%` }}
-                      title={placed.current[c.k]?.cue.on}
-                      aria-label={`Set off: ${placed.current[c.k]?.cue.on}`}
-                      onClick={() => {
-                        const p = placed.current[c.k];
-                        if (!p) return;
-                        if (!lesson.playing) lesson.go(p.block);
-                        window.setTimeout(() => fire(p), lesson.playing ? 0 : 420);
-                      }}
-                    />
-                  ))}
-                </span>
-              ) : null}
             </li>
           );
         })}

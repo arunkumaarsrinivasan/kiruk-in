@@ -21,11 +21,11 @@
 .gl-arc--r svg { clip-path: inset(0 0 0 50%); }
 .gl-arc circle { fill: none; stroke: color-mix(in oklch, var(--text-main) 30%, transparent); stroke-width: 1; }
 .gl-arc .gl-fine { stroke: var(--rr-rule); stroke-width: 6; stroke-dasharray: 1 9; }
-.gl-mark { position: absolute; width: 64px; height: 3px; background: var(--rr-accent); transform: translateY(-50%); }
+.gl-mark { position: absolute; width: 28px; height: 2px; background: var(--rr-accent); transform: translateY(-50%); }
 /* the page did something: the mark answers */
 .gl-mark[data-ping] { animation: gl-ping 520ms cubic-bezier(0.23, 1, 0.32, 1) both; }
 @keyframes gl-ping {
-  0% { transform: translateY(-50%) scaleX(1.7); box-shadow: 0 0 14px 2px var(--rr-accent); }
+  0% { transform: translateY(-50%) scaleX(1.5); box-shadow: 0 0 10px 1px var(--rr-accent); }
   100% { transform: translateY(-50%); box-shadow: none; }
 }
 /* the part of the rim already read */
@@ -62,46 +62,13 @@
 [data-gen="3"] .gl-name { white-space: normal; text-wrap: balance; line-height: 1.25; max-height: 2.5em; }
 [data-gen="3"] .gl-name small { white-space: nowrap; }
 [data-gen="3"] .gl-arc li[data-near] .gl-name { max-height: 3.9em; }
-/* the one being read keeps to one line: its track sits under it */
-[data-gen="3"] .gl-arc li[data-reading] .gl-name { white-space: nowrap; }
 
-/* the section being read (and this page, on the left): how far through it, and a dot for each thing the page does on the way */
-.gl-track { position: absolute; top: 0.95rem; width: min(9.5rem, calc(var(--gl-room, 11rem) - 2rem)); height: 1.25rem; }
-.gl-track[data-note] { top: 1.85rem; }
-.gl-arc--r .gl-track { left: 1.3rem; }
-.gl-arc--l .gl-track { right: 1.3rem; }
-.gl-track::before,
-.gl-track > i { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--rr-rule); }
-.gl-track > i { background: var(--rr-accent); transform-origin: 0 50%; }
-.gl-arc--l .gl-track > i { transform-origin: 100% 50%; }
-.gl-cue {
-  position: absolute;
-  top: 50%;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: -0.625rem 0 0 -0.625rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-.gl-cue::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  border-radius: 50%;
-  background: var(--bg-main);
-  box-shadow: 0 0 0 1.5px var(--text-muted);
-  transition: transform 160ms ease-out, background-color 160ms ease-out;
-}
-.gl-cue[data-done]::after { background: var(--rr-accent); box-shadow: 0 0 0 1.5px var(--rr-accent); }
-.gl-cue:focus-visible { outline: 2px solid var(--rr-accent); outline-offset: -3px; }
-@media (hover: hover) and (pointer: fine) {
-  .gl-cue:hover::after { transform: scale(1.6); box-shadow: 0 0 0 1.5px var(--rr-accent); }
+/* the name being read fills as it is read: letters go from muted to full, with a short accent edge where the reader is */
+.gl-fill {
+  background: linear-gradient(90deg, var(--text-main) calc(var(--fill, 0%) - 0.6em), var(--rr-accent) var(--fill, 0%), color-mix(in oklch, var(--text-muted) 70%, transparent) calc(var(--fill, 0%) + 0.6em));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* ---------- fixation: the eye is on one block; the rest recedes ---------- */

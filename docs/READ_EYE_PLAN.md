@@ -148,6 +148,15 @@ Built, as round 3 of the prototype (now the default; rounds 1 and 2 at `?round=`
 
 Checked in the browser, 1970, 1440 and 375 px: Scroll mode fires every cue of the first three sections in order and the island names them; Listen mode on the new lesson follows Spencer's take (lit word, cues, figure, counter); Read mode shows no marks and nothing recedes; the four figures re-set at phone width with no sideways scroll; Above variant; rounds 1 and 2 and the other sample pages still load. Not checked: the other nine eras, the speed control by ear, browser-speech mode on a page without a take, and how any of it sounds.
 
+### Round 3b (2026-12-02): smaller, on the lid, progress in the words
+
+Arun on round 3: "I don't like the progress bar part. We can use the text get filled with subtle and better interaction … remove the progress dot"; the curved read arcs are better, but the line "looks popped out"; the island "does not have to be the same design … very compact and small … attached fully to the bottom nav eyelid … better look, too normal and sloppy".
+
+- The rims' track and cue dots are gone. The name being read fills letter by letter (muted to full, a short accent edge where the reader is). The mark is 28 px (was 64). The read arcs stay.
+- The control is rebuilt as part of the lower lid: it reads the navbar's live lower-lid line and keeps its floor on it, so it moves when the lid widens for reading. Lid colours, 11 px caps, about 120 × 29 px closed, 280 px open. Its label fills with progress the same way the rim names do and shows an effect's phrase for a moment. Two forms in the picker: **Tab** (a notch the lid pushes up, its outline running into the lid line through concave shoulders) and **Seam** (no shape: lettered on the lid, opening along it).
+
+Checked at 1440 and 375 px, 1970: the tab rides the lid from 30 px (rest) to 4 px (reading) and back; opens and closes; no sideways scroll. Seam on a phone stacks its options above the label, which is the weaker of the two there.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -187,3 +196,4 @@ Checked in the browser, 1970, 1440 and 375 px: Scroll mode fires every cue of th
 | 2026-12-02 | The effects toggle is gone: the three ways decide it (Read has none) | One control, no setting that contradicts the mode | self |
 | 2026-12-02 | Voice choice removed from the control; other voices' samples deleted | Arun: "keep spencer" | user, 2026-12-02 |
 | 2026-12-02 | Default way in the prototype is Listen (Read under reduced motion); default on real pages left open | So the full thing is seen first while judging | self (his call for real pages) |
+| 2026-12-02 | Round 3b: rim track and cue dots removed, progress shown by names filling; mark 28 px; the control rebuilt on the lower lid (Tab / Seam) | Arun's review of round 3 | pending user |
