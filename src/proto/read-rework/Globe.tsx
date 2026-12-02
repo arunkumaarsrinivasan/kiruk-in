@@ -20,11 +20,14 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as fx from "./fx";
 import { PrevNext } from "./Rail";
 import { Rim } from "./Rim";
 import { Body, LinkedLists, PageHead, lidBottom, midLine, navBottom, sampleOf, two, useSpy } from "./shared";
 import type { VariantProps } from "./types";
+import { SCORES } from "./score";
 import "./globe.css";
+import "./fx.css";
 
 type Mode = "globe" | "fixation" | "lesson";
 
@@ -123,7 +126,8 @@ interface Word {
 
 function wordsOf(block: Element): Word[] {
   const out: Word[] = [];
-  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+  // a link's hover card (aria-hidden) is in the page but is not read: narrate.py skips it the same way
+  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, (n) => (n.parentElement?.closest('[aria-hidden="true"]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
   let at = 0;
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const text = n.nodeValue ?? "";
@@ -137,7 +141,10 @@ function wordsOf(block: Element): Word[] {
 
 const SPOKEN = /^(P|UL|OL|H2|H3|H4|BLOCKQUOTE)$/;
 /** The lit word: where the eye is. */
-const WORD_CSS = "::highlight(rr-word){background-color:var(--rr-accent,Highlight);color:var(--bg-main,HighlightText)}";
+const WORD_CSS =
+  "::highlight(rr-word){background-color:var(--rr-accent,Highlight);color:var(--bg-main,HighlightText)}" +
+  // a live phrase: the voice sets it off as it passes, and a click sets it off again
+  "::highlight(rr-live){text-decoration:underline dotted;text-decoration-color:var(--rr-accent,currentColor);text-decoration-thickness:2px;text-underline-offset:0.28em}";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const highlights = () => (typeof CSS !== "undefined" ? ((CSS as any).highlights as Map<string, unknown> | undefined) : undefined);
 
@@ -189,6 +196,13 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
   const audio = useRef<HTMLAudioElement | null>(null);
   const times = useRef<TakeWord[]>([]);
   const frame = useRef(0);
+  const handTimer = useRef(0);
+  const busy = useRef(false);
+  // phase 4: the page's score, placed in its text; off by default for a reader who asked for less motion
+  const [effects, setEffects] = useState(true);
+  const placed = useRef<fx.Placed[]>([]);
+  const [live, setLive] = useState(0);
+  useEffect(() => setEffects(!window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
 
   useEffect(() => {
     if (!on || pageKey !== TAKES_FOR) return;
@@ -229,13 +243,24 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
     const root = document.querySelector("[data-rr-body] > div");
     blocks.current = root ? Array.from(root.children).filter((b) => (b.textContent ?? "").trim() || b.querySelector("img,svg")) : [];
     setTotal(blocks.current.length);
+    placed.current = fx.place(SCORES[pageKey] ?? [], blocks.current, wordsOf, SPOKEN);
+    setLive(placed.current.length);
     const synth = window.speechSynthesis;
     const check = () => setVoice(Boolean(synth && synth.getVoices().length));
     check();
     synth?.addEventListener?.("voiceschanged", check);
     return () => synth?.removeEventListener?.("voiceschanged", check);
     // the wide and the narrow layout render the page's words in different trees: collect them again
-  }, [on, layout]);
+  }, [on, layout, pageKey]);
+
+  useEffect(() => {
+    fx.markLive(on && effects ? placed.current : null);
+    if (!effects) fx.clear();
+    return () => {
+      fx.markLive(null);
+      fx.clear();
+    };
+  }, [on, effects, live, layout]);
 
   const stop = useCallback(() => {
     run.current++;
@@ -244,6 +269,8 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
     audio.current?.pause();
     window.speechSynthesis?.cancel();
     lightWord();
+    fx.clear();
+    busy.current = false;
     setPlaying(false);
   }, []);
 
@@ -255,10 +282,12 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       window.clearTimeout(timer.current);
       cancelAnimationFrame(frame.current);
       window.speechSynthesis?.cancel();
+      fx.clear();
       const b = list[i];
       setIndex(i);
       setBlock(b);
       setPlaying(true);
+      busy.current = true;
       const r = b.getBoundingClientRect();
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({ top: window.scrollY + r.top + Math.min(r.height / 2, 110) - midLine(), behavior: calm ? "instant" : "smooth" });
@@ -271,11 +300,21 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       if (!SPOKEN.test(b.tagName)) {
         a?.pause();
         lightWord();
-        timer.current = window.setTimeout(next, 2600);
+        // a figure plays itself while it is looked at
+        const rest = effects ? fx.look(b) : 0;
+        timer.current = window.setTimeout(next, Math.max(2600, rest));
         return;
       }
       const words = wordsOf(b);
       if (!words.length) return next();
+      // the lit word, and whatever the page's score hangs on it
+      const cues = effects ? placed.current.filter((p) => p.block === i) : [];
+      let done = 0;
+      const lit = (at: number) => {
+        lightWord(at >= 0 ? words[at] : undefined);
+        if (at >= 0) fx.follow(words[at]);
+        while (done < cues.length && cues[done].last <= at) fx.run(cues[done++], b, words);
+      };
 
       // a generated take: the audio leads, the lit word is read off its clock
       if (a) {
@@ -290,7 +329,7 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
           const t = a.currentTime;
           let at = -1;
           for (const w of mineTimes) if (w.start <= t) at = w.word;
-          lightWord(at >= 0 ? words[at] : undefined);
+          lit(at);
           if (t > to + 0.3 || a.ended) return next();
           frame.current = requestAnimationFrame(follow);
         };
@@ -304,8 +343,8 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       const tick = () => {
         if (mine !== run.current || led) return;
         if (k >= words.length) return speaking ? undefined : void (timer.current = window.setTimeout(next, 420));
-        const w = words[k++];
-        lightWord(w);
+        const w = words[k];
+        lit(k++);
         const pause = /[.!?:]$/.test(w.text) ? 300 : /[,;]$/.test(w.text) ? 140 : 0;
         timer.current = window.setTimeout(tick, (60000 / 175) * (0.55 + w.text.length / 11) + pause);
       };
@@ -315,9 +354,11 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
           if (mine !== run.current || (e.name && e.name !== "word")) return;
           led = true;
           window.clearTimeout(timer.current);
-          let w = words[0];
-          for (const x of words) if (x.at <= e.charIndex) w = x;
-          lightWord(w);
+          let w = 0;
+          words.forEach((x, n) => {
+            if (x.at <= e.charIndex) w = n;
+          });
+          lit(w);
         };
         u.onend = () => window.setTimeout(next, 380);
         u.onerror = () => undefined;
@@ -325,12 +366,24 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       }
       tick();
     },
-    [sound, voice, take, stop],
+    [sound, voice, take, stop, effects],
   );
+
+  /** A live phrase, set off by hand. It ends by itself, unless the voice is running: then the next block ends it. */
+  const fire = useCallback((p: fx.Placed) => {
+    const b = blocks.current[p.block];
+    if (!b) return;
+    if (!busy.current) fx.clear();
+    fx.run(p, b, wordsOf(b));
+    window.clearTimeout(handTimer.current);
+    handTimer.current = window.setTimeout(() => {
+      if (!busy.current) fx.clear();
+    }, 6500);
+  }, []);
 
   useEffect(() => stop, [stop]);
 
-  return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, blocks, takes, take, setTake };
+  return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, blocks, takes, take, setTake, effects, setEffects, placed, fire, live };
 }
 
 export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode }) {
@@ -361,6 +414,22 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [mode, lesson, focus]);
+
+  // a live phrase answers a click, whether or not the voice is running
+  const { effects, live, fire, placed } = lesson;
+  useEffect(() => {
+    if (mode !== "lesson" || !effects || !live) return;
+    const root = document.querySelector("[data-rr-body]");
+    if (!root) return;
+    const onClick = (e: Event) => {
+      const m = e as MouseEvent;
+      if ((m.target as Element | null)?.closest("a,button,summary") || window.getSelection()?.toString()) return;
+      const p = fx.hit(m.clientX, m.clientY, placed.current);
+      if (p) fire(p);
+    };
+    root.addEventListener("click", onClick);
+    return () => root.removeEventListener("click", onClick);
+  }, [mode, effects, live, fire, placed, narrow]);
 
   const left = useMemo(() => {
     const out: Item[] = [];
@@ -512,6 +581,11 @@ function LessonBar({ lesson, focus }: { lesson: ReturnType<typeof useLesson>; fo
       <span className="gl-lesson__n">
         {two(Math.min(lesson.index + 1, lesson.total))}/{lesson.total}
       </span>
+      {lesson.live ? (
+        <button type="button" aria-pressed={lesson.effects} title="The dotted phrases do something when the voice reaches them. Click one to set it off yourself." onClick={() => lesson.setEffects((v) => !v)}>
+          {lesson.effects ? "Effects on" : "Effects off"}
+        </button>
+      ) : null}
       {lesson.takes ? (
         <span className="gl-lesson__voices" role="radiogroup" aria-label="Voice">
           {lesson.takes.voices.map((v) => (

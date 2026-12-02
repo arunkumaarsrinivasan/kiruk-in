@@ -53,6 +53,13 @@ def page_blocks(key):
     """
     from bs4 import BeautifulSoup, Comment
 
+    def texts(el):
+        # the words a reader sees: a link's hover card (aria-hidden) is in the page but is not read
+        for node in el.find_all(string=True):
+            if isinstance(node, Comment) or node.find_parent(attrs={"aria-hidden": "true"}):
+                continue
+            yield node
+
     html = urllib.request.urlopen(PROTO + key, timeout=120).read().decode("utf-8")
     body = BeautifulSoup(html, "html.parser").select_one("[data-rr-body] > div")
     kids = [c for c in body.find_all(recursive=False) if c.get_text().strip() or c.find(["img", "svg"])]
@@ -61,14 +68,12 @@ def page_blocks(key):
         if el.name not in SPOKEN:
             continue
         words, breaks = [], []
-        for node in el.find_all(string=True):
-            if isinstance(node, Comment):
-                continue
+        for node in texts(el):
             words += re.findall(r"\S+", str(node))
         if el.name in ("ul", "ol"):
             n = 0
             for li in el.find_all("li", recursive=False):
-                n += sum(len(re.findall(r"\S+", str(t))) for t in li.find_all(string=True) if not isinstance(t, Comment))
+                n += sum(len(re.findall(r"\S+", str(t))) for t in texts(li))
                 breaks.append(n - 1)
         if words:
             out.append({"i": i, "tag": el.name.upper(), "words": words, "breaks": breaks})

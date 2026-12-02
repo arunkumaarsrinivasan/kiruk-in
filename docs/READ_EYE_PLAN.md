@@ -41,7 +41,7 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
   2. Pick the voice from real takes: the same paragraph in three or four voices, played in the prototype. Not from a description.
   3. A build-time script: page → blocks (the same blocks the lesson steps through) → one audio file and one timings file per page under `public/read-audio/`. The player uses them when they exist and falls back to the browser's speech when they do not.
   4. Say on the page that the voice is generated.
-- [ ] **4. Word-triggered figures.** The reference's `on("word")` contract on our own figures: a `GraphTimeline` step lights when its date is spoken, a `Pair` swaps sides, the eras strip moves. One page first (the loader eye).
+- [ ] **4. Word-triggered figures.** The reference's `on("word")` contract on our own figures: a `GraphTimeline` step lights when its date is spoken, a `Pair` swaps sides, the eras strip moves. One page first (the loader eye). **Built 2026-12-02 in the Lesson view, awaiting verdict**: see "Phase 4, first build" below.
 - [ ] **5. Authoring.** A lesson is an ordinary MDX page plus a timings file; a script aligns a recording to the text. No page needs a lesson to be readable.
 - [ ] **6. Roll out.** `ReadShell` replaced by the globe on every Read page, three pages at a time; the wheel home hands its card to the page (the disc already matches). Phone, reduced motion, keyboard, no-audio and no-JS paths checked on each.
 - [ ] **7. Per-era reading.** The open item from the audit: what each era's own way of seeing does to focus and to the lit word (phosphor persistence in 1970, for one). Its own round with options.
@@ -113,6 +113,25 @@ Next step, waiting on Arun: generate one paragraph in three or four Kokoro voice
 
 Next: Arun listens to the whole page; then the same for two more pages, and phase 4 (figures that answer a spoken word).
 
+## Phase 4, first build (2026-12-02)
+
+Arun, after hearing the whole-page take: keep Spencer, and "it's not just like a dictation app … I need … the design that gets triggered and works along the way with the lesson, that enhances the lesson vibe, and the design that speaks for its words. We need to make it animated with that effects."
+
+What was built, all in the prototype's Lesson view (`?p=eye&v=4`), on the loader-eye page:
+
+- **A score per page** (`src/proto/read-rework/score.ts`). A cue is a phrase of the page's own text and an effect: `{ on: "eye blinks", do: "blink" }`. It fires when the voice reaches the phrase's last word, in all three voice modes (generated take, browser speech, silent pacing). Cues are placed in reading order; a phrase that is no longer in the text is reported in the console, as the reference fails its build on one. 54 cues on this page.
+- **The rule for a cue: the effect is the sentence, done.** "The eye blinks" blinks the real lids (the navbar's own `kiruk:blink`). "A white page gives a small pupil" turns the page white and narrows the field to the word being read. "It jumps, it does not glide" shows the gaze as a ring that jumps. "Switched off … for the swap … arrives" collapses the page like a tube, changes the page to the next era behind a blink, warms it up, and blinks back when the paragraph ends. "3 mm … 1.9 … 0.9 mm" draws the grid and the drops, to the grid's scale. No eye is drawn anywhere; the effects are the eye's behaviour done to the page the reader is inside.
+- **Figures that are looked at play themselves** (`fx.ts`, `LOOKS`, by figure class, so they work on every page): the eras strip sweeps, a timeline and the generations light one step at a time, a pair shows one side then the other, a table and a spec list arrive row by row, a text diagram is drawn line by line. The eye rests on the figure for as long as that takes.
+- **Live phrases (the semi-interactive part).** Every cue phrase carries a dotted line. The voice sets it off in passing; a click sets it off again, with or without the voice. A phrase that runs into a link is not marked, so a link stays a link.
+- **Effects on / off** in the lesson bar, off by default under reduced motion.
+- All of it is DOM attributes and one overlay (`fx.css`), era tokens only; the shared figure components are untouched.
+
+A flaw found and fixed on the way: every link's hover card (hidden, `aria-hidden`) was in the page's words, so the voice read it out mid-sentence and the lit word wandered into text nobody could see. Both the player and `narrate.py` now skip hidden text. The loader-eye take went from 1,385 words and 619 s to 1,081 words and 501 s (regenerated, 1 min 42 s).
+
+Checked in the browser, 1970, at 1440 and 375 px: cues fire with the voice (blink, eras strip, grid and drops, screen rectangle, pupil, white page); by hand: monochrome, tube-off, era swap and return, gaze ring, frozen trail. No sideways scroll on the phone. Not checked: the other nine eras, the browser-speech and silent modes with effects, and how any of it feels against the sound.
+
+Open after this build: which effects are too much (the era swap and the white page are the loudest); whether figures should also answer the pointer; a second page's score.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -142,3 +161,7 @@ Next: Arun listens to the whole page; then the same for two more pages, and phas
 | 2026-12-02 | Spencer picked for the whole page | Mildest description in the set ("slow, patient"); a one-line change to narrate another | self |
 | 2026-12-02 | Word times for Phonon takes are exact per sentence and estimated inside it | Phonon returns no timings | self |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |
+| 2026-12-02 | Spencer is Read's voice | Arun: "keep spencer" | user, 2026-12-02 |
+| 2026-12-02 | Phase 4 built in the Lesson view: a score of 54 word cues on the loader-eye page, figures that play themselves, live phrases a click sets off | Arun: "not just like a dictation app … the design that speaks for its words … animated with that effects" | pending user |
+| 2026-12-02 | The voice no longer reads links' hidden hover cards; the take was regenerated (501 s, was 619 s) | Found while placing cues: 304 words nobody can see were being narrated | self |
+| 2026-12-02 | The era-swap effect sets `data-era-surface` on the page for one paragraph, then puts it back | The sentence is about the page changing era behind a blink; the lids and ruler stay in the visitor's era | self (the loudest effect: his call) |
