@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Roadmap — What Kiruk is building next";
 const DESCRIPTION =
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/roadmap" },
   openGraph: {
-    images: [SHARE_IMAGE],
+    ...shareMedia("/roadmap"),
     type: "website",
     url: `${SITE_URL}/roadmap`,
     title: TITLE,
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: [shareImage("/roadmap")],
   },
 };
 

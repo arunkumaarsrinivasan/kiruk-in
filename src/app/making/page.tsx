@@ -6,7 +6,8 @@ import { JsonLd } from "@/components/seo/DocPage";
 import { MAKING_PATH, getMakingGraph } from "@/lib/content/making";
 import { PERSON_ID } from "@/lib/identity";
 import { readRail } from "@/lib/content/read/rail";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 
 const TITLE = "How this was made";
 const DESCRIPTION =
@@ -16,8 +17,8 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: MAKING_PATH },
-  openGraph: { type: "website", url: `${SITE_URL}${MAKING_PATH}`, title: TITLE, description: DESCRIPTION, images: [SHARE_IMAGE] },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },
+  openGraph: { type: "website", url: `${SITE_URL}${MAKING_PATH}`, title: TITLE, description: DESCRIPTION, ...shareMedia(MAKING_PATH) },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [shareImage(MAKING_PATH)] },
 };
 
 export default function MakingHubPage() {

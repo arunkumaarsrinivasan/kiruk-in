@@ -18,9 +18,9 @@ Satori card (next/og): years along the top, name + role bottom-left, kiruk.in bo
       ▼
 public/og/share.jpg  +  scripts/og-card.stamp.json (eras, poster hashes, script hash)
       │
-SHARE_IMAGE (src/lib/site.ts) → `images` on every `openGraph` → Next copies it to twitter
+SHARE_IMAGE (src/lib/site.ts) → home's card, and the fallback `shareImage(path)` returns for any page with no saved image
 ```
-Notebook posts bake their own card (`src/app/notebook/[slug]/opengraph-image.tsx`) and are out of scope here.
+Since 2026-11-28 every other public page has its own image, saved by the Link Previews tool (`og-images.json`, `public/og/<id>.jpg`, `AGENTS.md` § Share images) and read through `shareImage(path)` / `shareMedia(path)` in `src/lib/link-previews/share-image.ts`. Those are out of scope here: this skill covers only `public/og/share.jpg`.
 
 ## When eras change: the loop (do it, don't ask)
 1. **Check:** `npm run og:card -- --check`. Exit 1 means the eras, a poster or the script changed since the last bake. Run it at the end of every era change, even one that "only touched the shader": a medium change means recaptured posters.
@@ -54,7 +54,7 @@ With more eras the bands get narrower automatically (`BAND = 1200 / ERAS.length`
 ## Gotchas that already cost a broken preview
 - **Satori fails silently.** A `<div>` with more than one child and no `display: flex` throws while the image is streaming. The route still answers 200 `image/png` with **0 bytes**, and every platform shows no card. This took the live site's previews down. Always open the baked file.
 - Satori can't read **variable fonts** (`Cannot read properties of undefined (reading '256')`), AVIF or WebP. Static Stack Sans instances live in `src/assets/fonts/og/`, made with fontTools (command in the script header). Posters are decoded by sharp, never by Satori.
-- **A child `openGraph` replaces the parent's, image included.** A file-convention `opengraph-image` only covers its own segment. Any new layout or page that sets `openGraph` must add `images: [SHARE_IMAGE]`, or that page loses its preview.
+- **A child `openGraph` replaces the parent's, image included.** A file-convention `opengraph-image` only covers its own segment. Any new layout or page that sets `openGraph` must spread `...shareMedia(path)` into it (it falls back to `SHARE_IMAGE`), or that page loses its preview.
 - `kiruk.in` 308s to `www.kiruk.in`. `metadataBase` makes the image URL absolute on `www`, which is right.
 - Platforms cache cards by URL. After a deploy, re-scrape with Facebook's Sharing Debugger (also refreshes WhatsApp). For Discord or X, share with `?v=N` to see the new card at once.
 

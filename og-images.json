@@ -1,0 +1,556 @@
+{
+  "system": {
+    "template": "plate",
+    "color": "#000000",
+    "domain": "kiruk.in",
+    "font": {
+      "family": "StackSansHeadline",
+      "titleWeight": 700,
+      "labelWeight": 500
+    },
+    "colors": {
+      "light": {
+        "background": "#f4f4f2",
+        "ink": "#0a0a0a",
+        "label": "#6e6e6e"
+      },
+      "dark": {
+        "background": "#0a0a0a",
+        "ink": "#f4f4f2",
+        "label": "#8a8a86"
+      },
+      "panel": "#0a0a0a"
+    },
+    "margin": 56,
+    "textBottom": 80,
+    "panelGap": 48,
+    "panelWidth": 540,
+    "labelSize": 24,
+    "labelLineHeight": 1.3,
+    "labelGap": 48,
+    "lineHeight": 0.9,
+    "titleSize": {
+      "min": 40,
+      "max": 150
+    },
+    "maxLines": 4
+  },
+  "skip": [
+    {
+      "path": "/",
+      "reason": "Home keeps the site share card, public/og/share.jpg (eye-share-card skill)."
+    },
+    {
+      "path": "/work",
+      "reason": "Work index and cases are part 2, built from each case's hero scene."
+    }
+  ],
+  "entries": [
+    {
+      "id": "arun-kumaar-sreenivasan",
+      "path": "/arun-kumaar-sreenivasan",
+      "title": "Arun Kumaar Sreenivasan\nDesign Engineer, Bengaluru, India",
+      "group": "Pages",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "8de25318f83c",
+      "savedHash": "0d1f71d9"
+    },
+    {
+      "id": "hire",
+      "path": "/hire",
+      "title": "Hire a Design Engineer & Creative Developer in India",
+      "group": "Pages",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "66f31984ab27",
+      "savedHash": "97c1d705"
+    },
+    {
+      "id": "contact",
+      "path": "/contact",
+      "title": "Contact & hire",
+      "group": "Pages",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "9590cb970be9",
+      "savedHash": "a87835b4"
+    },
+    {
+      "id": "notebook",
+      "path": "/notebook",
+      "title": "Read",
+      "group": "Pages",
+      "theme": "dark",
+      "image": {
+        "sheet": [
+          "og/sources/notebook-variation-keeps-me-alive-spread.jpg",
+          "og/sources/making-loader-eye-poster-2003.jpg",
+          "og/sources/making-blink-cut-cut-1970-1981.webp",
+          "og/sources/making-real-eye-photo-grid-yours.webp"
+        ],
+        "columns": 2
+      },
+      "layout": "type-and-image",
+      "version": "c2d3fb1a8c80",
+      "savedHash": "5a50148d"
+    },
+    {
+      "id": "making",
+      "path": "/making",
+      "title": "How this was made",
+      "group": "Pages",
+      "theme": "dark",
+      "image": {
+        "sheet": [
+          "og/sources/making-loader-eye-poster-2003.jpg",
+          "og/sources/making-1970-phosphor-poster.jpg",
+          "og/sources/making-glsl-eye-gen2-2003.webp",
+          "og/sources/making-blink-cut-cut-1970-1981.webp",
+          "og/sources/making-real-eye-photo-grid-yours.webp",
+          "og/sources/making-grid-measure-grid-ours.webp"
+        ],
+        "columns": 2
+      },
+      "layout": "type-and-image",
+      "version": "bf5d0e58ecbb",
+      "savedHash": "5205fc02"
+    },
+    {
+      "id": "progress",
+      "path": "/progress",
+      "title": "Progress",
+      "group": "Pages",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "a8801af8f2e2",
+      "savedHash": "38f3f0cf"
+    },
+    {
+      "id": "roadmap",
+      "path": "/roadmap",
+      "title": "Roadmap",
+      "group": "Pages",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "20a85bc357af",
+      "savedHash": "fb92c8c6"
+    },
+    {
+      "id": "notebook-variation-keeps-me-alive",
+      "path": "/notebook/variation-keeps-me-alive",
+      "title": "Variation in life that keeps me alive",
+      "group": "Notebook",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/notebook-variation-keeps-me-alive-spread.jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "eb180ee678e8",
+      "savedHash": "588b4e45"
+    },
+    {
+      "id": "making-loader-eye",
+      "path": "/making/loader-eye",
+      "title": "The loader eye",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-loader-eye-poster-2003.jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "575842e238fd",
+      "savedHash": "ee738984"
+    },
+    {
+      "id": "making-1970-phosphor",
+      "path": "/making/1970-phosphor",
+      "title": "1970, phosphor",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-1970-phosphor-poster.jpg",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "312772036b77",
+      "savedHash": "39cf8787"
+    },
+    {
+      "id": "making-glsl-eye",
+      "path": "/making/glsl-eye",
+      "title": "The shader eye",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-glsl-eye-gen2-2003.webp",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "959bedee9897",
+      "savedHash": "6a65b925"
+    },
+    {
+      "id": "making-svg-eye-mark",
+      "path": "/making/svg-eye-mark",
+      "title": "The SVG eye mark",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "061466cdef9b",
+      "savedHash": "3f93919d"
+    },
+    {
+      "id": "making-blink-cut",
+      "path": "/making/blink-cut",
+      "title": "The blink cut",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-blink-cut-cut-1970-1981.webp",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "499a0ef1a72c",
+      "savedHash": "3ab7e58c"
+    },
+    {
+      "id": "making-grid-measure",
+      "path": "/making/grid-measure",
+      "title": "Measure on a grid",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-grid-measure-grid-ours.webp",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "4f92e73098e8",
+      "savedHash": "33c6bc0b"
+    },
+    {
+      "id": "making-page-is-the-light",
+      "path": "/making/page-is-the-light",
+      "title": "The page is the light",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-page-is-the-light-screen-1995.webp",
+        "focus": {
+          "x": 0.5,
+          "y": 0
+        }
+      },
+      "layout": "type-and-image",
+      "version": "ab44c3b938c0",
+      "savedHash": "dc48255c"
+    },
+    {
+      "id": "making-worker-host",
+      "path": "/making/worker-host",
+      "title": "The eye in a worker",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "6038960f8eab",
+      "savedHash": "55d879c6"
+    },
+    {
+      "id": "making-calm",
+      "path": "/making/calm",
+      "title": "Calm",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "109d7afc7420",
+      "savedHash": "8f34b667"
+    },
+    {
+      "id": "making-no-words",
+      "path": "/making/no-words",
+      "title": "No words on the eye",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "9e0dff458cb3",
+      "savedHash": "1ca75a03"
+    },
+    {
+      "id": "making-one-person",
+      "path": "/making/one-person",
+      "title": "One person, every era",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "5f6e363c46ee",
+      "savedHash": "029c374c"
+    },
+    {
+      "id": "making-whole-face",
+      "path": "/making/whole-face",
+      "title": "The whole face, always",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "d9af1c3f7f8e",
+      "savedHash": "2f559fbc"
+    },
+    {
+      "id": "making-procedural-eye",
+      "path": "/making/procedural-eye",
+      "title": "procedural-eye",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "1eacf269f375",
+      "savedHash": "287d959b"
+    },
+    {
+      "id": "making-real-eye-photo",
+      "path": "/making/real-eye-photo",
+      "title": "My own eye",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-real-eye-photo-grid-yours.webp",
+        "focus": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "layout": "type-and-image",
+      "version": "8ea72640ae48",
+      "savedHash": "d35d4df9"
+    },
+    {
+      "id": "making-1970-as-ascii",
+      "path": "/making/1970-as-ascii",
+      "title": "1970 as ASCII",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "4b48ab9be4b4",
+      "savedHash": "18864dce"
+    },
+    {
+      "id": "making-loader-words",
+      "path": "/making/loader-words",
+      "title": "Words on the eye",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "e3fc10d1c73e",
+      "savedHash": "b45e5308"
+    },
+    {
+      "id": "making-opening-rounds",
+      "path": "/making/opening-rounds",
+      "title": "The openings that lost",
+      "group": "Making",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "1d1de2da6a76",
+      "savedHash": "9ec7412d"
+    },
+    {
+      "id": "practice-how-i-work",
+      "path": "/practice/how-i-work",
+      "title": "How I work",
+      "group": "Practice",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "d8f9a63bf81a",
+      "savedHash": "93ad2e4e"
+    },
+    {
+      "id": "practice-experience",
+      "path": "/practice/experience",
+      "title": "Experience",
+      "group": "Practice",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "70ac9905b920",
+      "savedHash": "bc6cfee0"
+    },
+    {
+      "id": "skills-eye-loader-system",
+      "path": "/skills/eye-loader-system",
+      "title": "eye-loader-system",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "8bc5d62355f8",
+      "savedHash": "b54b5931"
+    },
+    {
+      "id": "skills-eye-anatomy",
+      "path": "/skills/eye-anatomy",
+      "title": "eye-anatomy",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "de96df100c8b",
+      "savedHash": "84bf6ec7"
+    },
+    {
+      "id": "skills-eye-era-cut",
+      "path": "/skills/eye-era-cut",
+      "title": "eye-era-cut",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "446b851226f7",
+      "savedHash": "25a7eefd"
+    },
+    {
+      "id": "skills-eye-era-media",
+      "path": "/skills/eye-era-media",
+      "title": "eye-era-media",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "0951ee3b20d2",
+      "savedHash": "617e9e81"
+    },
+    {
+      "id": "skills-eye-ideation",
+      "path": "/skills/eye-ideation",
+      "title": "eye-ideation",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "1cdf5a7eba58",
+      "savedHash": "3cc72bd1"
+    },
+    {
+      "id": "skills-eye-interaction",
+      "path": "/skills/eye-interaction",
+      "title": "eye-interaction",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "00749be73dc2",
+      "savedHash": "89cecca6"
+    },
+    {
+      "id": "skills-eye-iris-pupil",
+      "path": "/skills/eye-iris-pupil",
+      "title": "eye-iris-pupil",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "504df88f7b16",
+      "savedHash": "747889ee"
+    },
+    {
+      "id": "skills-eye-light-optics",
+      "path": "/skills/eye-light-optics",
+      "title": "eye-light-optics",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "07f40797a030",
+      "savedHash": "babaa27d"
+    },
+    {
+      "id": "skills-eye-motion",
+      "path": "/skills/eye-motion",
+      "title": "eye-motion",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "0ea7a9461550",
+      "savedHash": "5468ab2a"
+    },
+    {
+      "id": "skills-eye-opening",
+      "path": "/skills/eye-opening",
+      "title": "eye-opening",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "5126be79e3a0",
+      "savedHash": "d82dd392"
+    },
+    {
+      "id": "skills-eye-share-card",
+      "path": "/skills/eye-share-card",
+      "title": "eye-share-card",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "07e216f227fe",
+      "savedHash": "31776498"
+    },
+    {
+      "id": "skills-eye-tsl-craft",
+      "path": "/skills/eye-tsl-craft",
+      "title": "eye-tsl-craft",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "df5bba44235b",
+      "savedHash": "21fda19a"
+    },
+    {
+      "id": "skills-eye-verification",
+      "path": "/skills/eye-verification",
+      "title": "eye-verification",
+      "group": "Skills",
+      "theme": "light",
+      "image": null,
+      "layout": "type-only",
+      "version": "a6bcd7489e39",
+      "savedHash": "bffd3037"
+    }
+  ]
+}

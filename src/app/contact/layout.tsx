@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
+import { shareImage, shareMedia } from "@/lib/link-previews/share-image";
+import { SITE_URL } from "@/lib/site";
 import { IdentityFacts } from "@/components/seo/IdentityFacts";
 
 const TITLE = "Hire or contact Arun Kumaar Sreenivasan — design engineer, Bengaluru";
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/contact" },
   openGraph: {
-    images: [SHARE_IMAGE],
+    ...shareMedia("/contact"),
     type: "website",
     url: `${SITE_URL}/contact`,
     title: TITLE,
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
+    images: [shareImage("/contact")],
   },
 };
 
