@@ -157,6 +157,14 @@ Arun on round 3: "I don't like the progress bar part. We can use the text get fi
 
 Checked at 1440 and 375 px, 1970: the tab rides the lid from 30 px (rest) to 4 px (reading) and back; opens and closes; no sideways scroll. Seam on a phone stacks its options above the label, which is the weaker of the two there.
 
+### Round 3c (2026-12-02): an even label, progress on the outline, steady on the lid
+
+Arun: "the scroll looks half bold and half normal and sometimes it's not settling in the bottom".
+
+- Cause of the second: every blink (the lids' own idle blinks, and the "blink" effects) moved the lid line up the screen, and the control followed it about 400 px up and back. Now a lid more than 8 px past its rest is read as closing: the control holds its place and hides for the blink (about 0.3 s). The lid is read from the path data afresh on each change.
+- The label is one weight and colour: the way, a hairline, the count. Progress moved to the tab's outline, which lights from shoulder to shoulder as the page is read (Seam: the lid line under it lights).
+- An effect's phrase now rises above the control and fades, so the control never changes width.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -197,3 +205,4 @@ Checked at 1440 and 375 px, 1970: the tab rides the lid from 30 px (rest) to 4 p
 | 2026-12-02 | Voice choice removed from the control; other voices' samples deleted | Arun: "keep spencer" | user, 2026-12-02 |
 | 2026-12-02 | Default way in the prototype is Listen (Read under reduced motion); default on real pages left open | So the full thing is seen first while judging | self (his call for real pages) |
 | 2026-12-02 | Round 3b: rim track and cue dots removed, progress shown by names filling; mark 28 px; the control rebuilt on the lower lid (Tab / Seam) | Arun's review of round 3 | pending user |
+| 2026-12-02 | Round 3c: label even, progress on the tab's outline, effect phrase above it, control hides during blinks | Arun: "half bold and half normal … not settling in the bottom" | pending user |

@@ -80,8 +80,11 @@ Dev server on 3066 must be up. Writes `public/proto/read-voices/<key>/spencer.mp
 ## The control and the rims
 
 - **The control** (`Island.tsx`) grows out of the lower lid's thin middle and keeps its floor on the lid's **live** line (it reads the navbar's lower-lid path, so it moves with the lid as it widens for reading and comes back). It wears the lid's colours (`--nav-surface`, `--nav-text`), 11 px caps, about 120 × 29 px closed. *Why:* he rejected a floating pill as "too normal and sloppy" and asked for it "very compact … attached fully to the bottom nav eyelid". Never float it over the page, never give it its own colour scheme, never let it grow past about 280 px open.
-  - Closed: one glyph button and one label. Open: the three ways, speed (Listen), one line of what the way does.
-  - The label's letters fill left to right with progress and show an effect's phrase for 1.6 s when it fires.
+  - Closed: one glyph button, the way, a hairline, the count (`SCROLL | 08/20`). One weight, one colour. *Why:* a label whose letters fill with progress read as "half bold and half normal". Fill only text large enough to read as a sweep (the rim names); never a short label.
+  - Progress in the control is its own outline lighting, shoulder to shoulder (Tab), or the lid line under it (Seam): the same idea as the rims' read arcs, the eye's edge lit as far as it has read.
+  - An effect's phrase rises above the control for 1.8 s and fades. Never swap it into the label: the control must never change size while reading.
+  - When the lid goes more than 8 px past its resting depth it is blinking: the control holds its place and hides under it, never rides it up. Read the lid from the navbar's path data afresh on every change; never cache the element.
+  - Open: the three ways, speed (Listen), one line of what the way does.
 - **Rims** (`Globe.tsx`): the read part of each rim is drawn in the accent; the name being read (this page on the left, the section on the right) fills letter by letter with a short accent edge where the reader is. The mark on each rim is 28 px. *Why:* he rejected a track with cue dots and a 64 px mark: "I don't like the progress bar part … the line … looks popped out". Show progress through the words themselves, never with bars, dots or long rules.
 
 ## Before showing him
