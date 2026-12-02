@@ -238,6 +238,29 @@ Applied to every Read page (rail pages, notebook essays and the eye pages), scop
 
 Left for later: the /making hub's cards, era-change transitions on every paragraph (research §5 #15), old-style figures in 1991.
 
+## Reading redesign (2026-12-03)
+
+Arun: mdxcn's figures are "ascii and not clear with the intention"; look at tcosta.com/fragments for how an article explains; keep the design we have (the picture with the old-school border); redesign the content style and type.
+
+From Fragments: body in a plain face at a reading size, one column, figures that each answer the sentence before them (a label, a large measured number, a line of what it means), lines drawn rather than typed, captions as "name, then meaning", nothing framed. From emil-package-my-work's figure rules: strip the wrapper not the content, make the demo big, legends without boxes, real numbers from source.
+
+Built:
+- `src/components/read/figures`: timeline (one drawn line, a dot per moment, the live one in the accent), steps (the number set large in the heading face), stats (the number large, what it counts beneath), table (row lines, numbers aligned), tree (each level hanging from the one above). Same tags and Markdown as mdxcn, so no content rewrites; sentence-case titles in the seven pages that use them.
+- Inside the eye each figure is drawn once when the reader brings it to the eye's middle: the line runs dot to dot, rows arrive in turn, numbers count up in an aria-hidden copy (the lesson engine holds ranges in the real text). Not with reduced motion.
+- Type: no section numbers or rules above h2 (the rim numbers them), h2 in the text colour, kickers and labels in sentence case, the crumb is "Making · Pattern", the lede is a soft subtitle with no rule, end sections headed like sections.
+- Pictures get the era frame back (2 px border, mat, card fill).
+- The lineage map at the end stays inside the column instead of spilling onto the left rim.
+
+Not changed: blog posts and work cases keep mdxcn; the /making hub cards; `LineageMap.tsx`.
+
+Second pass the same day (his screenshots of the loader-eye page: the boxed ASCII diagram, the ruled table, the framed pictures, the spec sheet; "better design and detailing on all those components"):
+- The pipeline diagram drawn in box characters is a `Flow` figure: stages top to bottom with drawn arrows, branches hanging from their node, and a point of light that runs through the chain once when it is drawn.
+- Each line of a code block had the inline-code box (the blog's `code` could not tell); a code block is now a tinted plate.
+- Plain Markdown tables on Read pages are drawn by Read's table: row lines, measured numbers set apart, links kept, and on a phone a row of three or more columns becomes a block with each cell named.
+- Spec sheets: quiet rows, the term column as wide as its longest term, numbers set apart; stacked on a phone.
+- Pictures: a hairline where the picture meets the mat, captions aligned to the picture, the frame lights in the accent on hover, and every picture opens larger with its caption.
+- 1970's captions lose "FIG 1." for a named first sentence.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.

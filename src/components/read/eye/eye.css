@@ -250,23 +250,12 @@
 
 /* every flow: at rest in Listen nothing is dimmed; the page recedes only while the voice reads */
 [data-rr-mode="lesson"]:not([data-rr-playing]) .rr-body > div > * { opacity: 1; }
-/* a section opens with room: its number in the accent, the title larger, a hairline above */
-[data-gen="3"] .rr-body h2 {
-  counter-increment: rr-sec;
+/* a section opens with room alone: no number (the right rim numbers it), no rule, the text colour
+   (an accent heading reads as a link). 2026-12-03 reading redesign. */
+[data-gen="3"] .rr-body :is(h2, .era-h2) {
   margin-top: 4.5rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rr-rule);
-}
-[data-gen="3"] .rr-body > div { counter-reset: rr-sec; }
-[data-gen="3"] .rr-body h2::before {
-  content: counter(rr-sec, decimal-leading-zero);
-  display: block;
-  margin-bottom: 0.5rem;
-  font-family: var(--font-main);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  color: var(--rr-accent);
+  margin-bottom: 0.6em;
+  color: var(--text-main);
 }
 [data-gen="3"] .rr-body .mk-cap { color: color-mix(in oklch, var(--text-main) 72%, transparent); }
 

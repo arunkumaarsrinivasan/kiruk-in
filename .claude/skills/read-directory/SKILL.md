@@ -39,6 +39,8 @@ The blog's MDX elements carry `mdx-*` classes (`mdx-p`, `mdx-list`, `mdx-li`, `m
 - **Lists are body text**: same size, colour and leading, with markers (muted). **h3** differs from body by face, size and weight.
 - **1970 glow belongs to display type**: body, lists, captions and tables carry a 2 px trace only (the green is ~15:1 already; the glow only blurs).
 - **Labels floor at 12 px** (13 px in 1970).
+- **Labels are words, not codes** (2026-12-03): inside the eye no capitals, tracking, slashes or section numbers; the right rim numbers sections. h2 is the text colour, not the accent (an accent heading reads as a link). The lede has no rule beside it. Figure titles are sentence case.
+- **Pictures keep their era's frame**: `.mk-frame`, `.mdx-img` and the essay `era-photo` are a print laid on the page (2 px era border, 0.25rem mat, card fill). Arun asked for the old-school border back on 2026-12-03; the no-box rule is for text blocks, not pictures.
 - **Still boxes to remove**: `.mk-card` and `.mk-hub__start` on the /making hub, and the floating `.mk-ref__tip` (moving to the rims).
 
 ## The rules (each one was learned by getting it wrong)
@@ -49,12 +51,31 @@ The blog's MDX elements carry `mdx-*` classes (`mdx-p`, `mdx-list`, `mdx-li`, `m
 4. **The pointer is the work tube's pixel arrow** (`ARROW` in `control-room/pixel-icons.ts`), drawn in era colours by `ReadCursor` and set as the real CSS cursor: text colour at rest, accent over links. Not the site's dot cursor. Surfaces outside the notebook carry `data-own-cursor` so the dot stands down.
 5. **Linkage is the point.** Never drop links between pages when restyling: the lineage map with routed wires, hover previews on links to other entries, previous/next, the rail. *Why:* "Why did we left the linkage."
 6. **Pictures are clickable through the title.** The title link stretches over its tile (`.read-hit::after`); never wrap a whole card in one `<a>`.
-7. **Calm.** Nothing animates unless the reader caused it. mdxcn's scroll-in fades are switched off at the source (`graph-motion.ts`, `CALM`).
+7. **Calm.** Nothing animates unless the reader caused it. mdxcn's scroll-in fades are switched off at the source (`graph-motion.ts`, `CALM`). The one movement allowed: inside the eye a Read figure is drawn once when the reader scrolls it to the eye's middle (`components/read/figures/figures.ts`), never with reduced motion, never for a figure already above the middle on arrival.
 8. **Show one screen before rolling out a look.** Build the smallest real screen, get a yes, then apply it everywhere.
 
-## Figures (mdxcn)
+## Figures
 
-Text-drawn figures from mdxcn.dev, copied as source into `src/registry/default/` (not a package; edit freely, mark edits `kiruk.in`). Themed by `mdxcn.css` from era tokens; wrapped in `src/components/figures` with `frame="rule"` (dashed rules, never a box); registered in the blog's `mdxComponents`, so every post, making entry, practice page and skill page can use them without imports.
+**On Read pages (making, practice, skills) the figures are Read's own**: `src/components/read/figures`, spread into `MAKING_MDX` over mdxcn's. Same tags, same Markdown inside, so content never changes; drawn in the era's body face with real lines, large numbers and sentence-case titles. mdxcn's text-drawn look (mono, dashed rules, `[ BRACKET ]` titles, box-drawing glyphs) was rejected for reading on 2026-12-03: "ascii and not clear with the intention". Reference for the grammar: tcosta.com/fragments (a label, a large measured number, one line of what it means; figures answer the sentence before them).
+
+Outside Read (blog posts in `mdxComponents`, the work cases) mdxcn's figures stay as they were: source in `src/registry/default/`, themed by `mdxcn.css`, wrapped in `src/components/figures` with `frame="rule"`. Read's figures reuse its Markdown parsers (`graph-frame`).
+
+Figure titles are sentence case (`title="One cut"`), never capitals. Write the figure for the sentence before it: what to look at, and the number that proves it.
+
+| Use | Tag | Write inside |
+|---|---|---|
+| Stages that hand on to each other | `Flow` | `- Bloom: only what is brighter than the page`; a nested list = what a stage also feeds; **bold** = the stage that matters |
+| A sequence in time | `GraphTimeline` | `- date: label — note`; **bold** = now |
+| A few numbers | `GraphStat` | `- 334 commits` (value first); **bold** = accent |
+| A procedure | `Steps` | ordered list, title line, indented body |
+| A hierarchy | `GraphTree` | `nodes={[…]}` or nested list |
+| Rows of facts | a plain Markdown table | drawn by Read's table: row lines, numbers set apart, links kept; three or more columns become named blocks on a phone |
+| Label and value | `Spec` | `rows="Cornea \| 7.8 mm radius; …"` |
+
+- **Never draw a diagram with box characters** (`──►`, `├`, `└`) in a code block. Write it as a `Flow`. A code block is only for real code or literal screen text, and is a tinted plate in the era's mono.
+- **Numbers are set apart** in tables, spec sheets and flow notes (`markNumbers`): a value with its unit or range ("0.73 to 1.15 s") in the text colour and semibold. Body prose is left alone.
+- **Captions name, then explain**: `**The alignment overlay.** The thin curves are…`. Never "FIG 1." or other codes.
+- **Every picture opens larger** on a click (figures.ts `useZoom`): the largest size next/image has, its caption under it.
 
 | Use | Tag | Write inside |
 |---|---|---|
