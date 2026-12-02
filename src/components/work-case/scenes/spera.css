@@ -266,69 +266,532 @@
 
 /* ── mark ───────────────────────────────────────────────── */
 
-.sp-mark figure {
+/* The board is the stage. Everything inside it is in board units, so the
+   loops, the sketch and the shipped paths sit where Spera drew them. */
+.sp-mark__board {
   position: absolute;
-  margin: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
 }
-.sp-mark figcaption {
+.sp-mark__cam,
+.sp-mark__plane {
+  transition: transform 1s cubic-bezier(0.45, 0, 0.1, 1);
+}
+.sp-mark__sketch {
+  opacity: 0.42;
+  transition: opacity 0.7s ease;
+}
+.sp-mark__loops {
+  transition: opacity 0.7s ease;
+}
+.sp-mark__loops path {
+  fill: none;
+  stroke: var(--sp-gold-ink);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.33, 1, 0.68, 1);
+}
+.sp-mark__loops path[data-drawn] {
+  stroke-dashoffset: 0;
+}
+.sp-mark__numbers {
+  transition: opacity 0.4s ease;
+}
+.sp-mark__numbers g {
+  opacity: 0;
+  transition: opacity 0.3s ease 0.3s;
+}
+.sp-mark__numbers g[data-on] {
+  opacity: 1;
+}
+.sp-mark__numbers circle {
+  fill: var(--sp-bg);
+  stroke: var(--sp-fg-3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.sp-mark__numbers text,
+.sp-mark__names text {
+  fill: var(--sp-fg);
+  font-family: var(--ss-mono);
+}
+.sp-mark__swallow {
+  fill: var(--sp-fg);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.sp-mark__rim {
+  fill: none;
+  stroke: var(--sp-fg);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+/* Gold rises through the circle from below */
+.sp-mark__gold {
+  fill: var(--sp-gold);
+  clip-path: inset(100% -2% -2% -2%);
+  transition: clip-path 1.2s cubic-bezier(0.33, 1, 0.68, 1);
+}
+.sp-mark__names g {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.sp-mark__names line {
+  stroke: var(--sp-fg-3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.sp-mark__names circle {
+  fill: var(--sp-fg-2);
+}
+.sp-mark__names text {
+  fill: var(--sp-fg-2);
+}
+
+.sp-mark__board[data-gold] .sp-mark__gold {
+  clip-path: inset(-2% -2% -2% -2%);
+}
+.sp-mark__board[data-gold] .sp-mark__sketch {
+  opacity: 0.24;
+}
+.sp-mark__board[data-gold] .sp-mark__loops {
+  opacity: 0.5;
+}
+.sp-mark__board[data-gold] .sp-mark__numbers {
+  opacity: 0;
+}
+.sp-mark__board[data-apart] .sp-mark__loops {
+  opacity: 0.85;
+}
+.sp-mark__board[data-apart] .sp-mark__swallow {
+  opacity: 0.82;
+}
+.sp-mark__board[data-apart] .sp-mark__rim {
+  opacity: 0.3;
+}
+.sp-mark__board[data-named] .sp-mark__names g {
+  opacity: 1;
+}
+/* Pressed flat: the drawing clears and the shipped paths are what is left */
+.sp-mark__board[data-clear] .sp-mark__sketch,
+.sp-mark__board[data-clear] .sp-mark__loops {
+  opacity: 0;
+}
+/* The study is white pencil on clear: on the light page it is drawn in ink */
+.sp-scene[data-look="product-light"] .sp-mark__sketch image {
+  filter: invert(1);
+}
+.sp-scene[data-look="phosphor"] .sp-mark__sketch image {
+  filter: brightness(0) invert(1) sepia(1) saturate(6) hue-rotate(70deg);
+}
+
+/* The plate: the five loops and their measures, lit as each is traced */
+.sp-mark__plate {
   position: absolute;
-  bottom: 14px;
-  left: 16px;
+  top: 28px;
+  left: 372px;
+  width: 160px;
+}
+.sp-mark__eyebrow {
+  display: block;
   color: var(--sp-fg-3);
   font-family: var(--ss-mono);
   font-size: 10px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
 }
-.sp-mark__sketch {
+.sp-mark__plate ol {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sp-mark__plate li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 2px 10px;
+  padding: 7px 0;
+  border-top: 1px solid var(--sp-border);
+  line-height: 1.3;
+}
+.sp-mark__n {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  grid-row: 1 / span 2;
+  place-items: center;
+  border: 1px solid var(--sp-border);
+  border-radius: 50%;
+  color: var(--sp-fg-4);
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  line-height: 1;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+.sp-mark__name {
+  color: var(--sp-fg-4);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: color 0.3s ease;
+}
+.sp-mark__note {
+  color: var(--sp-fg-4);
+  font-family: var(--ss-mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+.sp-mark__plate li[data-on] .sp-mark__n {
+  border-color: color-mix(in oklab, var(--sp-gold-ink) 60%, transparent);
+  color: var(--sp-gold-ink);
+}
+.sp-mark__plate li[data-on] .sp-mark__name {
+  color: var(--sp-fg);
+}
+.sp-mark__plate li[data-on] .sp-mark__note {
+  color: var(--sp-fg-3);
+}
+
+/* ── light ──────────────────────────────────────────────── */
+
+/* The builder wears one version of Spera's tokens per surface, so the page,
+   the cards, the node cards and the long and short inks can each change on
+   their own. Values: spera-v2 tokens.css at Dark, Paper (Oct 28) and the
+   shipped light theme. */
+.sp-light__app {
+  position: absolute;
+  inset: 0;
+}
+.sp-light__app[data-page="0"] {
+  --lt-page: #0a0a0a;
+  --lt-chrome: #141414;
+  --lt-page-fg: #fafafa;
+  --lt-page-fg-2: rgba(250, 250, 250, 0.6);
+  --lt-line: rgba(255, 255, 255, 0.08);
+  --lt-field: rgba(255, 255, 255, 0.05);
+}
+.sp-light__app[data-page="1"] {
+  --lt-page: #ffffff;
+  --lt-chrome: #f5f1ec;
+  --lt-page-fg: #241e1e;
+  --lt-page-fg-2: #6b5e5e;
+  --lt-line: rgba(36, 30, 30, 0.13);
+  --lt-field: rgba(36, 30, 30, 0.05);
+}
+.sp-light__app[data-page="2"] {
+  --lt-page: #f7f7f7;
+  --lt-chrome: #fafafa;
+  --lt-page-fg: #161616;
+  --lt-page-fg-2: #3a3a3a;
+  --lt-line: rgba(22, 22, 22, 0.15);
+  --lt-field: rgba(22, 22, 22, 0.05);
+}
+.sp-light__app[data-card="0"] {
+  --lt-card: #141414;
+  --lt-card-fg-2: rgba(250, 250, 250, 0.6);
+  --lt-card-line: rgba(255, 255, 255, 0.08);
+  --lt-card-bar: rgba(250, 250, 250, 0.12);
+  --lt-card-shadow: 0 0 0 1px rgba(22, 22, 22, 0), 0 1px 2px rgba(22, 22, 22, 0), 0 4px 12px -4px rgba(22, 22, 22, 0);
+}
+.sp-light__app[data-card="1"] {
+  --lt-card: #f5f1ec;
+  --lt-card-fg-2: #6b5e5e;
+  --lt-card-line: rgba(36, 30, 30, 0.13);
+  --lt-card-bar: rgba(36, 30, 30, 0.12);
+  --lt-card-shadow: 0 0 0 1px rgba(22, 22, 22, 0), 0 1px 2px rgba(22, 22, 22, 0), 0 4px 12px -4px rgba(22, 22, 22, 0);
+}
+.sp-light__app[data-card="2"] {
+  --lt-card: #fafafa;
+  --lt-card-fg-2: #3a3a3a;
+  --lt-card-line: rgba(22, 22, 22, 0.128);
+  --lt-card-bar: rgba(22, 22, 22, 0.12);
+  --lt-card-shadow: 0 0 0 1px rgba(22, 22, 22, 0.05), 0 1px 2px rgba(22, 22, 22, 0.075), 0 4px 12px -4px rgba(22, 22, 22, 0.1);
+}
+/* The tokens' inset highlight is left off so the shadow can travel between versions */
+.sp-light__app[data-node="0"] {
+  --lt-node: rgba(26, 26, 26, 0.85);
+  --lt-node-fg: #fafafa;
+  --lt-node-line: rgba(255, 255, 255, 0.06);
+  --lt-node-well: rgba(255, 255, 255, 0.06);
+  --lt-node-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+}
+.sp-light__app[data-node="1"] {
+  --lt-node: #f7f4ef;
+  --lt-node-fg: #241e1e;
+  --lt-node-line: rgba(36, 30, 30, 0.11);
+  --lt-node-well: rgba(36, 30, 30, 0.06);
+  --lt-node-shadow: 0 2px 8px -2px rgba(36, 30, 30, 0.06), 0 8px 24px -8px rgba(36, 30, 30, 0.1);
+}
+.sp-light__app[data-node="2"] {
+  --lt-node: rgba(255, 255, 255, 0.55);
+  --lt-node-fg: #161616;
+  --lt-node-line: rgba(22, 22, 22, 0.08);
+  --lt-node-well: rgba(22, 22, 22, 0.05);
+  --lt-node-shadow: 0 1px 1px 0 rgba(22, 22, 22, 0.03), 0 8px 24px -8px rgba(22, 22, 22, 0);
+}
+.sp-light__app[data-ink="0"] {
+  --lt-long: #4ade80;
+  --lt-short: #f87171;
+}
+.sp-light__app[data-ink="1"] {
+  --lt-long: #15803d;
+  --lt-short: #dc2626;
+}
+.sp-light__app[data-ink="2"] {
+  --lt-long: #037137;
+  --lt-short: #c41e10;
+}
+
+.sp-light__win {
+  --ss-canvas: var(--lt-page);
+  --ss-chrome: var(--lt-chrome);
+  --ss-line: var(--lt-line);
+  --ss-ink-1: var(--lt-field);
+  --ss-text-faint: var(--lt-page-fg-2);
+  position: absolute;
   top: 28px;
   left: 28px;
-  width: 300px;
-  height: 340px;
-  border: 1px solid var(--sp-border);
-  border-radius: 12px;
-  background: var(--sp-card);
+  width: 408px;
+  height: 380px;
 }
-.sp-mark__sketch img {
+/* A colour changes over the same half second wherever it is */
+.sp-light__win,
+.sp-light__win .ss-window__bar,
+.sp-light__win .ss-window__url,
+.sp-light__node,
+.sp-light__well,
+.sp-light__card,
+.sp-light__name,
+.sp-light__title,
+.sp-light__word,
+.sp-light__bar {
+  transition: background-color 0.5s ease, border-color 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
+}
+.sp-light__body {
+  display: grid;
+  grid-template-columns: 152px 128px;
+  gap: 12px;
+  padding: 14px;
+}
+.sp-light__nodes,
+.sp-light__side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sp-light__node {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border: 1px solid var(--lt-node-line);
+  border-radius: 10px;
+  background: var(--lt-node);
+  box-shadow: var(--lt-node-shadow);
+  color: var(--lt-node-fg);
+  /* the cards answer top to bottom */
+  transition-delay: calc(var(--i) * 50ms);
+}
+.sp-light__well {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--lt-node-well);
+  transition-delay: calc(var(--i) * 50ms);
+}
+.sp-light__name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.sp-light__bar {
+  display: block;
+  height: 6px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--lt-card-bar);
+}
+.sp-light__card {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  border: 1px solid var(--lt-card-line);
+  border-radius: 10px;
+  background: var(--lt-card);
+  box-shadow: var(--lt-card-shadow);
+}
+.sp-light__title {
+  color: var(--lt-card-fg-2);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.sp-light__trade {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 26px;
+}
+.sp-light__title + .sp-light__trade {
+  margin-top: 20px;
+}
+.sp-light__word {
+  position: relative;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.sp-light__word[data-side="long"] {
+  color: var(--lt-long);
+}
+.sp-light__word[data-side="short"] {
+  color: var(--lt-short);
+}
+.sp-light__equity {
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin-top: 8px;
+}
+.sp-light__equity path {
+  fill: none;
+  stroke: var(--lt-long);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: stroke 0.5s ease;
+}
+.sp-light__card--ask {
+  gap: 9px;
+  height: 96px;
+}
+
+/* The measuring ring: red under the floor, the long green once it clears */
+.sp-light__ring {
+  --lt-mark: #dc2626;
   position: absolute;
-  inset: 22px 22px 44px;
-  width: calc(100% - 44px);
-  height: auto;
-  max-height: calc(100% - 66px);
-  object-fit: contain;
+  inset: -4px -7px;
+  border: 1.5px solid var(--lt-mark);
+  border-radius: 7px;
+  opacity: 0;
+  scale: 0.94;
+  transition: opacity 0.25s ease, scale 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease 0.25s;
 }
-.sp-mark__final {
-  top: 96px;
-  left: 300px;
-  width: 220px;
-  height: 196px;
+.sp-light__ring[data-show] {
+  opacity: 1;
+  scale: 1;
+}
+.sp-light__ring[data-pass] {
+  --lt-mark: #037137;
+}
+.sp-light__tag {
+  position: absolute;
+  bottom: calc(100% - 3px);
+  left: calc(100% - 12px);
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--lt-mark);
+  color: #ffffff;
+  font-family: var(--ss-mono);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color 0.35s ease 0.25s;
+}
+
+/* The versions, and the four tokens the story follows */
+.sp-light__panel {
+  position: absolute;
+  top: 62px;
+  left: 348px;
+  width: 184px;
+  padding: 10px;
+  border: 1px solid var(--sp-border);
   border-radius: 12px;
   background: var(--sp-card);
   box-shadow: var(--ss-shadow-satellite);
 }
-.sp-mark__final img {
-  position: absolute;
-  top: 34px;
-  left: 50%;
-  width: 104px;
-  height: auto;
-  translate: -50% 0;
+.sp-light__panel .ss-seg__option {
+  height: 26px;
+  padding: 0 6px;
+  font-size: 11.5px;
 }
-.sp-scene[data-look="product-light"] .sp-mark__sketch img {
-  filter: invert(1);
+.sp-light__tokens {
+  display: grid;
+  margin: 8px 0 0;
 }
-.sp-scene[data-look="phosphor"] .sp-mark__sketch img,
-.sp-scene[data-look="phosphor"] .sp-mark__final img {
-  filter: brightness(0) invert(1) sepia(1) saturate(6) hue-rotate(70deg) drop-shadow(0 0 4px rgba(51, 255, 102, 0.5));
+.sp-light__tokens div {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  align-items: center;
+  height: 28px;
+  padding: 0 4px;
+  border-top: 1px solid var(--sp-border);
+  line-height: 1.3;
 }
-.sp-mark .ss-stage[data-layout="compact"] .sp-mark__sketch {
+.sp-light__tokens div:first-child {
+  border-top: 0;
+}
+.sp-light__tokens dt {
+  color: var(--sp-fg-3);
+  font-size: 11.5px;
+}
+.sp-light__tokens dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--sp-fg);
+  font-family: var(--ss-mono);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.sp-light__swatch {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sp-fg) 22%, transparent);
+  transition: background-color 0.5s ease;
+}
+.sp-light__floor {
+  display: block;
+  padding: 8px 4px 2px;
+  border-top: 1px solid var(--sp-border);
+  color: var(--sp-fg-3);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+/* Phone column: the builder closer, the versions as one control under it */
+.sp-light .ss-stage[data-layout="compact"] .sp-light__win {
+  top: 20px;
   left: 16px;
-  width: 230px;
+  width: 400px;
+  height: 360px;
 }
-.sp-mark .ss-stage[data-layout="compact"] .sp-mark__final {
-  left: 190px;
-  width: 168px;
-  border-radius: 12px 0 0 12px;
+.sp-light .ss-stage[data-layout="compact"] .sp-light__node {
+  height: 38px;
+}
+.sp-light .ss-stage[data-layout="compact"] .sp-light__node:nth-child(n + 5) {
+  display: none;
+}
+/* bottom left, clear of the page's Replay button in the other corner */
+.sp-light .ss-stage[data-layout="compact"] .sp-light__panel {
+  top: auto;
+  bottom: 16px;
+  left: 16px;
+  width: 208px;
+  padding: 6px;
 }
 
 /* ── graph ──────────────────────────────────────────────── */
@@ -478,6 +941,16 @@
 }
 .sp-gold__kpis[data-ran] .sp-kpi[data-tone="sell"] .sp-kpi__value {
   color: var(--sp-sell);
+}
+/* The KPI figures are Spera's landing mock values: say so in the frame */
+.sp-sample {
+  grid-column: 1 / -1;
+  color: var(--sp-fg-3);
+  font-family: var(--ss-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 .sp-caveat {
   --ss-popover-bg: var(--sp-card);

@@ -168,6 +168,34 @@
 .wp-hero[data-layout="single"] .wp-shot__cap {
   max-width: 720px;
 }
+/* aside: a small scene at its own size, with its story beside it; the copy
+   drops under the scene when the two no longer fit */
+.wp-hero[data-layout="aside"] .wp-shot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px clamp(24px, 4vw, 48px);
+}
+.wp-hero[data-layout="aside"] .wp-shot__pic {
+  flex: 1 1 560px;
+  max-width: 560px;
+}
+.wp-hero[data-layout="aside"] .wp-shot__cap {
+  flex: 1 1 300px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 60ch;
+  margin-top: 0;
+}
+.wp-hero[data-layout="aside"] .wp-shot__title {
+  font-size: 20px;
+  line-height: 1.25;
+}
+.wp-hero[data-layout="aside"] .wp-shot__note {
+  font-size: 15px;
+  line-height: 1.55;
+}
 
 /* Metrics: one lead figure, a chart, then the tiles */
 /* Hairlines between tiles come from each tile's top and left edge, so a

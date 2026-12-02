@@ -21,6 +21,7 @@ export type SceneId =
   | "spera-workspace"
   | "spera-spark"
   | "spera-mark"
+  | "spera-light"
   | "spera-graph"
   | "spera-deck"
   | "spera-gold"

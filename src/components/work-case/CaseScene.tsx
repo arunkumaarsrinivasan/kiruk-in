@@ -19,6 +19,7 @@ const SCENES: Record<SceneId, ComponentType<SceneProps>> = {
   "spera-workspace": spera("SperaWorkspace"),
   "spera-spark": spera("SperaHero"),
   "spera-mark": spera("SperaMark"),
+  "spera-light": spera("SperaLight"),
   "spera-graph": spera("SperaGraph"),
   "spera-deck": spera("SperaDeck"),
   "spera-gold": spera("SperaGold"),

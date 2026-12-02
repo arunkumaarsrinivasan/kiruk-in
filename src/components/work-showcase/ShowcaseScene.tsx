@@ -38,7 +38,7 @@ function realLook(scene: SceneId): CaseLook {
 }
 
 /** Scenes with a script: they play once as they come into view, and Replay plays them again. */
-const PLAYS = new Set<SceneId>(["spera-workspace", "spera-deck", "spera-gold", "spera-loop", "spera-ship", "sb-quick-access", "sb-student-profile", "sb-college-profile"]);
+const PLAYS = new Set<SceneId>(["spera-workspace", "spera-mark", "spera-light", "spera-deck", "spera-gold", "spera-loop", "spera-ship", "sb-quick-access", "sb-student-profile", "sb-college-profile"]);
 
 export function ShowcaseScene({ scene, shot, title, still }: { scene: SceneId; shot?: Shot; title: string; still?: boolean }) {
   const { currentEraId } = useDesignEra();
