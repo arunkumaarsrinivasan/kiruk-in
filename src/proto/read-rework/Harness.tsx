@@ -26,18 +26,21 @@ import "./rr.css";
 
 /**
  * Round 1 was the three directions; round 2 grew the one chosen, Rim, into the eye.
- * Round 3 (the default) is the lesson with its three modes in one control
- * grown out of the lower lid: the choice left is its form, a notch the lid
- * pushes up (Tab) or words lettered along the lid (Seam).
+ * Round 3 put the lesson's three ways into one control grown out of the lower
+ * lid (`?ctl=seam` for its other form). Round 4 (the default) is how a lesson
+ * flows: Page, Steps or Stage.
  */
 const ROUNDS: Record<number, string[]> = {
   1: ["Now", "Rail", "Rim", "Book"],
   2: ["Rim", "Globe", "Fixation", "Lesson"],
   3: ["Tab", "Seam"],
+  4: ["Page", "Steps", "Stage"],
 };
 
 export function Harness({ initial, round, doc, all, rail }: { initial: number; round: number; doc: ProtoDoc; all: ProtoPage[]; rail: RailGroup[] }) {
-  const NAMES = ROUNDS[round] ?? ROUNDS[3];
+  const NAMES = ROUNDS[round] ?? ROUNDS[4];
+  const [ctl, setCtl] = useState<"tab" | "seam">("tab");
+  useEffect(() => setCtl(new URLSearchParams(window.location.search).get("ctl") === "seam" ? "seam" : "tab"), []);
   const [current, setCurrent] = useState(() => Math.min(Math.max(initial - 1, 0), NAMES.length - 1));
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
@@ -94,7 +97,7 @@ export function Harness({ initial, round, doc, all, rail }: { initial: number; r
 
   /** A sample page opens inside the prototype, in the same direction; any other page at its real address. */
   const hrefOf = useCallback(
-    (p: { href?: string; sample?: string }) => (p.sample ? `/proto/read-rework?p=${p.sample}&v=${current + 1}${round === 3 ? "" : `&round=${round}`}` : p.href),
+    (p: { href?: string; sample?: string }) => (p.sample ? `/proto/read-rework?p=${p.sample}&v=${current + 1}${round === 4 ? "" : `&round=${round}`}` : p.href),
     [current, round],
   );
 
@@ -139,6 +142,9 @@ export function Harness({ initial, round, doc, all, rail }: { initial: number; r
         {name === "Lesson" ? <Globe {...props} mode="lesson" /> : null}
         {name === "Tab" ? <Globe {...props} mode="lesson" island="tab" /> : null}
         {name === "Seam" ? <Globe {...props} mode="lesson" island="seam" /> : null}
+        {name === "Page" ? <Globe {...props} mode="lesson" island={ctl} flow="page" /> : null}
+        {name === "Steps" ? <Globe {...props} mode="lesson" island={ctl} flow="steps" /> : null}
+        {name === "Stage" ? <Globe {...props} mode="lesson" island={ctl} flow="stage" /> : null}
       </div>
     </ReadEraSurface>
   );

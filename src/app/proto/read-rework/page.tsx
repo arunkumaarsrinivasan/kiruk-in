@@ -7,7 +7,8 @@
  * the lesson with its three modes in one control, set below or above the
  * page. Real era tokens. `?p=` picks the page: reads (a lesson written for
  * the format), eye, essay, phosphor, calm, work, skill. `?m=` picks the mode:
- * read, scroll, listen.
+ * read, scroll, listen. Round 4 (default): how a lesson flows, Page, Steps or
+ * Stage; `?ctl=seam` swaps the lid control's form.
  * Throwaway: nothing in production imports from src/proto/read-rework.
  */
 import { readRail } from "@/lib/content/read/rail";
@@ -16,10 +17,10 @@ import { Harness } from "@/proto/read-rework/Harness";
 
 export default async function ProtoReadReworkPage({ searchParams }: { searchParams: Promise<{ v?: string; p?: string; round?: string }> }) {
   const { v, p, round } = await searchParams;
-  const r = round === "1" ? 1 : round === "2" ? 2 : 3;
-  const key = p && (SAMPLES[p] || LESSONS[p]) ? p : r === 3 ? "reads" : "eye";
+  const r = round === "1" ? 1 : round === "2" ? 2 : round === "3" ? 3 : 4;
+  const key = p && (SAMPLES[p] || LESSONS[p]) ? p : r >= 3 ? "reads" : "eye";
   const doc = await getDoc(key);
   const all = getDirectory();
   const rail = readRail({ shelf: doc.page.shelf, href: doc.page.href, sections: doc.sections });
-  return <Harness initial={Number(v) || (r === 3 ? 1 : 2)} round={r} doc={doc} all={all} rail={rail} />;
+  return <Harness initial={Number(v) || (r >= 3 ? 1 : 2)} round={r} doc={doc} all={all} rail={rail} />;
 }

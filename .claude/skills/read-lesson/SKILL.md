@@ -11,7 +11,7 @@ A lesson is a Read page where the sentence and the thing the page does are writt
 
 | Settled (do not reopen) | Open (build as an option, ask) |
 |---|---|
-| Rim on both sides = the eyeball; no eye drawn on the page | The control's form: Tab or Seam (`?v=1` / `?v=2`) |
+| Rim on both sides = the eyeball; no eye drawn on the page | The flow: Page, Steps or Stage (`?v=1..3`); the control's form, Tab or Seam (`?ctl=seam`) |
 | Three ways: Read, Scroll, Listen | Which effects are too loud (era swap, white page) |
 | Voice is generated: Phonon 31m, **Spencer**, mild and unhurried | Which pages become lessons, and their order |
 | An effect is the sentence, done | The phone form of the two rims |
@@ -68,6 +68,12 @@ Pretext measures a paragraph once (`prepareWithSegments`) and breaks lines by ar
 - `data-fig="<id>"` and `data-rest="<ms>"` on the root. It answers `rr:fig` commands (`useFig`), plays itself on `play`, and answers the pointer with no lesson running.
 - Font comes from the element (`useType`); it re-measures on resize and on era change. Never hard-code a face.
 - Every figure gets a `<Cap>` that says what it is and the one thing to do to it.
+
+## Rest state
+
+- Nothing dims at rest. The page recedes only while the voice reads (Listen) or as the reading line passes (Scroll). *Why:* a page half-dimmed before the reader has done anything looks broken.
+- Live phrases are a faint trace (34%) everywhere and full strength only in the block the eye is on. Twenty full-strength underlines read as noise.
+- A figure never cuts its text: it grows rows until the whole paragraph is set (`fit()` in `flow.tsx`). The stage is narrower than the column.
 
 ## Narration
 

@@ -28,6 +28,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as fx from "./fx";
 import { Island, type How } from "./Island";
+import { Lids, Pupil, Stops, Window } from "./flow";
 import { PrevNext } from "./Rail";
 import { Rim } from "./Rim";
 import { Body, LinkedLists, PageHead, lidBottom, midLine, navBottom, sampleOf, two, useSpy } from "./shared";
@@ -151,7 +152,9 @@ const SPOKEN = /^(P|UL|OL|H2|H3|H4|BLOCKQUOTE)$/;
 const WORD_CSS =
   "::highlight(rr-word){background-color:var(--rr-accent,Highlight);color:var(--bg-main,HighlightText)}" +
   // a live phrase: the voice sets it off as it passes, and a click sets it off again
-  "::highlight(rr-live){text-decoration:underline dotted;text-decoration-color:var(--rr-accent,currentColor);text-decoration-thickness:2px;text-underline-offset:0.28em}";
+  "::highlight(rr-live){text-decoration:underline dotted;text-decoration-color:color-mix(in oklch,var(--rr-accent,currentColor) 34%,transparent);text-decoration-thickness:1.5px;text-underline-offset:0.3em}" +
+  // round 4: only the block the eye is on shows its live phrases clearly; the rest of the page keeps a trace
+  "[data-rr-focus]::highlight(rr-live),[data-rr-focus] *::highlight(rr-live){text-decoration-color:var(--rr-accent,currentColor);text-decoration-thickness:2px}";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const highlights = () => (typeof CSS !== "undefined" ? ((CSS as any).highlights as Map<string, unknown> | undefined) : undefined);
 
@@ -305,6 +308,9 @@ function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
       window.speechSynthesis?.cancel();
       fx.clear();
       const b = list[i];
+      // a block the flow has hidden (the stage holds the figures) is looked at where it is shown; its caption is skipped
+      const hidden = b.getClientRects().length === 0;
+      if (hidden && !b.hasAttribute("data-fig")) return play(i + 1);
       setIndex(i);
       setBlock(b);
       setPlaying(true);
@@ -313,7 +319,7 @@ function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
       setFired((f) => new Set([...f].filter((k) => (placed.current[k]?.block ?? 0) < i)));
       const r = b.getBoundingClientRect();
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: window.scrollY + r.top + Math.min(r.height / 2, 110) - midLine(), behavior: calm ? "instant" : "smooth" });
+      if (!hidden) window.scrollTo({ top: window.scrollY + r.top + Math.min(r.height / 2, 110) - midLine(), behavior: calm ? "instant" : "smooth" });
       const next = (): void => {
         if (mine === run.current) play(i + 1);
       };
@@ -488,7 +494,11 @@ function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
   return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, go, blocks, takes, take, setTake, effects, placed, fire, live, speed, setSpeed, fired, last };
 }
 
-export function Globe({ doc, all, hrefOf, mode, island = "tab" }: VariantProps & { mode: Mode; island?: "tab" | "seam" }) {
+/** Round 4: how a lesson flows. page: one calm column. steps: one section at a time, a blink between. stage: the text beside a stage that holds the section's figure. */
+export type Flow = "page" | "steps" | "stage";
+const STAGE_FIGS: Record<string, () => React.JSX.Element> = { stops: Stops, window: Window, pupil: Pupil, lids: Lids };
+
+export function Globe({ doc, all, hrefOf, mode, island = "tab", flow = "page" }: VariantProps & { mode: Mode; island?: "tab" | "seam"; flow?: Flow }) {
   const ids = doc.sections.map((s) => s.id);
   const spy = useSpy(ids, midLine);
   const dims = useDims();
@@ -599,6 +609,51 @@ export function Globe({ doc, all, hrefOf, mode, island = "tab" }: VariantProps &
     return out;
   }, [doc, hrefOf]);
 
+  // round 4: every block knows its section (the text above the first heading is section -1, with the page's head)
+  const step = spy.active;
+  useEffect(() => {
+    const root = document.querySelector("[data-rr-body] > div");
+    if (!root) return;
+    let sec = -1;
+    for (const b of Array.from(root.children)) {
+      if (b.tagName === "H2") sec++;
+      b.setAttribute("data-sec", String(sec));
+    }
+  }, [layout, doc.key]);
+  useEffect(() => {
+    if (flow !== "steps") return;
+    document.querySelectorAll("[data-rr-body] > div > [data-sec]").forEach((b) => b.toggleAttribute("data-sec-on", b.getAttribute("data-sec") === String(step)));
+  }, [flow, step, layout]);
+  useEffect(
+    () => () => document.querySelectorAll("[data-sec-on]").forEach((b) => b.removeAttribute("data-sec-on")),
+    [flow],
+  );
+  // steps: the eye blinks between sections, as it does at the end of a sentence
+  const stepWas = useRef(step);
+  useEffect(() => {
+    if (flow !== "steps" || stepWas.current === step) return;
+    stepWas.current = step;
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) window.dispatchEvent(new Event("kiruk:blink"));
+  }, [flow, step]);
+
+  // stage: the figure of the section being read, and its caption, taken from the page itself
+  const [stageFig, setStageFig] = useState<{ id: string | null; cap: string } | null>(null);
+  useEffect(() => {
+    if (flow !== "stage" || narrow) return setStageFig(null);
+    const root = document.querySelector("[data-rr-body] > div");
+    const fig = root?.querySelector<HTMLElement>(`:scope > [data-sec="${step}"][data-fig]`);
+    const cap = fig?.nextElementSibling?.classList.contains("mk-cap") ? fig.nextElementSibling.innerHTML : "";
+    setStageFig({ id: fig?.dataset.fig ?? null, cap });
+  }, [flow, narrow, step, layout]);
+  // a figure arriving on the stage plays itself, unless the page is being read as an article
+  useEffect(() => {
+    if (!stageFig?.id || how === "read" || lesson.playing) return;
+    const t = window.setTimeout(() => window.dispatchEvent(new CustomEvent("rr:fig", { detail: { id: stageFig.id, cmd: "play" } })), 450);
+    return () => window.clearTimeout(t);
+    // only when a new figure arrives
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stageFig?.id]);
+
   const isle = lessonOn ? (
     <Island
       variant={island}
@@ -619,7 +674,7 @@ export function Globe({ doc, all, hrefOf, mode, island = "tab" }: VariantProps &
 
   if (dims && narrow)
     return (
-      <div data-rr-mode={view}>
+      <div data-rr-mode={view} data-flow={flow === "stage" ? "page" : flow} data-step={step} data-rr-playing={lesson.playing ? "" : undefined}>
         {lessonOn ? <style>{WORD_CSS}</style> : null}
         <Rim doc={doc} all={all} hrefOf={hrefOf} />
         {isle}
@@ -630,7 +685,8 @@ export function Globe({ doc, all, hrefOf, mode, island = "tab" }: VariantProps &
   const cx = dims ? dims.w / 2 : 0;
   const band = dims ? dims.h - dims.nav - dims.lid : 0;
   const cy = band / 2;
-  const R = dims ? Math.max(360, Math.min(dims.w / 2 - 290, 620)) : 0;
+  // the stage needs the globe wider: text on its left half, the stage on its right
+  const R = dims ? Math.max(360, Math.min(dims.w / 2 - (flow === "stage" ? 200 : 290), 620)) : 0;
   // what is left outside the globe for a name, at its widest point
   const room = Math.max(96, cx - R - 40);
   const reach = R * Math.asin(Math.min(0.98, (band / 2) / R));
@@ -718,7 +774,15 @@ export function Globe({ doc, all, hrefOf, mode, island = "tab" }: VariantProps &
   );
 
   return (
-    <div className="gl" data-rr-mode={view} data-gen={lessonOn ? "3" : undefined}>
+    <div
+      className="gl"
+      data-rr-mode={view}
+      data-gen={lessonOn ? "3" : undefined}
+      data-flow={flow}
+      data-step={step}
+      data-rr-playing={lesson.playing ? "" : undefined}
+      style={{ ["--gl-cx" as string]: `${r2(cx)}px`, ["--gl-R" as string]: `${r2(R)}px` }}
+    >
       {lessonOn ? <style>{WORD_CSS}</style> : null}
       {dims ? (
         <div className="gl-eye" style={{ top: dims.nav, height: band, ["--gl-room" as string]: `${Math.round(room)}px` }}>
@@ -735,6 +799,25 @@ export function Globe({ doc, all, hrefOf, mode, island = "tab" }: VariantProps &
           <PrevNext prev={doc.prev} next={doc.next} hrefOf={hrefOf} />
         </footer>
       </article>
+
+      {flow === "stage" && dims && stageFig ? (
+        <aside className="gl-stage" aria-label="The figure for this section" style={{ top: dims.nav, height: band }}>
+          <div className="gl-stage__in" key={stageFig.id ?? `s${step}`}>
+            {stageFig.id && STAGE_FIGS[stageFig.id] ? (
+              (() => {
+                const Fig = STAGE_FIGS[stageFig.id];
+                return <Fig />;
+              })()
+            ) : (
+              <p className="gl-stage__placard">
+                <span>{step >= 0 ? two(step + 1) : "00"}</span>
+                {step >= 0 ? doc.sections[step]?.text : doc.page.title}
+              </p>
+            )}
+            {stageFig.cap ? <div className="mk-cap gl-stage__cap" dangerouslySetInnerHTML={{ __html: stageFig.cap }} /> : null}
+          </div>
+        </aside>
+      ) : null}
 
       {isle}
     </div>

@@ -31,19 +31,32 @@ interface Line {
   width: number;
 }
 
+/** Sets a paragraph in as few rows as it needs, from `rows` up: a narrower figure gets taller, never cut. */
+function fit(base: number, layOut: (rows: number) => { lines: Line[]; done: boolean }): { lines: Line[]; rows: number } {
+  for (let rows = base; rows < base + 14; rows++) {
+    const r = layOut(rows);
+    if (r.done) return { lines: r.lines, rows };
+  }
+  return { lines: layOut(base + 14).lines, rows: base + 14 };
+}
+
 /** Sets a paragraph row by row. `segsAt` says where words may go on a row; a row can have no room, or two rooms. */
-function flow(p: PreparedTextWithSegments, lh: number, rows: number, segsAt: (mid: number, row: number) => Seg[], centre = false, least = 44): Line[] {
-  const out: Line[] = [];
+function flow(p: PreparedTextWithSegments, lh: number, rows: number, segsAt: (mid: number, row: number) => Seg[], centre = false, least = 44): Line[] & { done?: boolean } {
+  const out: Line[] & { done?: boolean } = [];
   let cursor: LayoutCursor | undefined;
   for (let row = 0; row < rows; row++) {
     for (const [x0, x1] of segsAt(row * lh + lh / 2, row)) {
       if (x1 - x0 < least) continue;
       const line = layoutNextLine(p, x1 - x0, cursor);
-      if (!line) return out;
+      if (!line) {
+        out.done = true;
+        return out;
+      }
       out.push({ x: centre ? x0 + (x1 - x0 - line.width) / 2 : x0, y: row * lh, text: line.text, width: line.width });
       cursor = line.end;
     }
   }
+  out.done = cursor ? !layoutNextLine(p, 1e6, cursor) : false;
   return out;
 }
 
@@ -64,8 +77,10 @@ function useType(text: string) {
     if (!el || !ctx) return;
     let live = true;
     const read = () => {
-      if (!live) return;
+      // a figure the flow has hidden (the stage shows its twin) has no face to measure
+      if (!live || !el.getClientRects().length) return;
       const cs = getComputedStyle(el);
+      if (!cs.fontSize || !cs.fontFamily) return;
       const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const measure = (s: string) => {
         ctx.font = font;
@@ -262,13 +277,31 @@ export function PupilFig({ id, text = PUPIL_TEXT }: { id: string; text?: string 
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const rows = 9;
   const w = type?.w ?? 0;
   const lh = type?.lh ?? 28;
-  const h = rows * lh;
   const perMm = Math.max(9, Math.min(20, w / 22));
   const mm = 8 - 6 * light;
   const r = (mm * perMm) / 2;
+  // tall enough for the widest pupil, so the paragraph does not change height as the light changes
+  const rowsFor = useMemo(() => {
+    if (!type) return 9;
+    const R8 = (8 * perMm) / 2 + 14;
+    return fit(9, (rows) => {
+      const h = rows * lh;
+      const lines = flow(type.prepared, lh, rows, (mid) => {
+        const dy = Math.abs(mid - h / 2);
+        if (dy >= R8) return [[0, w]];
+        const half = Math.sqrt(R8 * R8 - dy * dy);
+        return [
+          [0, w / 2 - half],
+          [w / 2 + half, w],
+        ];
+      });
+      return { lines, done: Boolean(lines.done) };
+    }).rows;
+  }, [type, lh, w, perMm]);
+  const rows = rowsFor;
+  const h = rows * lh;
   const lines = useMemo(() => {
     if (!type) return [];
     const pad = r + 14;
@@ -281,7 +314,7 @@ export function PupilFig({ id, text = PUPIL_TEXT }: { id: string; text?: string 
         [w / 2 + half, w],
       ];
     });
-  }, [type, r, lh, h, w]);
+  }, [type, r, lh, h, w, rows]);
 
   useFig(id, (cmd) => {
     window.clearTimeout(timer.current);
@@ -331,28 +364,39 @@ export function LidsFig({ id, text = LIDS_TEXT }: { id: string; text?: string })
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const rows = 9;
   const w = type?.w ?? 0;
   const lh = type?.lh ?? 28;
+  const lidRows = useCallback(
+    (rows: number, aOf: number) => {
+      if (!type) return [] as Line[] & { done?: boolean };
+      const h = rows * lh;
+      const a = (aOf * h) / 2;
+      if (a < lh * 0.6) return [] as Line[] & { done?: boolean };
+      return flow(
+        type.prepared,
+        lh,
+        rows,
+        (mid) => {
+          const dy = Math.abs(mid - h / 2) + lh * 0.45;
+          if (dy >= a) return [];
+          const half = Math.sqrt(1 - dy / a) * (w / 2) - 10;
+          return [[w / 2 - half, w / 2 + half]];
+        },
+        true,
+        // a row at the tip of the opening would hold one stranded word
+        Math.min(220, w * 0.4),
+      );
+    },
+    [type, lh, w],
+  );
+  // the eye opening is as tall as the paragraph needs when fully open
+  const rows = useMemo(() => (type ? fit(9, (n) => {
+    const lines = lidRows(n, 1);
+    return { lines, done: Boolean(lines.done) };
+  }).rows : 9), [type, lidRows]);
   const h = rows * lh;
   const a = (open * h) / 2;
-  const lines = useMemo(() => {
-    if (!type || a < lh * 0.6) return [];
-    return flow(
-      type.prepared,
-      lh,
-      rows,
-      (mid) => {
-        const dy = Math.abs(mid - h / 2) + lh * 0.45;
-        if (dy >= a) return [];
-        const half = Math.sqrt(1 - dy / a) * (w / 2) - 10;
-        return [[w / 2 - half, w / 2 + half]];
-      },
-      true,
-      // a row at the tip of the opening would hold one stranded word
-      Math.min(220, w * 0.4),
-    );
-  }, [type, a, lh, h, w]);
+  const lines = useMemo(() => lidRows(rows, open), [lidRows, rows, open]);
 
   const blink = useCallback(() => {
     window.clearTimeout(timer.current);

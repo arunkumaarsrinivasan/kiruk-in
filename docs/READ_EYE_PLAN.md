@@ -165,6 +165,26 @@ Arun: "the scroll looks half bold and half normal and sometimes it's not settlin
 - The label is one weight and colour: the way, a hairline, the count. Progress moved to the tab's outline, which lights from shoulder to shoulder as the page is read (Seam: the lid line under it lights).
 - An effect's phrase now rises above the control and fades, so the control never changes width.
 
+## Round 4 (2026-12-02): how a lesson flows
+
+Arun: "still have lots of rooms to improve the design and the flow"; then "Yes, design pass" (options to pick from).
+
+Audit of round 3c, at 1440 and 375 px:
+- In Listen, before playing, every block but one was dimmed: the page looked half off at rest.
+- Twenty full-strength dotted underlines made the text noisy before anything happened.
+- One long column; nothing marked where a section starts; the figures sat in the text like any other block.
+- At the stage's narrower width the lids figure cut its paragraph off mid-sentence.
+- Hidden figures threw a pretext error (no font to measure on a hidden element).
+
+Fixed in every flow: nothing dims at rest (only while the voice reads); live phrases are a faint trace everywhere and clear only in the block the eye is on; each section opens with its number in the accent and a hairline; captions read at 72%; figures grow taller to fit their text instead of cutting it; hidden figures are not measured.
+
+Three flows behind the picker (`?v=1..3`; the control's form moved to `?ctl=seam`):
+- **Page**: the calm column, with the fixes above.
+- **Steps**: one section at a time; the rest of the page is behind the lids (5%, blurred). Moving to the next section is a blink of the real lids. Scrolling snaps gently to section starts.
+- **Stage**: the reference's split, inside the eye. The text takes the globe's left half; the section's figure and caption stand on its right half, fixed at the reading line, and change when the section does (with a short focus-in). A section with no figure shows its number and title there. Listen and Scroll drive the stage figure; the inline copies are hidden. On a phone Stage reads as Page.
+
+Checked, 1970: all three at 1440; Steps and Page at 375 (no sideways scroll); Listen in Stage plays the stage figure from the score. Not checked: other eras, how Steps' blink feels over a long page.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -206,3 +226,4 @@ Arun: "the scroll looks half bold and half normal and sometimes it's not settlin
 | 2026-12-02 | Default way in the prototype is Listen (Read under reduced motion); default on real pages left open | So the full thing is seen first while judging | self (his call for real pages) |
 | 2026-12-02 | Round 3b: rim track and cue dots removed, progress shown by names filling; mark 28 px; the control rebuilt on the lower lid (Tab / Seam) | Arun's review of round 3 | pending user |
 | 2026-12-02 | Round 3c: label even, progress on the tab's outline, effect phrase above it, control hides during blinks | Arun: "half bold and half normal … not settling in the bottom" | pending user |
+| 2026-12-02 | Round 4: Page / Steps / Stage flows; shared fixes (no dimming at rest, quiet live phrases, numbered sections, figures fit their text) | Arun: "Yes, design pass" | pending user |
