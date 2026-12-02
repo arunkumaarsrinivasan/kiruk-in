@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
-import { ReadHome } from "@/components/read/ReadHome";
-import { getReadDirectory, getReadFeatured, searchReadDirectory } from "@/lib/content/read/directory";
+import { ReadWheel } from "@/components/read/wheel/ReadWheel";
+import { getReadDirectory } from "@/lib/content/read/directory";
+import { getReadWheel } from "@/lib/content/read/wheel";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -9,16 +10,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/notebook" },
 };
 
-/** Read's home: the directory of every shelf (docs/READ_DIRECTORY_PLAN.md). */
+/**
+ * Read's home: every page as one card file you turn (docs/READ_DIRECTORY_PLAN.md).
+ * `?q=` arrives as the wheel's search; `#life`, `#work` and the rest turn it to that shelf.
+ */
 export default async function NotebookPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
   const { q = "" } = await searchParams;
-  const query = q.trim();
   const all = getReadDirectory();
-  const shelves = query ? searchReadDirectory(query) : all;
+  const { shelves, pages } = getReadWheel();
 
   const notebookJsonLd = {
     "@context": "https://schema.org",
@@ -36,7 +39,7 @@ export default async function NotebookPage({
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(notebookJsonLd) }} />
-      <ReadHome shelves={shelves} all={all} featured={getReadFeatured()} query={query} />
+      <ReadWheel shelves={shelves} pages={pages} initialQuery={q.trim()} />
     </>
   );
 }

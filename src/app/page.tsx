@@ -1,6 +1,7 @@
 import { EraPageArchetype } from '@/components/era-shell/EraPageArchetype';
 import { SITE_URL } from '@/lib/site';
 import { IdentityFacts } from '@/components/seo/IdentityFacts';
+import { HomePlainText } from '@/components/seo/HomePlainText';
 import { PERSON_ID } from '@/lib/identity';
 
 const LAST_MODIFIED = '2026-11-04';
@@ -42,6 +43,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profileJsonLd) }}
       />
+      <HomePlainText />
       <EraPageArchetype pageKey="home" />
       <IdentityFacts />
     </>

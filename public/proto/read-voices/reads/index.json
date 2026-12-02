@@ -1,0 +1,11 @@
+{
+ "voices": [
+  {
+   "voice": "Spencer",
+   "slug": "spencer",
+   "seconds": 157.0,
+   "description": "Light and airy, sitting a touch higher, with crisp consonants and a slow, patient delivery.",
+   "whole": true
+  }
+ ]
+}

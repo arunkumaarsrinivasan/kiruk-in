@@ -42,9 +42,12 @@ import { drawHome, type HomeDrawn } from "./home-views";
 
 const vt323 = VT323({ weight: "400", subsets: ["latin"], display: "swap" });
 
+// The scroll lock holds only once the tube is on the page. Without JavaScript,
+// React leaves the tube in its hidden streaming block, and the page (the plain
+// words of HomePlainText) has to scroll.
 const HOME_CSS = `
 [data-terminal-shell]{display:none}
-html:has(#home-1970),body:has(#home-1970){overflow:hidden}`;
+html:has(#home-1970:not([hidden] *)),body:has(#home-1970:not([hidden] *)){overflow:hidden}`;
 
 /** A module panel covering the home: once its grow has finished, the tube under it rests. */
 const COVERED_MS = 600;

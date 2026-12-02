@@ -17,6 +17,9 @@ export const PERSON_ID = `${SITE_URL}/#person`;
 export const PROFILE_PATH = "/arun-kumaar-sreenivasan";
 export const PROFILE_URL = `${SITE_URL}${PROFILE_PATH}`;
 
+/** An introduction of him written by someone else; its entry lists kiruk.in as his own site. */
+export const INTRODUCED_AT = "https://portfolios.here/arun-kumaar-sreenivasan";
+
 export const IDENTITY = {
   name: "Arun Kumaar Sreenivasan",
   givenName: "Arun Kumaar",
@@ -27,6 +30,13 @@ export const IDENTITY = {
   /** One sentence an answer engine can quote as-is. */
   oneLiner:
     "Arun Kumaar Sreenivasan (Kiruk) is a design engineer in Bengaluru, India. He is the founding design engineer and design lead at Spera (Spero Spera Private Limited), and was a Software Systems Engineer doing UX design engineering at HP Inc from 2023 to 2026.",
+  /**
+   * Who he is, in his own voice, for the Person block's description. Others
+   * quote it as his words beside their own summary of his jobs, so it says
+   * why he loves interfaces and what this site is, not the titles.
+   */
+  inOwnWords:
+    "I'm Kiruk, a design engineer from Salem, Tamil Nadu. I love interfaces: they're where people and machines meet. kiruk.in is my experiment, my portfolio redrawn on every screen since 1970. A surreal interface I build in flow, because making it is how I find my purpose.",
   /** Tells him apart from people with similar names. */
   disambiguation:
     "Design engineer from Bengaluru, India; founding design engineer and design lead at Spera.bot (Spero Spera Private Limited); ex-HP Inc; Computer Science graduate of Sona College of Technology, 2023. Kumaar is spelled with two a's; GitHub and Google Scholar spell the surname Srinivasan.",
@@ -173,7 +183,7 @@ export const PROFILES: { label: string; url: string }[] = [
   { label: "Behance", url: "https://www.behance.net/arunkusriniva" },
   { label: "Contra", url: "https://contra.com/arunkumaar" },
   { label: "Peerlist", url: "https://peerlist.io/arunkumaars" },
-  { label: "X", url: "https://x.com/s_arunkumaar" },
+  { label: "X", url: "https://x.com/kirukism" },
   { label: "Instagram", url: "https://www.instagram.com/arunum.avan.seyalum/" },
 ];
 

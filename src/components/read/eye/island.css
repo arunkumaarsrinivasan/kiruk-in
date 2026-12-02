@@ -1,0 +1,180 @@
+/*
+ * Read, round 3c: the control grown out of the lower lid
+ * (Island.tsx). It wears the lid's own colours (--nav-surface, --nav-text)
+ * and its floor follows the lid's live line (--isl-lid), so it reads as part
+ * of the eye. Sits one layer above the lids so its outline can join the lid
+ * line without the line crossing its floor.
+ */
+
+.isl {
+  --isl-line: color-mix(in srgb, var(--nav-text, var(--text-main)) 26%, transparent);
+  --isl-surface: var(--nav-surface, var(--bg-main));
+  --isl-ink: var(--nav-text, var(--text-main));
+  --isl-dim: color-mix(in srgb, var(--isl-ink) 42%, transparent);
+  --isl-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --isl-h: 28px;
+  --isl-r: 9px;
+  position: fixed;
+  z-index: 96;
+  left: 50%;
+  bottom: calc(var(--isl-lid, var(--eye-lid-bottom-mid, 30px)) - 1px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--isl-ink);
+}
+.isl button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.isl button:focus-visible { outline: 1.5px solid var(--isl-ink); outline-offset: 2px; border-radius: 3px; }
+
+/* ---------- the closed row: a glyph, the way, where the reader is ---------- */
+
+.isl__row { position: relative; display: flex; align-items: center; height: var(--isl-h); padding: 0 0.75rem 0 0.3rem; }
+.isl__go { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; transition: transform 140ms ease-out; }
+/* the hit area is bigger than the glyph */
+.isl__go::before { content: ""; position: absolute; inset: -8px -4px; }
+.isl__go:active { transform: scale(0.9); }
+.isl__go svg { width: 13px; height: 13px; fill: currentColor; }
+.isl__stroke { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* one weight, one colour: the way, a hairline, the count */
+.isl__label { position: relative; display: inline-flex; align-items: center; height: var(--isl-h); padding-left: 0.35rem; white-space: nowrap; }
+.isl__label::before { content: ""; position: absolute; inset: -6px -8px -4px 0; }
+.isl__count { display: inline-flex; align-items: center; color: var(--isl-ink); }
+.isl__count::before { content: ""; width: 1px; height: 0.9em; margin: 0 0.55rem; background: var(--isl-line); }
+
+/* progress, tab: its outline lights from one shoulder to the other as the page is read */
+.isl__trace { position: absolute; top: -1px; margin-left: -1px; overflow: visible; pointer-events: none; }
+.isl__trace path { fill: none; stroke: var(--rr-accent, var(--isl-ink)); stroke-width: 1.5; stroke-linecap: round; transition: stroke-dashoffset 500ms cubic-bezier(0.23, 1, 0.32, 1); }
+/* progress, seam: the lid line under it lights */
+.isl__seam { position: absolute; left: 0; right: 0; bottom: -3.5px; height: 1.5px; background: var(--rr-accent, var(--isl-ink)); transform: scaleX(var(--done, 0)); transform-origin: 0 50%; transition: transform 500ms cubic-bezier(0.23, 1, 0.32, 1); }
+
+/* what the page just did rises out of the control, above it, and fades */
+.isl__whisper {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.5rem);
+  max-width: 18rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--rr-accent, var(--isl-ink));
+  pointer-events: none;
+  animation: isl-whisper 1800ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes isl-whisper {
+  0% { opacity: 0; transform: translate(-50%, 6px); }
+  14% { opacity: 1; transform: translate(-50%, 0); }
+  72% { opacity: 1; transform: translate(-50%, -3px); }
+  100% { opacity: 0; transform: translate(-50%, -10px); }
+}
+
+/* the lids blink: the control stays down and goes under them for that moment */
+.isl { transition: opacity 90ms linear; }
+.isl[data-shut] { opacity: 0; transition-duration: 40ms; }
+
+/* ---------- what opens ---------- */
+
+.isl__more { display: grid; grid-template-rows: 0fr; width: 100%; transition: grid-template-rows 320ms var(--isl-ease); }
+.isl[data-open] .isl__more { grid-template-rows: 1fr; }
+.isl__inner { min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; opacity: 0; transition: opacity 160ms ease-out; }
+.isl[data-open] .isl__inner { opacity: 1; transition-delay: 90ms; }
+.isl__modes,
+.isl__speeds { display: flex; }
+.isl__modes button,
+.isl__speeds button { position: relative; padding: 0.55rem 0.55rem; color: var(--isl-dim); transition: color 140ms ease-out; }
+.isl__modes button[aria-checked="true"],
+.isl__speeds button[aria-checked="true"] { color: var(--isl-ink); }
+/* the one chosen carries a short bar, the width of the lid's own ticks */
+.isl__modes button[aria-checked="true"]::after,
+.isl__speeds button[aria-checked="true"]::after { content: ""; position: absolute; left: 50%; bottom: 0.2rem; width: 10px; height: 1.5px; margin-left: -5px; background: var(--rr-accent, var(--isl-ink)); }
+.isl__says { margin: 0; max-width: 17rem; font-size: 0.75rem; font-weight: 400; letter-spacing: 0; line-height: 1.35; text-transform: none; text-align: center; text-wrap: balance; color: var(--isl-dim); }
+
+@media (hover: hover) and (pointer: fine) {
+  .isl__modes button:hover,
+  .isl__speeds button:hover { color: var(--isl-ink); }
+}
+
+/* ---------- tab: a notch the lid pushes up ---------- */
+
+.isl[data-variant="tab"] {
+  background: var(--isl-surface);
+  border: 1px solid var(--isl-line);
+  border-bottom: 0;
+  border-radius: var(--isl-r) var(--isl-r) 0 0;
+  transition: border-radius 320ms var(--isl-ease);
+}
+/* the shoulders: concave curves that run the outline down into the lid line */
+.isl[data-variant="tab"]::before,
+.isl[data-variant="tab"]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: var(--isl-r);
+  height: var(--isl-r);
+  pointer-events: none;
+}
+.isl[data-variant="tab"]::before {
+  right: calc(100% + 1px);
+  background: radial-gradient(circle var(--isl-r) at 0 0, transparent calc(var(--isl-r) - 1px), var(--isl-line) calc(var(--isl-r) - 1px), var(--isl-line) var(--isl-r), var(--isl-surface) var(--isl-r));
+}
+.isl[data-variant="tab"]::after {
+  left: calc(100% + 1px);
+  background: radial-gradient(circle var(--isl-r) at 100% 0, transparent calc(var(--isl-r) - 1px), var(--isl-line) calc(var(--isl-r) - 1px), var(--isl-line) var(--isl-r), var(--isl-surface) var(--isl-r));
+}
+/* closed, the tab is only as wide as its label; open, it widens to hold the three ways */
+.isl[data-variant="tab"] { width: auto; interpolate-size: allow-keywords; transition: border-radius 320ms var(--isl-ease), width 320ms var(--isl-ease), opacity 90ms linear; }
+.isl[data-variant="tab"] .isl__more { contain: inline-size; }
+.isl[data-variant="tab"][data-open] { --isl-r: 12px; width: 17.5rem; }
+.isl[data-variant="tab"][data-open] .isl__inner { padding: 0.55rem 0.75rem 0.1rem; }
+
+/* ---------- seam: lettered along the lid, no shape ---------- */
+
+.isl[data-variant="seam"] { bottom: calc(var(--isl-lid, var(--eye-lid-bottom-mid, 30px)) + 3px); }
+.isl[data-variant="seam"] .isl__row { padding: 0 0.25rem; }
+.isl[data-variant="seam"] .isl__go { width: 20px; height: 20px; border: 1px solid var(--isl-line); }
+.isl[data-variant="seam"] .isl__go svg { width: 11px; height: 11px; }
+/* the options open along the lid, either side of the label, not above it */
+.isl[data-variant="seam"] { flex-direction: row; align-items: center; }
+.isl[data-variant="seam"] .isl__more { order: 2; width: auto; grid-template-rows: none; grid-template-columns: 0fr; transition: grid-template-columns 320ms var(--isl-ease); }
+.isl[data-variant="seam"][data-open] .isl__more { grid-template-columns: 1fr; }
+.isl[data-variant="seam"] .isl__inner { min-width: 0; flex-direction: row; gap: 0; white-space: nowrap; }
+.isl[data-variant="seam"] .isl__modes { padding-left: 0.5rem; border-left: 1px solid var(--isl-line); }
+.isl[data-variant="seam"] .isl__speeds { padding-left: 0.25rem; margin-left: 0.25rem; border-left: 1px solid var(--isl-line); }
+.isl[data-variant="seam"] .isl__modes button,
+.isl[data-variant="seam"] .isl__speeds button { padding: 0.5rem 0.4rem; }
+
+@media (pointer: coarse) {
+  .isl { --isl-h: 34px; font-size: 0.75rem; }
+  .isl__go { width: 28px; height: 28px; }
+  .isl__modes button,
+  .isl__speeds button { padding: 0.75rem 0.6rem; }
+}
+@media (max-width: 520px) {
+  /* on a phone the seam's options take the lid's whole middle: label first, options as a second line above */
+  .isl[data-variant="seam"] { flex-direction: column-reverse; }
+  .isl[data-variant="seam"] .isl__more { order: 0; grid-template-columns: none; grid-template-rows: 0fr; transition: grid-template-rows 320ms var(--isl-ease); }
+  .isl[data-variant="seam"][data-open] .isl__more { grid-template-rows: 1fr; }
+  .isl[data-variant="seam"] .isl__inner { flex-direction: column; min-height: 0; }
+  .isl[data-variant="seam"] .isl__modes,
+  .isl[data-variant="seam"] .isl__speeds { border: 0; padding: 0; margin: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl, .isl__more, .isl__inner, .isl__go, .isl__trace path, .isl__seam { transition: none; }
+  .isl__whisper { animation: none; opacity: 0; }
+}
+
+/* the flow sits under the three ways, quieter: it is a choice made once */
+.isl__flows { font-size: 0.75rem; }
+.isl__flows button { padding-block: 0.35rem; }

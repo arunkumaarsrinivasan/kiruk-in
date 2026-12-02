@@ -1,0 +1,231 @@
+/*
+ * PROTO read-home · Ring. The page is the ring: no rail, no title, nothing
+ * under it. Everything is measured in cqw of the ring itself (1cqw = 1% of
+ * its width), so the whole instrument scales as one piece.
+ *
+ *   hub edge 35.5 − card   cards 37 − card … 37   pulled 37 + pull
+ *   tab 39.4 + pull        shelf arc 46.3         lettering 47.2 … 49.8
+ */
+
+.read.rh--ring {
+  display: block;
+  max-width: none;
+  padding: 0.5rem clamp(1rem, 3vw, 2.5rem) calc(var(--eye-lid-bottom, 0px) + 1rem);
+}
+.rh-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.rh-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: calc(100dvh - var(--simple-game-nav-bottom, 4.5rem) - 6rem);
+}
+
+/* the one piece of chrome: a word in the corner that takes what you type */
+.rh-find--corner { position: absolute; z-index: 1; top: 0.25rem; left: 0; width: 13rem; border-bottom-width: 1px; border-bottom-color: var(--read-rule); }
+.rh-find--corner input { font-size: 1rem; }
+
+.rh-ring {
+  position: relative;
+  width: min(100%, var(--rh-ring-max, 52rem), calc(100dvh - var(--simple-game-nav-bottom, 4.5rem) - 7rem));
+  min-width: min(100%, 17rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.rh-ring:focus-visible { outline: 2px solid var(--read-accent); outline-offset: 4px; }
+/* the ring itself takes the pointer: it reads a bearing, not a target */
+.rh-ring > * { pointer-events: none; }
+[data-read-cursor] .rh-ring[data-hot],
+.rh-ring[data-hot] { cursor: var(--read-cursor-on) 0 0, pointer; }
+
+.rh-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rh-ring__hub { r: calc((35.5 - var(--rh-card, 9)) * 10px); fill: none; stroke: var(--read-rule); vector-effect: non-scaling-stroke; }
+.rh-ring__shelf path { fill: none; stroke: color-mix(in oklch, var(--text-main) 38%, transparent); vector-effect: non-scaling-stroke; transition: stroke 150ms ease-out; }
+/* the line the lettering sits on is never drawn */
+.rh-ring__shelf path.rh-ring__rail { stroke: none; }
+.rh-ring__shelf text { fill: var(--rh-muted); font-family: var(--font-main); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; transition: fill 150ms ease-out; }
+.rh-ring__shelf[data-hot] text { fill: var(--text-main); }
+.rh-ring__shelf[data-on] path:not(.rh-ring__rail) { stroke: var(--read-accent); }
+.rh-ring__shelf[data-on] text { fill: var(--read-accent); }
+/* the one shelf left standing: its arc is drawn heavier */
+.rh-ring__shelf[data-only] path:not(.rh-ring__rail) { stroke-width: 3; }
+
+/*
+ * One card, on edge. --a is where it stands, --o how far it leans from the
+ * card that is out, --out how far it is drawn, --t how thick it is.
+ * Only transform and opacity move.
+ */
+.rh-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--rh-card, 9) * 1cqw);
+  height: var(--t, 2px);
+  margin-top: calc(var(--t, 2px) / -2);
+  background: var(--text-main);
+  opacity: 0.5;
+  transform-origin: 0 50%;
+  transform:
+    rotate(calc((var(--a) + var(--o, 0) * var(--rh-fan, 2.2)) * 1deg - 90deg))
+    translateX(calc((37 - var(--rh-card, 9) + var(--out, 0) * var(--rh-pull, 4.5)) * 1cqw))
+    scaleX(var(--s, 1));
+  transition:
+    transform var(--rh-ms, 160ms) cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 150ms ease-out;
+}
+.rh-card[data-kin] { opacity: 0.85; }
+/* a card the one in hand is linked to: it rises part of the way */
+.rh-card[data-link] { opacity: 1; }
+.rh-card[data-on] { background: var(--read-accent); opacity: 1; }
+/* a card the search or the shelf set aside sinks back into the stack */
+.rh-card[data-off] { --s: 0.5; opacity: 0.14; }
+/* a hand on the keys is moving fast: the card is simply out */
+.rh-ring[data-key] .rh-card { transition: none; }
+
+.rh-tab {
+  position: absolute;
+  left: calc(50% + var(--sx) * (39.4 + var(--rh-pull, 4.5)) * 1cqw);
+  top: calc(50% + var(--sy) * (39.4 + var(--rh-pull, 4.5)) * 1cqw);
+  transform: translate(-50%, -50%);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--read-accent);
+}
+
+/* ---------- the middle ---------- */
+
+.rh-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc((35.5 - var(--rh-card, 9)) * 1.42cqw);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  text-align: center;
+  color: var(--text-main);
+  text-decoration: none;
+  pointer-events: auto;
+}
+.rh-hub__face { position: relative; display: grid; place-content: center; width: 74%; aspect-ratio: 3 / 2; margin-bottom: 0.25rem; overflow: hidden; }
+.rh-hub__face img { object-fit: cover; opacity: 0; }
+.rh-hub__face img[data-on] { opacity: 1; }
+.rh-hub__n {
+  font-family: var(--font-heading);
+  font-size: calc(13cqw * var(--rh-d));
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--read-accent);
+}
+.rh-hub__title {
+  font-family: var(--font-heading);
+  font-size: calc(clamp(1.15rem, 3.6cqw, 1.75rem) * var(--rh-d));
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  transition: color 150ms ease-out;
+}
+[data-era-surface="1970"] .rh-hub__n,
+[data-era-surface="1970"] .rh-hub__title { font-weight: 400; letter-spacing: 0.01em; }
+.rh-hub .rh-sum { font-size: calc(var(--rh-body, 1.0625rem) * 0.88); line-height: 1.45; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  a.rh-hub:hover .rh-hub__title { color: var(--read-accent); }
+}
+
+/* while searching: the cards that match, by name */
+.rh-hub--find { gap: 0.6rem; }
+.rh-hub--find ol { display: grid; width: 100%; margin: 0; padding: 0; list-style: none; }
+.rh-hub--find li + li { border-top: 1px solid var(--read-rule); }
+.rh-hub--find ol button {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rh-hub--find ol button[data-on] { color: var(--read-accent); }
+.rh-hub__clear { min-height: 2.75rem; border: 0; background: transparent; color: var(--read-accent); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* a small ring keeps less in its middle */
+@container (max-width: 38rem) {
+  .rh-hub .rh-sum { display: none; }
+  .rh-hub--find .rh-sum { display: block; }
+}
+@container (max-width: 27rem) {
+  a.rh-hub > :not(.rh-hub__face) { display: none; }
+  .rh-hub__face { width: 100%; margin: 0; }
+  .rh-hub--find .rh-fact { display: none; }
+  .rh-hub--find ol button { min-height: 2rem; font-size: 0.85rem; }
+}
+
+/* ---------- under the ring, only where a hand needs it ---------- */
+
+.rh-under { display: none; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; width: min(100%, 26rem); margin-top: 0.5rem; }
+.rh-under button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--read-accent);
+  font: inherit;
+  font-size: 1.25rem;
+  transition: transform 150ms ease-out;
+}
+.rh-under button:active { transform: scale(0.96); }
+.rh-under button:disabled { color: var(--rh-muted); opacity: 0.5; }
+.rh-under__title {
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading);
+  font-size: calc(1.15rem * var(--rh-d));
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--text-main);
+  text-decoration: none;
+  visibility: hidden;
+}
+[data-era-surface="1970"] .rh-under__title { font-weight: 400; }
+
+/* no hover, no wheel: the arrows step through the cards */
+@media (hover: none) {
+  .rh-under { display: grid; }
+}
+/* a phone's ring is too small to hold the name: it sits between the arrows */
+@media (max-width: 44rem) {
+  .rh-under { display: grid; }
+  .rh-under__title { visibility: visible; }
+  .rh-stage { align-content: start; gap: 0.75rem; }
+  .rh-find--corner { position: static; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rh-card, .rh-under button, .rh-ring__shelf path, .rh-ring__shelf text, .rh-hub__title { transition: none; }
+}

@@ -1,0 +1,187 @@
+/* PROTO read-rework, round 2: the globe (docs/READ_EYE_PLAN.md). Era tokens only. */
+
+.gl { padding: 2.5rem clamp(1.25rem, 3vw, 2.5rem) calc(var(--rr-lid) + 6rem); }
+.gl-col { min-width: 0; max-width: 42rem; margin: 0 auto; }
+.gl-col .rr-body > div > * { max-width: 42rem; }
+
+/* the eye: a band between the lids that the two rims are drawn in */
+.gl-eye {
+  position: fixed;
+  z-index: 15;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent);
+}
+.gl-arc { position: absolute; inset: 0; transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
+.gl-arc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gl-arc--l svg { clip-path: inset(0 50% 0 0); }
+.gl-arc--r svg { clip-path: inset(0 0 0 50%); }
+.gl-arc circle { fill: none; stroke: color-mix(in oklch, var(--text-main) 30%, transparent); stroke-width: 1; }
+.gl-arc .gl-fine { stroke: var(--rr-rule); stroke-width: 6; stroke-dasharray: 1 9; }
+.gl-mark { position: absolute; width: 28px; height: 2px; background: var(--rr-accent); transform: translateY(-50%); }
+/* the page did something: the mark answers */
+.gl-mark[data-ping] { animation: gl-ping 520ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes gl-ping {
+  0% { transform: translateY(-50%) scaleX(1.5); box-shadow: 0 0 10px 1px var(--rr-accent); }
+  100% { transform: translateY(-50%); box-shadow: none; }
+}
+/* the part of the rim already read */
+.gl-arc .gl-read { fill: none; stroke: var(--rr-accent); stroke-width: 3; stroke-linecap: round; }
+
+.gl-arc ol { margin: 0; padding: 0; list-style: none; }
+.gl-arc li { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; pointer-events: auto; }
+.gl-arc li > a,
+.gl-arc li > span { display: flex; align-items: center; gap: 0.7rem; color: var(--text-muted); text-decoration: none; }
+/* left edge: the name ends at the rim; right edge: it starts there */
+.gl-arc--l li > a,
+.gl-arc--l li > span { flex-direction: row-reverse; transform: translate(-100%, -50%); padding-right: 0; }
+.gl-arc--r li > a,
+.gl-arc--r li > span { transform: translateY(-50%); }
+.gl-tick { flex: none; width: 14px; height: 1px; background: currentColor; opacity: 0.6; }
+.gl-arc--l .gl-tick { margin-right: -7px; }
+.gl-arc--r .gl-tick { margin-left: -7px; }
+.gl-name { display: block; max-width: min(17rem, var(--gl-room, 11rem)); overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; line-height: 1.5; }
+.gl-arc--l .gl-name { text-align: end; }
+.gl-name small { display: block; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rr-accent); }
+.gl-n { margin-right: 0.45rem; font-variant-numeric: tabular-nums; color: var(--rr-accent); }
+.gl-arc li[data-kind="here"] .gl-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+.gl-arc li[data-kind="here"] .gl-tick { width: 24px; height: 2px; background: var(--text-main); opacity: 1; }
+.gl-arc--l li[data-kind="here"] .gl-tick { margin-right: -12px; }
+.gl-arc li[data-kind="link"] .gl-name,
+.gl-arc li[data-kind="next"] .gl-name { font-style: italic; }
+.gl-arc li[data-near] .gl-name { color: var(--text-main); }
+.gl-arc li[data-near] .gl-tick { background: var(--rr-accent); opacity: 1; }
+@media (hover: hover) and (pointer: fine) {
+  .gl-arc li > a:hover .gl-name { color: var(--rr-accent); }
+}
+
+/* round 3: a name may take two lines, so a section's title is read, not guessed */
+[data-gen="3"] .gl-name { white-space: normal; text-wrap: balance; line-height: 1.25; max-height: 2.5em; }
+[data-gen="3"] .gl-name small { white-space: nowrap; }
+[data-gen="3"] .gl-arc li[data-near] .gl-name { max-height: 3.9em; }
+
+/* the name being read fills as it is read: letters go from muted to full, with a short accent edge where the reader is */
+.gl-fill {
+  background: linear-gradient(90deg, var(--text-main) calc(var(--fill, 0%) - 0.6em), var(--rr-accent) var(--fill, 0%), color-mix(in oklch, var(--text-muted) 70%, transparent) calc(var(--fill, 0%) + 0.6em));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- fixation: the eye is on one block; the rest recedes ---------- */
+
+[data-rr-mode="fixation"]:not([data-flow="steps"]) .rr-body > div > *,
+[data-rr-mode="lesson"]:not([data-flow="steps"]) .rr-body > div > * { opacity: 0.5; transition: opacity 200ms ease-out; }
+[data-rr-mode] .rr-body > div > [data-rr-focus] { opacity: 1; }
+
+/* ---------- lesson: the lit word is where the eye is ---------- */
+
+/* The lit word is a CSS custom highlight; this build's CSS parser rejects ::highlight(), so Globe.tsx writes that one rule in a <style>. */
+
+.gl-lesson {
+  position: fixed;
+  z-index: 25;
+  right: clamp(1rem, 3vw, 2.5rem);
+  bottom: calc(var(--rr-lid) + 1.25rem);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--rr-rule);
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-size: 0.875rem;
+}
+.gl-lesson button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.gl-lesson button:disabled { color: var(--text-muted); cursor: default; }
+.gl-lesson__play { display: inline-flex; align-items: center; gap: 0.6rem; font-weight: 600; color: var(--rr-accent) !important; }
+.gl-lesson kbd { padding: 0 0.35rem; border: 1px solid var(--rr-rule); border-radius: 3px; font-family: var(--font-main); font-size: 0.75em; font-weight: 400; color: var(--text-muted); }
+.gl-lesson { flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 2rem); }
+.gl-lesson__voices { display: inline-flex; flex-wrap: wrap; border-left: 1px solid var(--rr-rule); margin-left: 0.25rem; padding-left: 0.25rem; }
+.gl-lesson__voices button { color: var(--text-muted); }
+.gl-lesson__voices button[aria-checked="true"] { color: var(--text-main); text-decoration: underline; text-decoration-color: var(--rr-accent); text-decoration-thickness: 2px; text-underline-offset: 0.35em; }
+.gl-lesson__n { padding: 0 0.5rem; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+@media (pointer: coarse) { .gl-lesson kbd { display: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .gl-lesson button:not(:disabled):hover { color: var(--rr-accent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-mark[data-ping] { animation: none; }
+  .gl-arc,
+  [data-rr-mode] .rr-body > div > * { transition: none; }
+}
+
+/* ---------- round 4: how a lesson flows ---------- */
+
+/* every flow: at rest in Listen nothing is dimmed; the page recedes only while the voice reads */
+[data-rr-mode="lesson"]:not([data-rr-playing]) .rr-body > div > * { opacity: 1; }
+/* a section opens with room: its number in the accent, the title larger, a hairline above */
+[data-gen="3"] .rr-body h2 {
+  counter-increment: rr-sec;
+  margin-top: 4.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rr-rule);
+}
+[data-gen="3"] .rr-body > div { counter-reset: rr-sec; }
+[data-gen="3"] .rr-body h2::before {
+  content: counter(rr-sec, decimal-leading-zero);
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-main);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--rr-accent);
+}
+[data-gen="3"] .rr-body .mk-cap { color: color-mix(in oklch, var(--text-main) 72%, transparent); }
+
+/* steps: depth of field. The section being read is in focus; the text above and below stays on the page,
+   softer and fainter the further it is. A depth is set on each block by Globe.tsx as the page scrolls. */
+[data-flow="steps"] .rr-head,
+[data-flow="steps"] .rr-body > div > * { transition: opacity 520ms cubic-bezier(0.23, 1, 0.32, 1), filter 520ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-flow="steps"] [data-depth="1"] { opacity: 0.55 !important; filter: blur(1.4px); }
+[data-flow="steps"] [data-depth="2"] { opacity: 0.36 !important; filter: blur(2.8px); }
+[data-flow="steps"] [data-depth="3"] { opacity: 0.22 !important; filter: blur(4.2px); }
+[data-flow="steps"] [data-depth="4"] { opacity: 0.12 !important; filter: blur(5.6px); }
+/* out of focus is not out of reach: hover brings a block halfway back, so the reader can see what is there */
+@media (hover: hover) and (pointer: fine) {
+  [data-flow="steps"] [data-depth]:not([data-depth="0"]):hover { opacity: 0.8 !important; filter: blur(0.6px); }
+}
+/* in steps the depth does the receding: the fixation dim is not added on top */
+[data-flow="steps"][data-rr-mode] .rr-body > div > [data-depth="0"]:not([data-rr-focus]) { opacity: 1; }
+
+/* the focus pull: the arriving section sharpens from soft to clear, block after block, with a small settle */
+[data-flow="steps"] [data-pull] { animation: rr-pull 760ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--pull-i, 0) * 70ms); }
+[data-flow="steps"] [data-pull="up"] { animation-name: rr-pull-up; }
+@keyframes rr-pull {
+  0% { filter: blur(6px); opacity: 0.3; transform: translateY(10px); }
+  60% { filter: blur(0.4px); opacity: 1; }
+  100% { filter: none; opacity: 1; transform: none; }
+}
+@keyframes rr-pull-up {
+  0% { filter: blur(6px); opacity: 0.3; transform: translateY(-10px); }
+  60% { filter: blur(0.4px); opacity: 1; }
+  100% { filter: none; opacity: 1; transform: none; }
+}
+html:has([data-flow="steps"]) { scroll-snap-type: y proximity; }
+[data-flow="steps"] .rr-body h2 { scroll-snap-align: start; scroll-margin-top: calc(var(--rr-nav) + 3rem); }
+[data-flow="steps"] .rr-body h2 { margin-top: 16vh; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-flow="steps"] .rr-body > div > *,
+  [data-flow="steps"] .rr-head { transition: none; }
+  [data-flow="steps"] [data-pull] { animation: none; }
+}

@@ -11,6 +11,7 @@ import { mdxComponents } from "@/components/blog/MdxComponents";
 import { AVAILABLE_THEMES } from "@/data/portfolio-data";
 import { MAKING_PATH, getMakingNode } from "@/lib/content/making";
 import { SvgMarks } from "./SvgMarks";
+import { Lids, Pupil, Stops, Window } from "@/components/read/eye/flow";
 
 const BlogA = mdxComponents.a;
 
@@ -178,4 +179,9 @@ export const MAKING_MDX = {
   GridStudy,
   Cap,
   SvgMarks,
+  // text figures set with pretext: a paragraph that makes room for a pupil, lives between lids, or shows a reader's stops
+  Stops,
+  Window,
+  Pupil,
+  Lids,
 };

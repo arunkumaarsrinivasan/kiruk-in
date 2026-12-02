@@ -1,0 +1,335 @@
+/*
+ * Read's home: the wheel (ReadWheel.tsx). docs/READ_DIRECTORY_PLAN.md.
+ *
+ * Built on read.css and the era's tokens: the era gives colour, faces and
+ * the pointer; nothing is boxed. Every class here starts rw-. ReadWheel
+ * writes these on the root, in px and bare numbers:
+ *
+ *   --R the wheel's radius now     --mx where the mark stands, from the left
+ *   --z how far in (0 the whole wheel, 1 stepped in)
+ *   --pitch degrees between two slots      --at the slot at the mark
+ *   --far (on a spoke) how much of its name shows
+ *   --rw-track the scroll that turns the wheel through every card
+ */
+
+/* ---------- the root, its type roles and its one field ---------- */
+
+/* the wheel comes to rest on a card */
+html.rw-snap { scroll-snap-type: y proximity; }
+
+.read.read-wheel {
+  --nav: var(--simple-game-nav-bottom, 4.5rem);
+  /* summaries and facts: the text colour, stepped back toward the page */
+  --rw-muted: color-mix(in oklch, var(--text-main) 72%, var(--bg-main));
+  --R: 108dvh;
+  --mx: 27vw;
+  /* a card's line, inside the rim; its name is written on outward */
+  --len: 5.5rem;
+  display: block;
+  position: relative;
+  max-width: none;
+  padding: 0;
+  /* one screen, plus the scroll that turns the wheel through every card */
+  height: calc(100dvh - var(--nav) + var(--rw-track));
+}
+
+.rw-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a label is body type even when it is a heading: an era's display face is too small at this size */
+.read-wheel .rw-label { font-family: var(--font-main); font-size: 0.75rem; }
+.rw-fact { margin: 0; font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--rw-muted); }
+.rw-sum { margin: 0; max-width: 62ch; font-size: 1.0625rem; line-height: 1.55; color: var(--rw-muted); text-wrap: pretty; }
+.rw-go { display: inline-block; font-size: 0.95rem; font-weight: 600; color: var(--read-accent); text-decoration: none; }
+
+.read-wheel a,
+.read-wheel button,
+.read-wheel input { touch-action: manipulation; }
+.read-wheel button:focus-visible { outline: 2px solid var(--read-accent); outline-offset: 2px; }
+
+/* Find: one rule under the field is its only frame, whatever the era's own field skin would do */
+.rw-find { display: flex; align-items: baseline; gap: 0.75rem; border-bottom: 1px solid var(--read-rule); transition: border-color 150ms ease-out; }
+.rw-find:focus-within { border-bottom-color: var(--read-accent); }
+.rw-find label { font-size: 0.95rem; color: var(--rw-muted); }
+.read-wheel .rw-find input,
+.read-wheel .rw-find input:focus,
+.read-wheel .rw-find input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 1.125rem;
+}
+.rw-find input::placeholder { color: var(--rw-muted); opacity: 0.75; }
+.rw-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* ---------- the stage: one screen, held still while the scroll turns the wheel ---------- */
+
+.rw-stops i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-margin-top: var(--nav); }
+.rw-stage { position: sticky; top: var(--nav); height: calc(100dvh - var(--nav)); overflow: clip; }
+.rw-view { position: absolute; inset: 0; }
+
+/* the wheel: a slot, not a fixed angle, so the same card stands further round as it grows */
+.rw-wheel {
+  position: absolute;
+  left: calc(var(--mx) - 2 * var(--R));
+  top: calc(50% - var(--R));
+  width: calc(2 * var(--R));
+  height: calc(2 * var(--R));
+  transform: rotate(calc(var(--at, 0) * var(--pitch, 6) * -1deg));
+  will-change: transform;
+}
+.rw-rim { position: absolute; inset: 0; border: 1px solid var(--read-rule); border-radius: 50%; }
+
+/* a card: its line inside the rim, its number and name written on outward */
+.rw-spoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  transform-origin: 0 0;
+  transform: rotate(calc(var(--slot) * var(--pitch, 6) * 1deg)) translateX(calc(var(--R) - var(--len) + var(--out, 0rem)));
+  transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* a line is thin; what the pointer lands on is a row high */
+.rw-line {
+  position: relative;
+  flex: none;
+  width: var(--len);
+  height: var(--t, 2px);
+  background: var(--text-main);
+  opacity: 0.5;
+  transform-origin: 0 50%;
+  transition: opacity 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.rw-line::before { content: ""; position: absolute; inset: -0.75rem 0; }
+.rw-n { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--rw-muted); }
+.rw-name {
+  /* a name is a row high, so there is always something to press */
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  /* names are body type: an era's display scale would crowd the rim */
+  font-size: clamp(0.95rem, 1.2vw, 1.0625rem);
+  line-height: 1;
+  transition: opacity 150ms ease-out, color 150ms ease-out;
+}
+/* a name shows by how near the mark it is (--far) times how lit it is (--lit) */
+.rw-spoke .rw-name,
+.rw-spoke .rw-n { --lit: 0.5; opacity: calc(var(--far, 1) * var(--lit)); }
+.rw-spoke[data-near] .rw-name,
+.rw-spoke[data-near] .rw-n { --lit: 0.9; }
+.rw-spoke[data-near] .rw-line,
+.rw-spoke[data-kin] .rw-line { opacity: 0.85; }
+/* the card at the mark is out of the stack */
+.rw-spoke[data-on] { --out: 2.25rem; }
+.rw-spoke[data-on] .rw-line { background: var(--read-accent); opacity: 1; }
+.rw-spoke[data-on] .rw-n,
+.rw-spoke[data-on] .rw-name { --lit: 1; color: var(--read-accent); }
+/* the cards it is linked to, and a card being pointed at, rise part of the way */
+.rw-spoke[data-link],
+.rw-spoke[data-peek] { --out: 0.9rem; }
+.rw-spoke[data-link] .rw-line,
+.rw-spoke[data-peek] .rw-line { opacity: 1; }
+/* a card a search set aside sinks back into the stack */
+.rw-spoke[data-off] .rw-line { opacity: 0.14; transform: scaleX(0.5); }
+.rw-spoke[data-off] .rw-name,
+.rw-spoke[data-off] .rw-n { --lit: 0; pointer-events: none; }
+/* round the back of the wheel a name would be upside down: it is not there at all */
+.rw-spoke[data-far] .rw-name,
+.rw-spoke[data-far] .rw-n { visibility: hidden; }
+@media (hover: hover) and (pointer: fine) {
+  .rw-spoke:hover .rw-name { --lit: 1; }
+  .rw-spoke:hover .rw-line { opacity: 1; }
+}
+.read-wheel a.rw-spoke:focus-visible { outline: 0; }
+.read-wheel a.rw-spoke:focus-visible .rw-name { outline: 2px solid var(--read-accent); outline-offset: 4px; }
+
+/* a shelf's name in the gap before its first card: for a keyboard; stepped in, the ring shows it */
+.rw-head { --out: calc(var(--len) + 0.75rem); min-height: 0; color: var(--read-accent); opacity: var(--far, 1); }
+.rw-head span { margin-inline-start: 0.4rem; font-weight: 400; letter-spacing: 0; color: var(--rw-muted); }
+.rw-head[data-far] { visibility: hidden; }
+.read-wheel[data-close] .rw-head { display: none; }
+
+/* the mark the rim passes */
+.rw-mark { position: absolute; left: calc(var(--mx) - var(--len) - 1.5rem); top: 50%; width: 0.9rem; height: 2px; background: var(--read-accent); }
+
+/* ---------- stepped in: the main list on the inner ring ---------- */
+
+.rw-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.rw-ring g { pointer-events: auto; cursor: pointer; }
+[data-read-cursor] .rw-ring g { cursor: var(--read-cursor-on) 0 0, pointer; }
+.rw-ring__line { fill: none; stroke: var(--text-main); stroke-width: 1; opacity: 0.35; transition: opacity 150ms ease-out, stroke 150ms ease-out; }
+/* what the pointer lands on: the line the name is lettered on, a row wide */
+.rw-ring__hit { fill: none; stroke: transparent; stroke-width: 30; pointer-events: stroke; }
+.rw-ring__cut { stroke: var(--text-main); stroke-width: 1; opacity: 0.4; }
+.rw-ring__shelf-name { fill: var(--text-main); font-family: var(--font-main); font-size: 13px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.7; transition: opacity 150ms ease-out, fill 150ms ease-out; }
+.rw-ring__kind-name { fill: var(--text-main); font-family: var(--font-main); font-size: 11px; letter-spacing: 0.08em; opacity: 0.5; transition: opacity 150ms ease-out, fill 150ms ease-out; }
+.rw-ring__shelf[data-on] .rw-ring__line { stroke: var(--read-accent); stroke-width: 2; opacity: 1; }
+.rw-ring__shelf[data-on] .rw-ring__shelf-name,
+.rw-ring__kind[data-on] .rw-ring__kind-name { fill: var(--read-accent); opacity: 1; }
+/* a search that finds nothing on a shelf leaves it faint */
+.rw-ring [data-none] { opacity: 0.25; }
+@media (hover: hover) and (pointer: fine) {
+  .rw-ring__shelf:hover .rw-ring__shelf-name,
+  .rw-ring__kind:hover .rw-ring__kind-name { opacity: 1; }
+}
+
+/* ---------- stepped in: the card at the mark, face-up and round ---------- */
+
+.rw-card {
+  position: absolute;
+  left: calc(var(--mx) + 23rem);
+  right: clamp(1.25rem, 5vw, 5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  max-width: 38rem;
+  /* it is there only once the wheel has grown past the screen */
+  opacity: calc((var(--z, 0) - 0.6) * 3);
+}
+.read-wheel:not([data-close]) .rw-card { pointer-events: none; }
+.rw-disc__link { display: block; text-decoration: none; }
+.rw-disc__link .rw-disc__art { width: min(24rem, 46dvh); }
+.rw-disc__link:focus-visible { outline: 2px solid var(--read-accent); outline-offset: 4px; border-radius: 50%; }
+/* what the card holds, and the way in: left-aligned, as wide as the disc */
+.rw-card__text { display: grid; justify-items: start; gap: 0.75rem; width: min(24rem, 46dvh); text-align: start; }
+.rw-card__text .rw-sum { font-size: 1rem; line-height: 1.5; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+
+/* the round card itself, at both distances: its picture in a circle, its words on arcs */
+.rw-disc__art { display: block; width: 100%; height: auto; overflow: visible; }
+.rw-disc__plate { fill: color-mix(in oklch, var(--text-main) 7%, var(--bg-main)); }
+.rw-disc__edge { fill: none; stroke: var(--read-rule); stroke-width: 1; }
+.rw-disc__tick { stroke: var(--text-main); stroke-width: 1.5; opacity: 0.35; }
+.rw-disc__tick[data-on] { stroke: var(--read-accent); stroke-width: 3; opacity: 1; }
+.rw-disc__title { fill: var(--text-main); font-family: var(--font-heading); font-size: calc(26px * var(--read-display)); font-weight: 700; letter-spacing: -0.01em; transition: fill 150ms ease-out; }
+.rw-disc__meta { fill: var(--read-accent); font-family: var(--font-main); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.rw-disc__n { fill: var(--read-accent); font-family: var(--font-heading); font-size: calc(84px * var(--read-display)); font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.rw-disc__sub { fill: var(--text-main); font-family: var(--font-main); font-size: 13px; opacity: 0.75; }
+[data-era-surface="1970"] .rw-disc__title { font-weight: 400; letter-spacing: 0.02em; }
+[data-era-surface="1970"] .rw-disc__n { font-weight: 400; letter-spacing: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .rw-disc__link:hover .rw-disc__title,
+  .rw-art-disc[data-live]:hover .rw-disc__title { fill: var(--read-accent); }
+}
+
+/* ---------- the whole wheel: drawn by WheelArt from the look saved in the lab ---------- */
+
+.rw-art { position: absolute; inset: 0; color: var(--text-main); }
+.rw-art svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* stepped in, the growing wheel has the screen; standing back, it waits out of sight */
+.read-wheel[data-close] .rw-art { visibility: hidden; }
+.read-wheel:not([data-close]) .rw-wheel,
+.read-wheel:not([data-close]) .rw-mark { visibility: hidden; }
+
+/* the drawing's text is in its own units (it is 1600 × 1000 and scales as one piece) */
+.rw-art-disc { width: 100%; height: 100%; }
+.rw-art-disc[data-live] { cursor: pointer; }
+.rw-art-disc .rw-disc__art { width: 100%; height: 100%; }
+.rw-art-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 100%; color: var(--text-main); text-align: center; line-height: 1.15; }
+.rw-art-mid[data-live] { cursor: pointer; }
+.rw-art-mid img { width: 72%; aspect-ratio: 3 / 2; object-fit: cover; }
+.rw-art-mid b { font-family: var(--font-heading); font-size: 92px; font-weight: 700; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; color: var(--read-accent); }
+.rw-art-mid small { font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--read-accent); }
+.rw-art-mid strong { font-family: var(--font-heading); font-size: 25px; font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; transition: color 150ms ease-out; }
+@media (hover: hover) and (pointer: fine) {
+  .rw-art-mid[data-live]:hover strong { color: var(--read-accent); }
+}
+[data-era-surface="1970"] .rw-art-mid b,
+[data-era-surface="1970"] .rw-art-mid strong { font-weight: 400; letter-spacing: 0.01em; }
+[data-era-surface="1970"] .rw-art-mid strong { font-size: 33px; }
+/* what the card holds, on the far side of the wheel from its name: left-aligned */
+.rw-art-side { display: flex; flex-direction: column; justify-content: center; gap: 16px; height: 100%; color: var(--text-main); text-align: start; }
+.rw-art-side p { margin: 0; font-size: 16px; line-height: 1.5; color: color-mix(in oklch, var(--text-main) 74%, var(--bg-main)); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; line-clamp: 7; overflow: hidden; }
+.rw-art-side ol,
+.rw-art-side ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: 13px; line-height: 1.45; color: color-mix(in oklch, var(--text-main) 74%, var(--bg-main)); }
+/* the pages it is linked to are set a size up: they are somewhere to go */
+.rw-art-side ul { font-size: 14px; color: var(--text-main); }
+.rw-art-side i { display: inline-block; min-width: 24px; font-style: normal; font-variant-numeric: tabular-nums; color: var(--read-accent); }
+.rw-art-side button { min-height: 28px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: color 150ms ease-out; }
+.rw-art-side button:hover { color: var(--read-accent); }
+.rw-art-side button:focus-visible { outline: 2px solid var(--read-accent); outline-offset: 2px; }
+.rw-art-side .rw-art-open { align-self: flex-start; font-size: 15px; font-weight: 600; color: var(--read-accent); }
+
+/* ---------- the chrome: Wheel · Step in, and Find ---------- */
+
+.rw-bar { position: absolute; z-index: 2; top: 0.35rem; left: clamp(1rem, 3vw, 2.5rem); right: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; pointer-events: none; }
+.rw-bar > * { pointer-events: auto; }
+.rw-bar .rw-find { width: 18rem; }
+
+/* the distance in use is underlined in the accent */
+.rw-switch { display: inline-flex; gap: 1.1rem; }
+.rw-switch button {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rw-muted);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 7px;
+  transition: color 150ms ease-out, text-decoration-color 150ms ease-out;
+}
+.rw-switch button:hover { color: var(--text-main); }
+.rw-switch button[aria-pressed="true"] { color: var(--read-accent); text-decoration-color: currentColor; }
+.rw-switch button:focus-visible { outline: 2px solid var(--read-accent); outline-offset: 3px; }
+
+/* ---------- where the layout breaks ---------- */
+
+@media (max-width: 64rem) {
+  .read.read-wheel { --mx: 22vw; --len: 3.5rem; }
+  .rw-card { left: calc(var(--mx) + 17rem); }
+}
+/* a phone: the wheel above, the card under it */
+@media (max-width: 52rem) {
+  .read.read-wheel { --mx: 4.25rem; --len: 2.25rem; --R: 96dvh; }
+  .rw-view { inset: 0 0 46% 0; overflow: clip; }
+  .rw-n { display: none; }
+  .rw-card {
+    left: 1.25rem;
+    right: 1.25rem;
+    top: 56%;
+    bottom: calc(var(--eye-lid-bottom, 0px) + 3.5rem);
+    transform: none;
+    align-content: start;
+    gap: 0.3rem;
+  }
+  .rw-disc__link .rw-disc__art { width: min(15rem, 34dvh); }
+  /* a small disc letters its place and length a size up, so it can still be read */
+  .rw-disc__meta { font-size: 17px; }
+  .rw-disc__title { font-size: calc(32px * var(--read-display)); }
+  .rw-card__text { width: 100%; gap: 0.4rem; }
+  .rw-card__text .rw-sum { font-size: 0.95rem; -webkit-line-clamp: 3; line-clamp: 3; }
+  .rw-bar .rw-find { width: 100%; }
+  .rw-ring__shelf-name { font-size: 12px; }
+}
+/* a phone's whole wheel shows its lines only (ReadWheel sets data-tight by the stage's own width) */
+.read-wheel[data-tight] .rw-name,
+.read-wheel[data-tight] .rw-n,
+.read-wheel[data-tight] .rw-head { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rw-spoke, .rw-line, .rw-name, .rw-find,
+  .rw-ring__line, .rw-ring__shelf-name, .rw-ring__kind-name,
+  .rw-disc__title, .rw-art-mid strong, .rw-art-side button, .rw-switch button { transition: none; }
+}

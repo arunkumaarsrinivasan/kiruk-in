@@ -1,0 +1,154 @@
+/*
+ * PROTO read-home · Drum. The round card file as an object in space.
+ * Measured in cqw of the scene. The floor is the wheel's own plane; +Z is up
+ * off the floor, toward the eye.
+ *
+ *   cards stand from 27 to 40 out, 9 tall · a card in hand rises 8
+ *   the card held over the spindle floats at 17
+ */
+
+.read.rh.dr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: 0;
+  max-width: none;
+  min-height: calc(100dvh - var(--simple-game-nav-bottom, 4.5rem) - 5rem);
+  padding: 0.5rem clamp(1rem, 3vw, 2.5rem) calc(var(--eye-lid-bottom, 0px) + 1rem);
+}
+
+.dr-scene {
+  position: relative;
+  width: min(100%, 46rem, calc(100dvh - var(--simple-game-nav-bottom, 4.5rem) - 15rem));
+  min-width: min(100%, 17rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+  /* a finger drags it round; the page still scrolls up and down */
+  touch-action: pan-y;
+}
+.dr-scene:focus-visible { outline: 2px solid var(--read-accent); outline-offset: 4px; }
+[data-read-cursor] .dr-scene,
+[data-read-cursor] .dr-scene * { cursor: var(--read-cursor-on) 0 0, grab; }
+
+.dr-cam { position: absolute; inset: 0; perspective: 150cqw; perspective-origin: 50% 46%; }
+.dr-wheel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--pitch, 0deg)) rotateZ(var(--spin, 0deg));
+  will-change: transform;
+}
+.dr-wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.dr-hub { fill: none; stroke: var(--read-rule); vector-effect: non-scaling-stroke; }
+
+/* one card: a point on the floor at its inner end, turned to its bearing */
+.dr-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateZ(calc(var(--a) * 1deg - 90deg)) translateX(27cqw) translateZ(calc(var(--up, 0) * 8cqw));
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* what the pointer lands on: the card's slot on the floor */
+.dr-hit { position: absolute; left: -1cqw; top: -1.7cqw; width: 15cqw; height: 3.4cqw; }
+/* the card's top edge: the line you see from straight above */
+.dr-edge {
+  position: absolute;
+  left: 0;
+  top: calc(var(--t, 2px) / -2);
+  width: 13cqw;
+  height: var(--t, 2px);
+  background: var(--text-main);
+  opacity: 0.55;
+  transform: translateZ(9cqw);
+  transition: opacity 150ms ease-out;
+}
+/* the card's face, standing up from the floor */
+.dr-face {
+  position: absolute;
+  left: 0;
+  top: -9cqw;
+  width: 13cqw;
+  height: 9cqw;
+  background-color: color-mix(in oklch, var(--text-main) 9%, var(--bg-main));
+  background-size: cover;
+  background-position: center;
+  outline: 1px solid color-mix(in oklch, var(--text-main) 22%, transparent);
+  outline-offset: -1px;
+  transform-origin: 0 100%;
+  transform: rotateX(-90deg);
+}
+.dr-card[data-kin] .dr-edge { opacity: 0.9; }
+.dr-card[data-on] .dr-edge { background: var(--read-accent); opacity: 1; }
+.dr-card[data-on] .dr-face { outline-color: var(--read-accent); }
+
+/* held up over the spindle, turned back against the wheel so it faces the eye */
+.dr-show {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 27cqw;
+  aspect-ratio: 3 / 2;
+  display: grid;
+  place-content: center;
+  overflow: hidden;
+  color: var(--text-main);
+  text-decoration: none;
+  transform: translate(-50%, -50%) translateZ(17cqw) rotateZ(calc(-1 * var(--spin, 0deg))) rotateX(calc(-1 * var(--pitch, 0deg)));
+}
+.dr-show img { object-fit: cover; opacity: 0; }
+.dr-show img[data-on] { opacity: 1; }
+.dr-show__n {
+  font-family: var(--font-heading);
+  font-size: calc(13cqw * var(--rh-d));
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--read-accent);
+}
+
+/* ---------- what the card says, under the file ---------- */
+
+.dr-cap { display: grid; justify-items: center; gap: 0.4rem; width: min(100%, 36rem); min-height: 9.5rem; align-content: start; text-align: center; }
+.dr-cap__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: calc(clamp(1.5rem, 3vw, 2.25rem) * var(--rh-d));
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.dr-cap__title a { color: var(--text-main); text-decoration: none; transition: color 150ms ease-out; }
+.dr-cap__title a:hover { color: var(--read-accent); }
+[data-era-surface="1970"] .dr-cap__title,
+[data-era-surface="1970"] .dr-show__n { font-weight: 400; letter-spacing: 0.01em; }
+.dr-cap .rh-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+
+.dr-keys { display: none; gap: 0.5rem; }
+.dr-keys button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--read-accent);
+  font: inherit;
+  font-size: 1.25rem;
+  transition: transform 150ms ease-out;
+}
+.dr-keys button:active { transform: scale(0.96); }
+@media (hover: none), (max-width: 44rem) {
+  .dr-keys { display: flex; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-card, .dr-edge, .dr-keys button, .dr-cap__title a { transition: none; }
+}

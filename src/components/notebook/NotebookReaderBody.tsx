@@ -47,10 +47,13 @@ export function NotebookReaderBody({
   frontmatter,
   children,
   className = '',
+  eye,
 }: {
   frontmatter: Record<string, unknown>
   children: ReactNode
   className?: string
+  /** Read inside the eye (components/read/eye): the sheet's parent is marked as the body the eye reads. */
+  eye?: boolean
 }) {
   const view = useMemo(() => parseNotebookView(frontmatter), [frontmatter])
   const [fitOverride, setFitOverride] = useState<boolean | null>(null)
@@ -61,7 +64,7 @@ export function NotebookReaderBody({
 
   if (effective.layout !== 'spread') {
     return (
-      <NotebookShell view={effective} className={`notebook-reader-body ${className}`.trim()}>
+      <NotebookShell view={effective} className={`notebook-reader-body ${eye ? 'read-article rr-body' : ''} ${className}`.trim()} eye={eye}>
         <div className="notebook-scroll-sheet">{children}</div>
         <ReaderFitChip
           fit={effective.fit}

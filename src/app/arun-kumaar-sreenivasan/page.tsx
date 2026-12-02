@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   EDUCATION,
   IDENTITY,
+  INTRODUCED_AT,
   PERSON_ID,
   PROFILE_PATH,
   PROFILE_URL,
@@ -243,6 +244,11 @@ export default function ArunKumaarSreenivasan() {
                   </a>
                 </li>
               ))}
+              <li>
+                <a href={INTRODUCED_AT} rel="me" className="underline underline-offset-4">
+                  On portfolios.here
+                </a>
+              </li>
             </ul>
             <p>
               For freelance, contract or full-time work, see{" "}

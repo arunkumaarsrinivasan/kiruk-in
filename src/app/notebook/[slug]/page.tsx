@@ -8,6 +8,9 @@ import { buildAgentMarkdown, parseNotebookView } from "@/lib/notebook";
 import { resolveRelated } from "@/lib/content/related";
 import { SITE_URL } from "@/lib/site";
 import { ReadShell } from "@/components/read/ReadShell";
+import { EyeRead } from "@/components/read/eye/EyeRead";
+import { getEyePages, nextOnShelf } from "@/components/read/eye/EyeSurface";
+import "@/components/read/read.css";
 import { readRail, sectionsOf } from "@/lib/content/read/rail";
 
 interface PageProps {
@@ -74,8 +77,7 @@ export default async function NotebookArticlePage({ params }: PageProps) {
     substackUrl,
   });
 
-  return (
-    <ReadShell rail={readRail({ shelf: "life", href: `/notebook/${slug}`, sections: sectionsOf(post.body) })}>
+  const article = (
     <NotebookArticle
       summary={summary}
       minutes={readStats.text}
@@ -88,9 +90,22 @@ export default async function NotebookArticlePage({ params }: PageProps) {
       substackUrl={substackUrl}
     >
       <NotebookViewProvider view={notebookView}>
-        <NotebookReaderBody frontmatter={notebookFm}>{content}</NotebookReaderBody>
+        <NotebookReaderBody frontmatter={notebookFm} eye={!wide}>
+          {content}
+        </NotebookReaderBody>
       </NotebookViewProvider>
     </NotebookArticle>
-    </ReadShell>
+  );
+
+  // a spread or fit-to-height essay is laid out as pages side by side: it keeps the rail
+  if (wide) return <ReadShell rail={readRail({ shelf: "life", href: `/notebook/${slug}`, sections: sectionsOf(post.body) })}>{article}</ReadShell>;
+
+  // every other essay is read inside the eye, the essay's own head, body and foot kept as they are
+  const here = `/notebook/${slug}`;
+  const pages = getEyePages();
+  return (
+    <EyeRead pageKey={`notebook-${slug}`} here={here} title={summary.title} pages={pages} sections={sectionsOf(post.body)} linked={[]} next={nextOnShelf(pages, here)} bare>
+      {article}
+    </EyeRead>
   );
 }
