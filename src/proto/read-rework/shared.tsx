@@ -176,5 +176,6 @@ export const SAMPLE_HREFS: Record<string, string> = {
   calm: "/making/calm",
   work: "/practice/how-i-work",
   skill: "/skills/eye-ideation",
+  reads: "/proto/read-rework?p=reads",
 };
 export const sampleOf = (href?: string) => Object.entries(SAMPLE_HREFS).find(([, h]) => h === href)?.[0];

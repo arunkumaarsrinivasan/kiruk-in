@@ -264,9 +264,12 @@ interface Look {
   one?: boolean;
   /** No steps: one mark on the figure for this long. */
   mark?: [string, number];
+  /** A figure with a life of its own (flow.tsx): it is told to play, and says how long it takes. */
+  fig?: boolean;
 }
 const each = (sel: string) => (el: Element) => Array.from(el.querySelectorAll(sel)).map((x) => [x]);
 const LOOKS: Look[] = [
+  { sel: "[data-fig]", fig: true },
   { sel: ".mk-eras", groups: each(":scope > figure"), each: 300, one: true },
   { sel: "figure.mdx-figure", groups: each("ol[role=list] > li"), each: 720 },
   { sel: ".mk-gens", groups: each(".mk-gen"), each: 720 },
@@ -306,6 +309,11 @@ export function look(block: Element): number {
   for (const l of LOOKS) {
     const host = block.matches(l.sel) ? block : block.querySelector(l.sel);
     if (!host) continue;
+    if (l.fig) {
+      const el = host as HTMLElement;
+      window.dispatchEvent(new CustomEvent("rr:fig", { detail: { id: el.dataset.fig, cmd: "play" } }));
+      return Number(el.dataset.rest) || 4000;
+    }
     if (l.mark) {
       flag(host, l.mark[0], l.mark[1]);
       return l.mark[1] + 400;
@@ -429,12 +437,21 @@ const FX: Record<string, (ctx: Ctx, ...args: never[]) => void> = {
     later(() => drop("fx-mono"), 3000);
   },
 
-  /** It jumps, it does not glide: three stops along the line, nothing in between. */
-  jump(ctx: Ctx) {
-    gazeAt(ctx, ctx.at);
-    later(() => gazeAt(ctx, ctx.at + 4), 260);
-    later(() => gazeAt(ctx, ctx.at + 9), 520);
-    later(() => gazeAt(ctx, ctx.at + 14), 780);
+  /** It jumps, it does not glide: stops along the line, nothing in between. From the phrase, or from a word of the block. */
+  jump(ctx: Ctx, from?: number) {
+    const at = from ?? ctx.at;
+    gazeAt(ctx, at);
+    later(() => gazeAt(ctx, at + 4), 260);
+    later(() => gazeAt(ctx, at + 9), 520);
+    later(() => gazeAt(ctx, at + 14), 780);
+  },
+  /** During a jump the eye takes almost nothing in: the page goes, for the length of one. */
+  blind: () => flag(body(), "blind", 280),
+  /** A word drives a figure (flow.tsx), and brings it forward while it moves. */
+  fig(_ctx: Ctx, id: string, cmd: string) {
+    const host = document.querySelector(`[data-fig="${id}"]`);
+    if (host) flag(host, "on");
+    window.dispatchEvent(new CustomEvent("rr:fig", { detail: { id, cmd } }));
   },
   /** Lands slightly short, then the small flick that corrects it. */
   short(ctx: Ctx) {

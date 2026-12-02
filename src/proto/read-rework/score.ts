@@ -83,5 +83,37 @@ const eye: Cue[] = [
   { on: "picked the blink", do: "blink" },
 ];
 
+/**
+ * "How the eye reads": written with its score (lessons/how-the-eye-reads.mdx).
+ * `["fig", id, command]` drives one of the page's own figures (flow.tsx).
+ */
+const reads: Cue[] = [
+  { on: "It jumps", do: [["jump", 0]] },
+
+  { on: "reads in stops", do: [["fig", "stops", "play"]] },
+  { on: "nearly blind", do: "blind" },
+  { on: "standing still", do: "tight" },
+  { on: "goes backwards", do: [["fig", "stops", "regress"]] },
+  { on: "little short", do: "short" },
+
+  { on: "is sharp", do: "tight" },
+  { on: "eight letters", do: [["fig", "window", "play"]] },
+  { on: "a blur", do: "depth" },
+
+  { on: "eye's aperture", do: [["aperture", 0.7, 500]] },
+  { on: "bright page", do: [["page", "white"], ["aperture", 0.36, 160], ["fig", "pupil", "bright"]] },
+  { on: "In the dark", do: [["page", "dark"], ["aperture", 0.9, 1600], ["fig", "pupil", "dark"]] },
+  { on: "closes fast", do: [["aperture", 0.36, 110], ["fig", "pupil", "bright"]] },
+  { on: "reopens slowly", do: [["aperture", 1, 1900], ["fig", "pupil", "dark"]] },
+
+  { on: "you blink", do: "blink" },
+  { on: "nothing is lost", do: [["fig", "lids", "blink"], "blink"] },
+  { on: "never notice", do: [["fig", "lids", "blink"]] },
+
+  { on: "nothing moves", do: "calm" },
+  { on: "is the stop", do: "tight" },
+  { on: "lit word", do: "light" },
+];
+
 /** By the prototype's page key (?p=). */
-export const SCORES: Record<string, Cue[]> = { eye };
+export const SCORES: Record<string, Cue[]> = { eye, reads };

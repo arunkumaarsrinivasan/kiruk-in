@@ -1,0 +1,93 @@
+/*
+ * PROTO read-rework, round 3: the island (Island.tsx). Two colours only, the
+ * page's own, swapped: the pill is the text colour and its words are the
+ * page colour, so it reads as one solid thing in every era.
+ */
+
+.isl {
+  --isl-bg: var(--text-main);
+  --isl-ink: var(--bg-main);
+  --isl-soft: color-mix(in oklch, var(--bg-main) 62%, var(--text-main));
+  --isl-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  width: min(23rem, calc(100vw - 1.5rem));
+  transform: translateX(-50%);
+  border-radius: 1.75rem;
+  background: var(--isl-bg);
+  color: var(--isl-ink);
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  line-height: 1.3;
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--bg-main) 55%, transparent), 0 10px 30px -8px color-mix(in oklch, #000 55%, transparent);
+  transition: width 380ms var(--isl-ease), border-radius 380ms var(--isl-ease);
+}
+.isl[data-at="bottom"] { bottom: calc(var(--rr-lid) * 0.6 + 0.9rem); }
+.isl[data-at="top"] { top: calc(var(--rr-nav) + 0.5rem); }
+.isl[data-open] { width: min(26rem, calc(100vw - 1.5rem)); border-radius: 1.5rem; }
+/* opening upward from the lower lid: the row stays where the thumb is */
+.isl[data-at="bottom"] { display: flex; flex-direction: column-reverse; }
+
+.isl button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.isl button:focus-visible { outline: 2px solid var(--isl-ink); outline-offset: 2px; }
+
+.isl__row { display: flex; align-items: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.375rem 0.875rem 0.375rem 0.375rem; }
+
+/* the one thing to press, inside a ring that is the progress */
+.isl__main { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 50%; transition: transform 160ms ease-out; }
+.isl__main svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.isl__main:active { transform: scale(0.94); }
+.isl__track { fill: none; stroke: color-mix(in oklch, var(--isl-ink) 22%, transparent); stroke-width: 2.5; }
+.isl__ring { fill: none; stroke: var(--isl-ink); stroke-width: 2.5; stroke-linecap: round; transition: stroke-dashoffset 400ms ease-out; }
+.isl__glyph { fill: var(--isl-ink); transform: rotate(90deg); transform-origin: 20px 20px; }
+.isl__glyph--line { fill: none; stroke: var(--isl-ink); stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+
+.isl__title { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0 0.25rem; text-align: start; display: flex; flex-direction: column; justify-content: center; gap: 0.1rem; }
+.isl__name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+.isl__name b { margin-right: 0.5em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--isl-soft); }
+.isl__sub { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 0.75rem; color: var(--isl-soft); }
+/* the page just did something: its phrase stands here for a moment */
+.isl__sub[data-flash] { color: var(--isl-ink); font-weight: 600; animation: isl-flash 320ms var(--isl-ease) both; }
+.isl__sub[data-flash]::before { content: "▸ "; }
+@keyframes isl-flash {
+  from { opacity: 0; transform: translateY(0.4em); }
+}
+
+.isl__steps { display: none; flex: none; }
+.isl__steps button { width: 2.25rem; height: 2.75rem; padding: 0; }
+.isl__steps svg { display: block; width: 1.25rem; height: 1.25rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.isl[data-open] .isl__steps { display: inline-flex; }
+.isl__how { flex: none; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; background: var(--isl-ink); color: var(--isl-bg); }
+.isl[data-open] .isl__how { display: none; }
+
+/* the rest opens out of the pill */
+.isl__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 380ms var(--isl-ease); }
+.isl[data-open] .isl__more { grid-template-rows: 1fr; }
+.isl__inner { min-height: 0; overflow: hidden; padding: 0 0.875rem; opacity: 0; transition: opacity 200ms ease-out; }
+.isl[data-open] .isl__inner { opacity: 1; transition-delay: 120ms; }
+.isl[data-at="bottom"][data-open] .isl__inner { padding-top: 0.875rem; }
+.isl[data-at="top"][data-open] .isl__inner { padding-bottom: 0.875rem; }
+
+.isl__modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; padding: 0.25rem; border-radius: 999px; background: color-mix(in oklch, var(--isl-ink) 16%, transparent); }
+.isl__modes button { min-height: 2.75rem; border-radius: 999px; font-weight: 600; transition: background-color 160ms ease-out, color 160ms ease-out; }
+.isl__modes button[aria-checked="true"] { background: var(--isl-ink); color: var(--isl-bg); }
+.isl__says { margin: 0.75rem 0.25rem 0.25rem; min-height: 2.6em; font-size: 0.8125rem; text-wrap: pretty; }
+
+.isl__line { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin: 0.5rem 0.25rem 0; padding-top: 0.5rem; border-top: 1px solid color-mix(in oklch, var(--isl-ink) 22%, transparent); }
+.isl__line > span:first-child { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--isl-soft); }
+.isl__speeds { display: inline-flex; }
+.isl__speeds button { min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; font-variant-numeric: tabular-nums; color: var(--isl-soft); }
+.isl__speeds button[aria-checked="true"] { color: var(--isl-ink); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; }
+.isl__note { margin: 0.25rem 0.25rem 0; font-size: 0.75rem; color: var(--isl-soft); text-wrap: pretty; }
+
+@media (hover: hover) and (pointer: fine) {
+  .isl__modes button:not([aria-checked="true"]):hover,
+  .isl__steps button:hover { background: color-mix(in oklch, var(--isl-ink) 14%, transparent); border-radius: 999px; }
+  .isl__speeds button:hover { color: var(--isl-ink); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl, .isl__more, .isl__inner, .isl__ring, .isl__main { transition: none; }
+  .isl__sub[data-flash] { animation: none; }
+}

@@ -1,9 +1,10 @@
 """
 PROTO read-rework: voice takes for the narrated read (docs/READ_EYE_PLAN.md).
 
-Speaks a few blocks of a page with Phonon 31m (Gradium, Apache 2.0), on this
-machine, in several voices, and writes for each voice one audio file and one
-timings file under public/proto/read-voices/.
+Speaks a whole page with Phonon 31m (Gradium, Apache 2.0), on this machine,
+and writes one audio file and one timings file per voice under
+public/proto/read-voices/<page>/. The voice is Spencer (Arun, 2026-12-02:
+"keep spencer"); another name on the command line makes a take to compare.
 
 Phonon returns no word times. Each sentence is synthesised on its own, so a
 sentence's start and end are exact; the words inside it are spread across the
@@ -11,9 +12,8 @@ part of the sentence that has sound, by word length with a pause after
 punctuation (the same placeholder method the reference calls "estimated").
 
 Run from the worktree root:
-  .tts-venv/Scripts/python src/proto/read-rework/narrate.py                      # the short sample, four voices
-  .tts-venv/Scripts/python src/proto/read-rework/narrate.py --page eye Spencer   # a whole page, one voice
-                                                                                 # (dev server on 3066 must be up)
+  .tts-venv/Scripts/python src/proto/read-rework/narrate.py --page reads   # the page's ?p= key
+                                                                           # (dev server on 3066 must be up)
 Needs: pip install ptts numpy beautifulsoup4, and ffmpeg on PATH.
 """
 
@@ -30,11 +30,11 @@ import ptts
 
 HERE = Path(__file__).parent
 OUT = HERE.parents[2] / "public" / "proto" / "read-voices"
-# Round 2 of the takes (Arun, 2026-12-02: "mild and easy going … all feels so punchy").
-# The catalogue leans to support-desk energy; these are its unhurried voices.
-VOICES = ["Spencer", "Hadley", "Everly", "Bryony"]
+# Round 2 of the takes (Arun, 2026-12-02: "mild and easy going … all feels so punchy") tried the
+# catalogue's unhurried voices: Spencer, Hadley, Everly, Bryony. He kept Spencer.
+VOICES = ["Spencer"]
 SPOKEN = {"p", "ul", "ol", "h2", "h3", "h4", "blockquote"}
-PROTO = "http://localhost:3066/proto/read-rework?v=4&p="
+PROTO = "http://localhost:3066/proto/read-rework?p="
 # Phonon's one pace control: above 0 speaks slower (0.3 measured about 25% longer, and it tops out there).
 SLOWER = 0.2
 GAP = {"P": 0.5, "H2": 0.85, "H3": 0.7}  # silence after a sentence, by block: room to breathe
@@ -123,12 +123,13 @@ def spread(words, start, end):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("voices", nargs="*", default=None)
-    ap.add_argument("--page", help="narrate a whole prototype page (its ?p= key) instead of the short sample")
+    ap.add_argument("--page", default="eye", help="the prototype page to narrate (its ?p= key)")
     args = ap.parse_args()
     voices = args.voices or VOICES
-    blocks = page_blocks(args.page) if args.page else json.loads((HERE / "voices-sample.json").read_text(encoding="utf-8"))
+    blocks = page_blocks(args.page)
     print(f"{len(blocks)} spoken blocks, {sum(len(b['words']) for b in blocks)} words")
-    OUT.mkdir(parents=True, exist_ok=True)
+    out = OUT / args.page
+    out.mkdir(parents=True, exist_ok=True)
     ptts.set_num_threads(4)
     tts = ptts.TTS(lang="en", quant="q8", conditions={"duration_delta": SLOWER})
     sr = tts.sample_rate
@@ -155,32 +156,32 @@ def main():
         pcm = np.concatenate(pcm_all)
         pcm = pcm * (PEAK / max(float(np.abs(pcm).max()), 1e-6))
         slug = voice.lower().replace(" ", "-")
-        wav = OUT / f"{slug}.wav"
+        wav = out / f"{slug}.wav"
         with wave.open(str(wav), "wb") as f:
             f.setnchannels(1)
             f.setsampwidth(2)
             f.setframerate(sr)
             f.writeframes((np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes())
-        mp3 = OUT / f"{slug}.mp3"
+        mp3 = out / f"{slug}.mp3"
         subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", SOFTEN, "-ar", "44100", "-ac", "1", "-b:a", "56k" if args.page else "96k", str(mp3)],
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", SOFTEN, "-ar", "44100", "-ac", "1", "-b:a", "56k", str(mp3)],
             check=True,
         )
         wav.unlink()
-        (OUT / f"{slug}.json").write_text(
+        (out / f"{slug}.json").write_text(
             json.dumps({"voice": voice, "engine": "Phonon 31m (Gradium, Apache 2.0)", "source": "estimated-per-sentence", "slower": SLOWER, "master": SOFTEN, "duration": round(t, 3), "words": timings}, indent=1),
             encoding="utf-8",
         )
         desc = next((v["description"] for v in ptts.catalog_voices() if v["name"] == voice), "")
-        index.append({"voice": voice, "slug": slug, "seconds": round(t, 1), "description": desc, "whole": bool(args.page)})
+        index.append({"voice": voice, "slug": slug, "seconds": round(t, 1), "description": desc, "whole": True})
         print(f"{voice}: {t:.1f}s, {len(timings)} words")
 
     # voices not made in this run keep their takes; the ones made now replace their own
-    old = json.loads((OUT / "index.json").read_text(encoding="utf-8"))["voices"] if (OUT / "index.json").exists() else []
+    old = json.loads((out / "index.json").read_text(encoding="utf-8"))["voices"] if (out / "index.json").exists() else []
     made = {v["slug"] for v in index}
     merged = [next(n for n in index if n["slug"] == v["slug"]) if v["slug"] in made else v for v in old]
     merged += [n for n in index if n["slug"] not in {v["slug"] for v in old}]
-    (OUT / "index.json").write_text(json.dumps({"voices": merged}, indent=1), encoding="utf-8")
+    (out / "index.json").write_text(json.dumps({"voices": merged}, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

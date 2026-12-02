@@ -24,14 +24,19 @@ import "@/components/read/read.css";
 import "./picker.css";
 import "./rr.css";
 
-/** Round 1 was the three directions; round 2 (the default) grows the one chosen, Rim, into the eye. */
+/**
+ * Round 1 was the three directions; round 2 grew the one chosen, Rim, into the eye.
+ * Round 3 (the default) is the lesson with its three modes in one control: the
+ * choice left is where that control sits.
+ */
 const ROUNDS: Record<number, string[]> = {
   1: ["Now", "Rail", "Rim", "Book"],
   2: ["Rim", "Globe", "Fixation", "Lesson"],
+  3: ["Below", "Above"],
 };
 
 export function Harness({ initial, round, doc, all, rail }: { initial: number; round: number; doc: ProtoDoc; all: ProtoPage[]; rail: RailGroup[] }) {
-  const NAMES = ROUNDS[round] ?? ROUNDS[2];
+  const NAMES = ROUNDS[round] ?? ROUNDS[3];
   const [current, setCurrent] = useState(() => Math.min(Math.max(initial - 1, 0), NAMES.length - 1));
   const [mounted, setMounted] = useState(false);
   const [ready, setReady] = useState(false);
@@ -88,7 +93,7 @@ export function Harness({ initial, round, doc, all, rail }: { initial: number; r
 
   /** A sample page opens inside the prototype, in the same direction; any other page at its real address. */
   const hrefOf = useCallback(
-    (p: { href?: string; sample?: string }) => (p.sample ? `/proto/read-rework?p=${p.sample}&v=${current + 1}${round === 1 ? "&round=1" : ""}` : p.href),
+    (p: { href?: string; sample?: string }) => (p.sample ? `/proto/read-rework?p=${p.sample}&v=${current + 1}${round === 3 ? "" : `&round=${round}`}` : p.href),
     [current, round],
   );
 
@@ -131,6 +136,8 @@ export function Harness({ initial, round, doc, all, rail }: { initial: number; r
         {name === "Globe" ? <Globe {...props} mode="globe" /> : null}
         {name === "Fixation" ? <Globe {...props} mode="fixation" /> : null}
         {name === "Lesson" ? <Globe {...props} mode="lesson" /> : null}
+        {name === "Below" ? <Globe {...props} mode="lesson" island="bottom" /> : null}
+        {name === "Above" ? <Globe {...props} mode="lesson" island="top" /> : null}
       </div>
     </ReadEraSurface>
   );

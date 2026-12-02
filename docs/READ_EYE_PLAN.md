@@ -132,6 +132,22 @@ Checked in the browser, 1970, at 1440 and 375 px: cues fire with the voice (blin
 
 Open after this build: which effects are too much (the era swap and the white page are the loudest); whether figures should also answer the pointer; a second page's score.
 
+## Round 3 (2026-12-02): three ways, one control, a lesson written for the format
+
+Arun, after watching phase 4: show the control "like dynamic island … easier to see and intuitive"; the side marks "wider … with progress bar and show the interaction there"; "the lesson mode will have three category" (plain article; interaction through scroll without audio; everything in sync with audio); the animation was "added on top of … the existing content", so "use different content"; use **pretext** for words and typography; "write the skill to sustain the format"; "speed of the flow or the article audio".
+
+Built, as round 3 of the prototype (now the default; rounds 1 and 2 at `?round=`):
+
+- **Three ways to read one page**, one score: **Read** (an article, nothing moves), **Scroll** (no sound; a phrase sets off its effect as it crosses the reading line, a figure plays as it arrives, scrolling back arms them again) and **Listen** (voice, lit word and effects together). `?m=read|scroll|listen`; the last choice is remembered; a reader who asked for less motion starts in Read.
+- **The island** (`Island.tsx`): one solid pill in the thin middle of a lid, in the page's two colours swapped. Closed: the one thing to press inside a progress ring, where the reader is, the mode. Open: the three ways with a line each, speed (0.8, 1, 1.2, 1.5×; the voice keeps its pitch), and the line that says the voice is generated. It names each effect as it fires. The picker's two variants are its place: **Below** (default) and **Above**.
+- **The rims**: the globe is drawn smaller so names have about 250 px at 1440 (was about 150) and may take two lines; the mark is wider and answers when the page does something; the part of each rim already read is drawn in the accent; the section being read carries a track with its progress and a dot for every cue in it, filled once fired, clickable.
+- **Pretext** (`@chenglou/pretext` 1.0.0, MIT, a new dependency) sets the text of four figures (`flow.tsx`): the stops of a reading eye on real letters, the window of one stop (sharp, legible, blur), a paragraph that makes room for a pupil opening from 2 to 8 mm, and a paragraph set between two lids that blink. The text is laid out again on every frame; all four answer the pointer by themselves and take commands from the score (`["fig", id, command]`).
+- **A lesson written with its score**: "How the eye reads" (`lessons/how-the-eye-reads.mdx`, `?p=reads`, the default page), 363 spoken words in five sections, 20 cues, four figures, Spencer's take 157 s. It lives in the prototype, not in `content/`, and is marked a draft: the writing is his to approve. Figures in it: fixation about a quarter second, jumps of seven to nine letters in about thirty milliseconds, one in ten backwards, the window three or four letters left and about fourteen right, the pupil two to eight millimetres, blinks about seventeen a minute at rest and four or five while reading.
+- **The skill**: `.claude/skills/read-lesson/SKILL.md` (what is settled and what is his to choose, the three ways, the order for writing a lesson, the tree for choosing an effect, the rules for a pretext figure, narration, the checks before showing him).
+- Takes moved to one folder a page (`public/proto/read-voices/<page>/`); the three sample voices he did not keep are deleted.
+
+Checked in the browser, 1970, 1440 and 375 px: Scroll mode fires every cue of the first three sections in order and the island names them; Listen mode on the new lesson follows Spencer's take (lit word, cues, figure, counter); Read mode shows no marks and nothing recedes; the four figures re-set at phone width with no sideways scroll; Above variant; rounds 1 and 2 and the other sample pages still load. Not checked: the other nine eras, the speed control by ear, browser-speech mode on a page without a take, and how any of it sounds.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -165,3 +181,9 @@ Open after this build: which effects are too much (the era swap and the white pa
 | 2026-12-02 | Phase 4 built in the Lesson view: a score of 54 word cues on the loader-eye page, figures that play themselves, live phrases a click sets off | Arun: "not just like a dictation app … the design that speaks for its words … animated with that effects" | pending user |
 | 2026-12-02 | The voice no longer reads links' hidden hover cards; the take was regenerated (501 s, was 619 s) | Found while placing cues: 304 words nobody can see were being narrated | self |
 | 2026-12-02 | The era-swap effect sets `data-era-surface` on the page for one paragraph, then puts it back | The sentence is about the page changing era behind a blink; the lids and ruler stay in the visitor's era | self (the loudest effect: his call) |
+| 2026-12-02 | Round 3: island control, three ways (read, scroll, listen), speed, wider rims with progress and cue dots | Arun's brief after phase 4 | pending user |
+| 2026-12-02 | New dependency `@chenglou/pretext` 1.0.0 for text figures | Arun: "we can use pretext to elevate the design choice" | user, 2026-12-02 |
+| 2026-12-02 | A lesson written for the format ("How the eye reads") lives in the prototype, not in `content/` | The writing is unapproved; nothing unapproved goes on the real Read | self |
+| 2026-12-02 | The effects toggle is gone: the three ways decide it (Read has none) | One control, no setting that contradicts the mode | self |
+| 2026-12-02 | Voice choice removed from the control; other voices' samples deleted | Arun: "keep spencer" | user, 2026-12-02 |
+| 2026-12-02 | Default way in the prototype is Listen (Read under reduced motion); default on real pages left open | So the full thing is seen first while judging | self (his call for real pages) |

@@ -41,6 +41,8 @@ pre[data-fx-reveal] { animation: fx-reveal 2800ms steps(13, end) both; }
 [data-fx-tight] > div > *:not([data-rr-focus]) { opacity: 0.14 !important; }
 [data-fx-solo] > div > *:not([data-rr-focus]) { opacity: 0.04 !important; }
 
+[data-fx-blind] > div > * { opacity: 0.03 !important; transition: none !important; }
+
 /* each layer its own module */
 [data-fx-modules] > div > *,
 [data-fx-two] > div > [data-rr-focus],

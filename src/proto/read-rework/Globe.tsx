@@ -14,6 +14,12 @@
  *   figure and close for text, as a pupil does.
  * - mode "lesson": Space plays a block. The lit word is where the eye is;
  *   the page keeps the spoken block on the reading line.
+ * - round 3: the lesson has three ways, chosen in the island (Island.tsx):
+ *   read (an article, nothing moves), scroll (no sound; the page acts as each
+ *   phrase passes the reading line) and listen (voice, lit word and effects
+ *   together). The rims are wider and carry the progress: the part of each
+ *   rim already read is drawn in the accent, and the section being read has
+ *   a track with a dot for everything the page does in it.
  *
  * Narrow windows fall back to round 1's single arc under the upper lid.
  */
@@ -21,6 +27,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as fx from "./fx";
+import { Island, type How } from "./Island";
 import { PrevNext } from "./Rail";
 import { Rim } from "./Rim";
 import { Body, LinkedLists, PageHead, lidBottom, midLine, navBottom, sampleOf, two, useSpy } from "./shared";
@@ -176,11 +183,10 @@ interface TakeWord {
   end: number;
 }
 
-/** Generated takes exist for one page so far (narrate.py): the loader eye, whole in one voice, its first blocks in the others. */
-const TAKES_FOR = "eye";
+/** Generated takes (narrate.py), one folder a page: <page>/index.json, <page>/<voice>.mp3 and .json. A page without one is read by the browser's own speech. */
 const TAKES_AT = "/proto/read-voices";
 
-function useLesson(on: boolean, pageKey: string, layout: string) {
+function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
   const [playing, setPlaying] = useState(false);
   const [index, setIndex] = useState(0);
   const [total, setTotal] = useState(0);
@@ -198,16 +204,26 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
   const frame = useRef(0);
   const handTimer = useRef(0);
   const busy = useRef(false);
-  // phase 4: the page's score, placed in its text; off by default for a reader who asked for less motion
-  const [effects, setEffects] = useState(true);
+  // phase 4: the page's score, placed in its text. Reading mode leaves it alone.
+  const effects = how !== "read";
   const placed = useRef<fx.Placed[]>([]);
   const [live, setLive] = useState(0);
-  useEffect(() => setEffects(!window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+  const [speed, setSpeed] = useState(1);
+  // what the page has done so far, and the last thing it did (the rim and the island show both)
+  const [fired, setFired] = useState<ReadonlySet<number>>(new Set());
+  const [last, setLast] = useState<{ n: number; on: string } | null>(null);
+  const note = useCallback((p: fx.Placed) => {
+    const k = placed.current.indexOf(p);
+    setFired((f) => (f.has(k) ? f : new Set(f).add(k)));
+    setLast((l) => ({ n: (l?.n ?? 0) + 1, on: p.cue.on }));
+  }, []);
 
   useEffect(() => {
-    if (!on || pageKey !== TAKES_FOR) return;
+    setTakes(null);
+    setTake(null);
+    if (!on) return;
     let live = true;
-    fetch(`${TAKES_AT}/index.json`)
+    fetch(`${TAKES_AT}/${pageKey}/index.json`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (live && d) {
@@ -226,17 +242,22 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
     audio.current = null;
     times.current = [];
     if (!take) return;
-    const a = new Audio(`${TAKES_AT}/${take}.mp3`);
+    const a = new Audio(`${TAKES_AT}/${pageKey}/${take}.mp3`);
     a.preload = "auto";
     audio.current = a;
-    fetch(`${TAKES_AT}/${take}.json`)
+    fetch(`${TAKES_AT}/${pageKey}/${take}.json`)
       .then((r) => r.json())
       .then((d) => {
         times.current = d.words;
       })
       .catch(() => undefined);
     return () => a.pause();
-  }, [take]);
+  }, [take, pageKey]);
+
+  // the pace: the voice keeps its pitch, the lit word and the effects follow its clock
+  useEffect(() => {
+    if (audio.current) audio.current.playbackRate = speed;
+  }, [speed, take]);
 
   useEffect(() => {
     if (!on) return;
@@ -288,6 +309,8 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       setBlock(b);
       setPlaying(true);
       busy.current = true;
+      // what is ahead has not happened yet
+      setFired((f) => new Set([...f].filter((k) => (placed.current[k]?.block ?? 0) < i)));
       const r = b.getBoundingClientRect();
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       window.scrollTo({ top: window.scrollY + r.top + Math.min(r.height / 2, 110) - midLine(), behavior: calm ? "instant" : "smooth" });
@@ -313,7 +336,10 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       const lit = (at: number) => {
         lightWord(at >= 0 ? words[at] : undefined);
         if (at >= 0) fx.follow(words[at]);
-        while (done < cues.length && cues[done].last <= at) fx.run(cues[done++], b, words);
+        while (done < cues.length && cues[done].last <= at) {
+          fx.run(cues[done], b, words);
+          note(cues[done++]);
+        }
       };
 
       // a generated take: the audio leads, the lit word is read off its clock
@@ -323,6 +349,7 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
         const from = mineTimes[0].start;
         const to = mineTimes[mineTimes.length - 1].end;
         if (a.paused || a.currentTime < from - 1.2 || a.currentTime > to) a.currentTime = Math.max(0, from - 0.08);
+        a.playbackRate = speed;
         void a.play().catch(() => stop());
         const follow = () => {
           if (mine !== run.current) return;
@@ -346,10 +373,11 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
         const w = words[k];
         lit(k++);
         const pause = /[.!?:]$/.test(w.text) ? 300 : /[,;]$/.test(w.text) ? 140 : 0;
-        timer.current = window.setTimeout(tick, (60000 / 175) * (0.55 + w.text.length / 11) + pause);
+        timer.current = window.setTimeout(tick, ((60000 / 175) * (0.55 + w.text.length / 11) + pause) / speed);
       };
       if (speaking) {
         const u = new SpeechSynthesisUtterance(words.map((w) => w.text).join(" "));
+        u.rate = speed;
         u.onboundary = (e) => {
           if (mine !== run.current || (e.name && e.name !== "word")) return;
           led = true;
@@ -366,34 +394,143 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       }
       tick();
     },
-    [sound, voice, take, stop, effects],
+    [sound, voice, take, stop, effects, speed, note],
   );
 
-  /** A live phrase, set off by hand. It ends by itself, unless the voice is running: then the next block ends it. */
-  const fire = useCallback((p: fx.Placed) => {
-    const b = blocks.current[p.block];
+  /** Brings a block to the reading line without playing it (scroll mode's step). */
+  const go = useCallback((i: number) => {
+    const list = blocks.current;
+    const b = list[Math.max(0, Math.min(list.length - 1, i))];
     if (!b) return;
-    if (!busy.current) fx.clear();
-    fx.run(p, b, wordsOf(b));
-    window.clearTimeout(handTimer.current);
-    handTimer.current = window.setTimeout(() => {
-      if (!busy.current) fx.clear();
-    }, 6500);
+    const r = b.getBoundingClientRect();
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: window.scrollY + r.top + Math.min(r.height / 2, 110) - midLine(), behavior: calm ? "instant" : "smooth" });
   }, []);
+
+  // Scroll mode: no voice. A phrase sets off its effect as it passes the reading line going down;
+  // a figure plays itself as it arrives there. Scrolling back up arms them again.
+  useEffect(() => {
+    if (!on || how !== "scroll") return;
+    const list = blocks.current;
+    const passed = new Map<fx.Placed, boolean>();
+    let cur = -2;
+    let queue: fx.Placed[] = [];
+    let pumping = 0;
+    let raf = 0;
+    const pump = () => {
+      const p = queue.shift();
+      if (!p) return void (pumping = 0);
+      fx.run(p, list[p.block], wordsOf(list[p.block]));
+      note(p);
+      // phrases on one line of text cross together: let each be seen
+      pumping = window.setTimeout(pump, 420);
+    };
+    const read = () => {
+      raf = 0;
+      const line = midLine();
+      let at = -1;
+      for (let i = 0; i < list.length; i++) {
+        const r = list[i].getBoundingClientRect();
+        if (r.top > line) break;
+        if (r.bottom >= line) at = i;
+      }
+      if (at !== cur) {
+        const first = cur === -2;
+        cur = at;
+        fx.clear();
+        queue = [];
+        if (at >= 0) setIndex(at);
+        if (!first && at >= 0 && !SPOKEN.test(list[at].tagName)) fx.look(list[at]);
+      }
+      for (const p of placed.current) {
+        if (p.block !== at) {
+          passed.set(p, p.block < at);
+          continue;
+        }
+        const r = p.range.getBoundingClientRect();
+        const now = r.top + r.height / 2 <= line;
+        if (passed.get(p) === false && now) queue.push(p);
+        passed.set(p, now);
+      }
+      if (queue.length && !pumping) pump();
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(pumping);
+      if (raf) cancelAnimationFrame(raf);
+      fx.clear();
+    };
+  }, [on, how, layout, live, note]);
+
+  /** A live phrase, set off by hand. It ends by itself, unless the voice is running: then the next block ends it. */
+  const fire = useCallback(
+    (p: fx.Placed) => {
+      const b = blocks.current[p.block];
+      if (!b) return;
+      if (!busy.current) fx.clear();
+      fx.run(p, b, wordsOf(b));
+      note(p);
+      window.clearTimeout(handTimer.current);
+      handTimer.current = window.setTimeout(() => {
+        if (!busy.current) fx.clear();
+      }, 6500);
+    },
+    [note],
+  );
 
   useEffect(() => stop, [stop]);
 
-  return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, blocks, takes, take, setTake, effects, setEffects, placed, fire, live };
+  return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, go, blocks, takes, take, setTake, effects, placed, fire, live, speed, setSpeed, fired, last };
 }
 
-export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode }) {
+export function Globe({ doc, all, hrefOf, mode, island = "bottom" }: VariantProps & { mode: Mode; island?: "bottom" | "top" }) {
   const ids = doc.sections.map((s) => s.id);
   const spy = useSpy(ids, midLine);
   const dims = useDims();
   const narrow = dims ? dims.w < 1120 : false;
-  const lesson = useLesson(mode === "lesson", doc.key, narrow ? "narrow" : "wide");
-  const focus = useFixation(mode !== "globe", lesson.block, narrow ? "narrow" : "wide");
+  const layout = narrow ? "narrow" : "wide";
+  const lessonOn = mode === "lesson";
+
+  // the lesson's three ways (Island.tsx). ?m= or the last choice picks one; a reader who asked for less motion starts in "read"
+  const [how, setHowState] = useState<How>("listen");
+  useEffect(() => {
+    if (!lessonOn) return;
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("rr-how");
+    } catch {
+      /* no storage */
+    }
+    const pick = [new URLSearchParams(window.location.search).get("m"), saved].find((x) => x === "read" || x === "scroll" || x === "listen") as How | undefined;
+    setHowState(pick ?? (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "read" : "listen"));
+  }, [lessonOn]);
+
+  const lesson = useLesson(lessonOn, doc.key, layout, lessonOn ? how : "read");
+  const { effects, live, fire, placed, stop, fired, last } = lesson;
+  const view: Mode = !lessonOn ? mode : how === "read" ? "globe" : how === "scroll" ? "fixation" : "lesson";
+  const focus = useFixation(view !== "globe", lesson.block, layout);
   const [browse, setBrowse] = useState({ l: 0, r: 0 });
+
+  const setHow = useCallback(
+    (h: How) => {
+      stop();
+      setHowState(h);
+      try {
+        window.localStorage.setItem("rr-how", h);
+      } catch {
+        /* no storage */
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.set("m", h);
+      window.history.replaceState(null, "", url);
+    },
+    [stop],
+  );
 
   useEffect(() => {
     const back = () => setBrowse((b) => (b.l || b.r ? { l: 0, r: 0 } : b));
@@ -401,35 +538,59 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
     return () => window.removeEventListener("scroll", back);
   }, []);
 
+  const from = () => Math.max(0, focus ? lesson.blocks.current.indexOf(focus) : lesson.index);
+
   // Space plays and pauses, as in the reference; never while typing or on a control
   useEffect(() => {
-    if (mode !== "lesson") return;
+    if (!lessonOn || how !== "listen") return;
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (e.key !== " " || !t || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName) || t.isContentEditable) return;
+      if (e.key !== " " || !t || /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(t.tagName) || t.isContentEditable || t.closest("[role=button]")) return;
       e.preventDefault();
       if (lesson.playing) lesson.stop();
       else lesson.play(Math.max(0, focus ? lesson.blocks.current.indexOf(focus) : lesson.index));
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [mode, lesson, focus]);
+  }, [lessonOn, how, lesson, focus]);
 
   // a live phrase answers a click, whether or not the voice is running
-  const { effects, live, fire, placed } = lesson;
   useEffect(() => {
-    if (mode !== "lesson" || !effects || !live) return;
+    if (!lessonOn || !effects || !live) return;
     const root = document.querySelector("[data-rr-body]");
     if (!root) return;
     const onClick = (e: Event) => {
       const m = e as MouseEvent;
-      if ((m.target as Element | null)?.closest("a,button,summary") || window.getSelection()?.toString()) return;
+      if ((m.target as Element | null)?.closest("a,button,summary,[data-fig]") || window.getSelection()?.toString()) return;
       const p = fx.hit(m.clientX, m.clientY, placed.current);
       if (p) fire(p);
     };
     root.addEventListener("click", onClick);
     return () => root.removeEventListener("click", onClick);
-  }, [mode, effects, live, fire, placed, narrow]);
+  }, [lessonOn, effects, live, fire, placed, narrow]);
+
+  // what the page does in each section, and how far through the section each thing is: the dots on the right rim's track
+  const [secCues, setSecCues] = useState<{ k: number; f: number }[][]>([]);
+  const idKey = ids.join("|");
+  useEffect(() => {
+    if (!lessonOn || !live) return setSecCues([]);
+    const tops = ids.map((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? 0) + window.scrollY);
+    const end = (document.querySelector("[data-rr-end]")?.getBoundingClientRect().top ?? 0) + window.scrollY;
+    const out: { k: number; f: number }[][] = ids.map(() => []);
+    placed.current.forEach((p, k) => {
+      const y = p.range.getBoundingClientRect().top + window.scrollY;
+      let sec = -1;
+      tops.forEach((t, i) => {
+        if (t <= y) sec = i;
+      });
+      if (sec < 0) return;
+      const to = sec + 1 < tops.length ? tops[sec + 1] : end;
+      out[sec].push({ k, f: Math.max(0, Math.min(1, (y - tops[sec]) / Math.max(1, to - tops[sec]))) });
+    });
+    setSecCues(out);
+    // ids are compared by value through idKey
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lessonOn, live, layout, idKey, dims?.w, placed]);
 
   const left = useMemo(() => {
     const out: Item[] = [];
@@ -461,22 +622,42 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
     return out;
   }, [doc, hrefOf]);
 
+  const isle = lessonOn ? (
+    <Island
+      at={island}
+      how={how}
+      setHow={setHow}
+      playing={lesson.playing}
+      onPlay={() => (lesson.playing ? lesson.stop() : lesson.play(from()))}
+      onStep={(d) => (how === "listen" ? lesson.play(Math.max(0, lesson.index + d)) : lesson.go(lesson.index + d))}
+      index={lesson.index}
+      total={lesson.total}
+      title={spy.active >= 0 ? doc.sections[spy.active].text : doc.page.title}
+      n={spy.active + 1}
+      progress={spy.page}
+      speed={lesson.speed}
+      setSpeed={lesson.setSpeed}
+      voice={lesson.take ? (lesson.takes?.voices.find((v) => v.slug === lesson.take)?.voice ?? null) : null}
+      last={last}
+    />
+  ) : null;
+
   if (dims && narrow)
     return (
-      <div data-rr-mode={mode}>
-        {mode === "lesson" ? <style>{WORD_CSS}</style> : null}
+      <div data-rr-mode={view}>
+        {lessonOn ? <style>{WORD_CSS}</style> : null}
         <Rim doc={doc} all={all} hrefOf={hrefOf} />
-        {mode === "lesson" ? <LessonBar lesson={lesson} focus={focus} /> : null}
+        {isle}
       </div>
     );
 
-  // the globe: one circle centred between the lids
+  // the globe: one circle centred between the lids. Round 3 draws it smaller, so the names outside it have room.
   const cx = dims ? dims.w / 2 : 0;
   const band = dims ? dims.h - dims.nav - dims.lid : 0;
   const cy = band / 2;
-  const R = dims ? Math.max(380, Math.min(dims.w / 2 - 204, 620)) : 0;
+  const R = dims ? Math.max(360, Math.min(dims.w / 2 - 290, 620)) : 0;
   // what is left outside the globe for a name, at its widest point
-  const room = Math.max(96, cx - R - 48);
+  const room = Math.max(96, cx - R - 40);
   const reach = R * Math.asin(Math.min(0.98, (band / 2) / R));
 
   const hereAt = left.findIndex((it) => it.kind === "here");
@@ -486,8 +667,18 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
   const markR = secAt + (secTo - secAt) * (spy.active >= 0 ? spy.within : 0) + browse.r;
 
   // the pupil: the rims part when the eye is on something wider than the column of text
-  const wide = mode !== "globe" && focus ? focus.getBoundingClientRect().width > 700 || !SPOKEN.test(focus.tagName) : false;
+  const wide = view !== "globe" && focus ? focus.getBoundingClientRect().width > 700 || !SPOKEN.test(focus.tagName) : false;
   const open = wide ? 26 : 0;
+
+  /** The part of a rim already read: from where this page (left) or its first section (right) began, down to the mark. */
+  const readArc = (side: "l" | "r") => {
+    if (browse[side]) return null;
+    const done = Math.min(Math.max(side === "l" ? STEP * spy.page : markR, 0), reach);
+    if (done < 2) return null;
+    const th = -done / R;
+    const x = (t: number) => (side === "l" ? cx - R * Math.cos(t) : cx + R * Math.cos(t));
+    return <path className="gl-read" d={`M ${r2(x(th))} ${r2(cy + R * Math.sin(th))} A ${r2(R)} ${r2(R)} 0 0 ${side === "r" ? 1 : 0} ${r2(x(0))} ${r2(cy)}`} />;
+  };
 
   const arc = (side: "l" | "r", items: Item[], mark: number) => (
     <div
@@ -498,11 +689,13 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
     >
       <svg aria-hidden="true">
         <circle cx={r2(cx)} cy={r2(cy)} r={r2(R)} />
-        <circle className="gl-fine" cx={r2(cx)} cy={r2(cy)} r={r2(R + (side === "l" ? 9 : 9))} />
+        <circle className="gl-fine" cx={r2(cx)} cy={r2(cy)} r={r2(R + 9)} />
+        {readArc(side)}
       </svg>
-      <span className="gl-mark" style={{ left: side === "l" ? r2(cx - R - 10) : r2(cx + R - 26), top: r2(cy) }} aria-hidden="true" />
+      {/* the mark answers when the page does something: the right one, since the right rim is this page */}
+      <span key={side === "r" ? (last?.n ?? 0) : 0} className="gl-mark" data-ping={side === "r" && last && effects ? "" : undefined} style={{ left: side === "l" ? r2(cx - R - 22) : r2(cx + R - 42), top: r2(cy) }} aria-hidden="true" />
       <ol>
-        {items.map((it) => {
+        {items.map((it, at) => {
           const d = it.s - mark;
           if (Math.abs(d) > reach) return null;
           const th = d / R;
@@ -510,6 +703,9 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
           const y = cy + R * Math.sin(th);
           const deg = ((side === "l" ? -th : th) * 180) / Math.PI;
           const near = Math.abs(d) < STEP / 2;
+          // the section being read (and, on the left, this page) carries a track: how far through, and what happens on the way
+          const reading = (it.kind === "sec" && at === spy.active) || it.kind === "here";
+          const cues = it.kind === "sec" && effects ? (secCues[at] ?? []) : [];
           const inner = (
             <>
               <span className="gl-tick" aria-hidden="true" />
@@ -521,7 +717,7 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
             </>
           );
           return (
-            <li key={it.key} data-kind={it.kind} data-near={near ? "" : undefined} style={{ transform: `translate(${r2(x)}px, ${r2(y)}px) rotate(${r2(deg)}deg)`, opacity: r2(0.2 + 0.8 * (1 - Math.abs(d) / reach)) }}>
+            <li key={it.key} data-kind={it.kind} data-near={near ? "" : undefined} data-reading={reading ? "" : undefined} style={{ transform: `translate(${r2(x)}px, ${r2(y)}px) rotate(${r2(deg)}deg)`, opacity: r2(0.2 + 0.8 * (1 - Math.abs(d) / reach)) }}>
               {it.href?.startsWith("#") ? (
                 <a href={it.href} aria-current={near ? "location" : undefined}>
                   {inner}
@@ -533,6 +729,28 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
               ) : (
                 <span>{inner}</span>
               )}
+              {reading ? (
+                <span className="gl-track" data-note={near && it.note ? "" : undefined}>
+                  <i style={{ transform: `scaleX(${r2(it.kind === "here" ? spy.page : spy.within)})` }} />
+                  {cues.map((c) => (
+                    <button
+                      key={c.k}
+                      type="button"
+                      className="gl-cue"
+                      data-done={fired.has(c.k) ? "" : undefined}
+                      style={{ left: `${r2(c.f * 100)}%` }}
+                      title={placed.current[c.k]?.cue.on}
+                      aria-label={`Set off: ${placed.current[c.k]?.cue.on}`}
+                      onClick={() => {
+                        const p = placed.current[c.k];
+                        if (!p) return;
+                        if (!lesson.playing) lesson.go(p.block);
+                        window.setTimeout(() => fire(p), lesson.playing ? 0 : 420);
+                      }}
+                    />
+                  ))}
+                </span>
+              ) : null}
             </li>
           );
         })}
@@ -541,8 +759,8 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
   );
 
   return (
-    <div className="gl" data-rr-mode={mode}>
-      {mode === "lesson" ? <style>{WORD_CSS}</style> : null}
+    <div className="gl" data-rr-mode={view} data-gen={lessonOn ? "3" : undefined}>
+      {lessonOn ? <style>{WORD_CSS}</style> : null}
       {dims ? (
         <div className="gl-eye" style={{ top: dims.nav, height: band, ["--gl-room" as string]: `${Math.round(room)}px` }}>
           <nav aria-label="Every page of Read">{arc("l", left, markL)}</nav>
@@ -559,69 +777,7 @@ export function Globe({ doc, all, hrefOf, mode }: VariantProps & { mode: Mode })
         </footer>
       </article>
 
-      {mode === "lesson" ? <LessonBar lesson={lesson} focus={focus} /> : null}
-    </div>
-  );
-}
-
-function LessonBar({ lesson, focus }: { lesson: ReturnType<typeof useLesson>; focus: Element | null }) {
-  const from = () => Math.max(0, focus ? lesson.blocks.current.indexOf(focus) : lesson.index);
-  return (
-    <div className="gl-lesson" role="group" aria-label="Narrated read">
-      <button type="button" className="gl-lesson__play" onClick={() => (lesson.playing ? lesson.stop() : lesson.play(from()))}>
-        {lesson.playing ? "Pause" : "Listen"}
-        <kbd>Space</kbd>
-      </button>
-      <button type="button" aria-label="Previous block" onClick={() => lesson.play(Math.max(0, lesson.index - 1))}>
-        ↑
-      </button>
-      <button type="button" aria-label="Next block" onClick={() => lesson.play(lesson.index + 1)}>
-        ↓
-      </button>
-      <span className="gl-lesson__n">
-        {two(Math.min(lesson.index + 1, lesson.total))}/{lesson.total}
-      </span>
-      {lesson.live ? (
-        <button type="button" aria-pressed={lesson.effects} title="The dotted phrases do something when the voice reaches them. Click one to set it off yourself." onClick={() => lesson.setEffects((v) => !v)}>
-          {lesson.effects ? "Effects on" : "Effects off"}
-        </button>
-      ) : null}
-      {lesson.takes ? (
-        <span className="gl-lesson__voices" role="radiogroup" aria-label="Voice">
-          {lesson.takes.voices.map((v) => (
-            <button
-              key={v.slug}
-              type="button"
-              role="radio"
-              aria-checked={lesson.take === v.slug}
-              title={v.description}
-              onClick={() => {
-                lesson.stop();
-                lesson.setTake(v.slug);
-              }}
-            >
-              {v.voice}
-              {v.whole ? <small> · whole page</small> : null}
-            </button>
-          ))}
-          <button
-            type="button"
-            role="radio"
-            aria-checked={lesson.take === null}
-            title="This browser's own speech, for the whole page"
-            onClick={() => {
-              lesson.stop();
-              lesson.setTake(null);
-            }}
-          >
-            Browser
-          </button>
-        </span>
-      ) : (
-        <button type="button" aria-pressed={lesson.sound && lesson.voice} disabled={!lesson.voice} onClick={() => lesson.setSound((v) => !v)}>
-          {lesson.voice ? (lesson.sound ? "Voice on" : "Voice off") : "No voice here"}
-        </button>
-      )}
+      {isle}
     </div>
   );
 }

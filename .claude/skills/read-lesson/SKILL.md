@@ -1,0 +1,89 @@
+---
+name: read-lesson
+description: "Write or change a lesson on Read: a page whose words, figures, effects and voice are made together, read in three ways (read, scroll, listen). Use before writing a new lesson, adding a cue or an effect, building a text figure with pretext, generating narration, or touching the island control or the rims' progress. Triggers on: lesson, narrated read, interactive article, score, cue, on word, effect, live phrase, dotted phrase, scroll mode, listen mode, island, speed, narration, Spencer, Phonon, narrate.py, pretext, text figure, flow figure, how the eye reads, Effect Institute."
+---
+
+# Read lessons: words that do what they say
+
+A lesson is a Read page where the sentence and the thing the page does are written as one. The reader is inside the eye ([read-directory] rules still hold: era tokens only, calm, linkage). Plan and drift log: `docs/READ_EYE_PLAN.md`. Everything lives in `src/proto/read-rework/` until Arun approves a roll-out; **no real Read page changes before that.**
+
+## What is settled, and what is his to choose
+
+| Settled (do not reopen) | Open (build as an option, ask) |
+|---|---|
+| Rim on both sides = the eyeball; no eye drawn on the page | Island below or above (`?v=1` / `?v=2`) |
+| Three ways: Read, Scroll, Listen | Which effects are too loud (era swap, white page) |
+| Voice is generated: Phonon 31m, **Spencer**, mild and unhurried | Which pages become lessons, and their order |
+| An effect is the sentence, done | The phone form of the two rims |
+| Lessons are drafts until he approves the writing | Default mode on real pages |
+
+He changes his mind by looking. When something is open, build the smallest real screen with both choices and let him pick; never argue it in prose.
+
+## The three ways (one page, one score)
+
+| Way | Sound | Lit word | Effects fire when | Rest of page |
+|---|---|---|---|---|
+| Read | no | no | never | full strength, nothing moves |
+| Scroll | no | no | the phrase crosses the reading line going down; a figure when it arrives | recedes around the block on the line |
+| Listen | yes | yes | the voice reaches the phrase's last word | recedes around the spoken block |
+
+Write once. A cue that only works with sound is a bad cue: every cue must read correctly in Scroll, where the reader's own eye is on the phrase when it fires.
+
+## Writing a lesson, in this order
+
+1. **Pick a subject the page can perform.** If no sentence could be acted out by the page, the lids, the pupil, the gaze or a figure, it is an article, not a lesson. Write it as an article.
+2. **Write for the ear first.** Sentences under 20 words. One fact a sentence. Numbers as the voice should say them ("about thirty milliseconds", not "~30 ms"). *Why:* the voice reads exactly the visible words, and a long sentence leaves the lit word behind (word times are estimated inside a sentence).
+3. **Every section has one figure and two to five cues.** Fewer and it is a read-aloud; more and the page never rests.
+4. **Write the cue with the sentence.** Decide what the page does, then word the sentence so one short phrase carries it: "It closes fast and reopens slowly" gives two cues. Do not write prose and decorate it afterwards. *Why:* the first score (loader eye) was laid on finished text, and he called it "added on top".
+5. **Facts are checked and plain.** Give the number and "about". No claim the page cannot stand behind.
+6. Body: `lessons/<key>.mdx`. Register in `data.ts` `LESSONS`. Score: `score.ts`. Voice: step "Narration".
+
+## Choosing an effect for a phrase
+
+```
+Does the sentence describe something the eye does?
+├── blinks → "blink" (the real lids)
+├── pupil / light / aperture → ["aperture", size, ms], ["page", "white"|"dark"]
+├── gaze jumps, stops, drifts → "jump", "short", "drift", "flick"
+└── focus on one thing → "tight"; depth of field → "depth"
+Does it describe a measurement? → draw it to scale ("grid", ["measure", mm, side, label], "screen")
+Does a figure on the page show it? → ["fig", id, command]  (preferred: the figure is the explanation)
+Does it describe the picture changing? → "tubeoff", "swap", "warm" (loud: one per page at most)
+None of these → no cue. Never add an effect because a paragraph has none.
+```
+
+- A phrase is two to four words of the page's own text; the effect fires on the **last** word. Cues are listed in reading order.
+- A phrase that is not in the text logs `[read lesson] cue not in the text`. Zero of these before finishing.
+- A phrase inside a link is not clickable (the link wins). Move the cue to plain words if the reader should be able to set it off.
+- New effect: a function in `fx.ts` `FX`, styles in `fx.css`. It must clean up through `flag()` / `later()` / `undos`, work when set off alone by a click, and never put `filter` or `transform` on the surface (it breaks every fixed element: rims, island). Use `[data-rr-body]` or the stage overlay.
+
+## Figures set with pretext (`flow.tsx`)
+
+Pretext measures a paragraph once (`prepareWithSegments`) and breaks lines by arithmetic (`layoutNextLine(prepared, width, cursor)`), so each line can have its own width and the widths can change every frame. Use it when **the shape the text sits in is the point**: text making room for a pupil, text inside closing lids, stops placed on real letters. For ordinary prose, use the page's own layout.
+
+- A figure is looked at, not read aloud: its text is never narrated. Keep it under 110 words and make it worth reading on its own.
+- It **always** renders an `<svg>` from the first paint. *Why:* the lesson and `narrate.py` count blocks the same way, and a block with no words and no picture is skipped; a figure that is empty on the server shifts every cue after it.
+- `data-fig="<id>"` and `data-rest="<ms>"` on the root. It answers `rr:fig` commands (`useFig`), plays itself on `play`, and answers the pointer with no lesson running.
+- Font comes from the element (`useType`); it re-measures on resize and on era change. Never hard-code a face.
+- Every figure gets a `<Cap>` that says what it is and the one thing to do to it.
+
+## Narration
+
+```
+.tts-venv/Scripts/python src/proto/read-rework/narrate.py --page <key>
+```
+
+Dev server on 3066 must be up. Writes `public/proto/read-voices/<key>/spencer.mp3`, `.json`, `index.json`. Run it again after **any** change to the page's visible text: the word indices are the timings. Hidden text (`aria-hidden`) is skipped by both the player and the script; keep it that way. A page without a take is read by the browser's own speech.
+
+## The control and the rims
+
+- **Island** (`Island.tsx`): one pill in the thin middle of a lid. Closed: one button, where the reader is, the mode. Open: the three ways, speed (Listen), the line that says the voice is generated. It names each effect as it fires. Two colours only: the page's own, swapped.
+- **Rims** (`Globe.tsx`): the read part of each rim is drawn in the accent; the section being read carries a track with a dot for every cue in it, filled once fired, clickable. A new kind of cue needs nothing here.
+
+## Before showing him
+
+1. Console: no `[read lesson]` warnings, no errors.
+2. Scroll mode, top to bottom at reading pace: every cue fires once, in order, and ends when its block leaves the line.
+3. Listen mode for the first two sections: lit word follows, island counts, figure plays when reached.
+4. 375 px wide: no sideways scroll; figures re-set; island fits.
+5. Say what was not checked (other eras, how it sounds: the voice cannot be heard from here).
