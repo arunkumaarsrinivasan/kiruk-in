@@ -37,7 +37,7 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
 - [ ] **1. The globe.** Rim on both sides as one eyeball between the lids. Left edge: every page of Read (the wheel's file). Right edge: this page's sections, then what it links to. Built in round 2 as "Globe". Open: what the phone does (today: one arc under the upper lid).
 - [ ] **2. Fixation and aperture.** The block being read is sharp, the rest recedes; the pointer is the gaze. The rims part for a wide figure and close for text. Built in round 2 as "Fixation". Open: how far the rest recedes (0.5 now), whether the aperture should also set the measure.
 - [ ] **3. The narrated read.** Space plays a block: the lit word is where the eye is, the page keeps the spoken block at the reading line, both rims turn with it. Built in round 2 as "Lesson" with the browser's own speech (or silent pacing when it has no voice), only to judge the mechanic. Voice: generated (Arun, 2026-12-02), so every page can have a lesson without a recording session. Next in this phase:
-  1. Pick the service. Default proposal: ElevenLabs, because one call returns the audio and each character's start and end time, which is the timings file the reference builds; it is also what the reference's own tooling uses. No key for any voice service is in `.env.local` today, and generating sends the page's text to that service, so this waits for Arun's key and go-ahead.
+  1. Pick the engine. Default since 2026-12-02: a small open model run locally at build time (Kokoro, timestamped build), see "Voice: small open models" below. No key, no page text sent anywhere.
   2. Pick the voice from real takes: the same paragraph in three or four voices, played in the prototype. Not from a description.
   3. A build-time script: page → blocks (the same blocks the lesson steps through) → one audio file and one timings file per page under `public/read-audio/`. The player uses them when they exist and falls back to the browser's speech when they do not.
   4. Say on the page that the voice is generated.
@@ -45,6 +45,45 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
 - [ ] **5. Authoring.** A lesson is an ordinary MDX page plus a timings file; a script aligns a recording to the text. No page needs a lesson to be readable.
 - [ ] **6. Roll out.** `ReadShell` replaced by the globe on every Read page, three pages at a time; the wheel home hands its card to the page (the disc already matches). Phone, reduced motion, keyboard, no-audio and no-JS paths checked on each.
 - [ ] **7. Per-era reading.** The open item from the audit: what each era's own way of seeing does to focus and to the lit word (phosphor persistence in 1970, for one). Its own round with options.
+
+## Voice: small open models, and how the reference built its narration (researched 2026-12-02)
+
+Arun asked for small open-source voices that are easy to run and convey well, and how Effect Institute designed its narration.
+
+### How Effect Institute did it (read from its repo and README)
+
+- **The voice on the live site is a person.** Sections are recorded in the browser with a dev-only recording bar, or imported as a file. A generated voice (ElevenLabs, with timestamps) is one of three ways in, not the default.
+- **The contract is two files per section:** an audio file (`.webm`, Opus 64 kbps) and `timings.json`, one entry per transcript word with start and end seconds, plus a hash of the transcript so the build knows when a text edit made the timings stale.
+- **Timings come from one of three sources,** named in the file: `aligned` (a recording matched to the transcript by an alignment service), `generated` (the voice service returns character times with the audio; they are grouped into words), `estimated` (spread across the take's length by word length with a pause after punctuation, a placeholder until aligned).
+- **Matching is forgiving:** greedy and forward-only, tolerant of punctuation and of words the service skipped or split; unmatched words are interpolated between neighbours.
+- **Audio is cleaned the same way every time:** mono 48 kHz, high-pass at 80 Hz, silence trimmed, light compression, loudness normalised to -16 LUFS, de-essed.
+- **Steps hang off words, not seconds:** `on("word")` in the lesson file; the build fails on a word that is not in the transcript. So re-recording never breaks a lesson, and editing text is caught.
+- **Nothing needs a key to run, test or build.** Keys are read only by the authoring tools.
+
+What this means for us: the player needs only audio + word timings. Where they come from can change later without touching a page.
+
+### Small open models (sizes and licences as their own pages state them; listening quality is not something a table settles)
+
+| Model | Size | Licence (weights) | Runs from Node / browser | Word timings | Conveys | Catch |
+|---|---|---|---|---|---|---|
+| **Kokoro-82M** (hexgrad) | 82M; ~90 MB at 8-bit | Apache 2.0 | Yes: `kokoro-js`; HeadTTS (MIT) wraps the timestamped ONNX build | **Yes**, from the model's own durations (HeadTTS returns `words`, `wtimes`, `wdurations`) | The most natural of the small ones by common report; 54 preset voices, 8 languages | No emotion control, no cloning; speaks a sentence only when it is whole |
+| **Phonon 31m** (Gradium, Nov 2026) | 31M | Apache 2.0 (the 40m models are non-commercial) | Yes: `phonon-tts` on npm, Python, Rust | Not confirmed | Vendor claims a new on-device standard; first audio in milliseconds | New, English only, quality claims are the maker's own |
+| **Pocket TTS** (Kyutai) | 100M; English 18M / 7M / 2M variants | CC BY 4.0 (credit Kyutai) | Python; ONNX in Node for English | Not confirmed | Natural; can clone a voice from a short clip | Voices carry their own terms; cloning build is gated |
+| **Kitten TTS 0.8** | 15M / 40M / 80M; smallest file 25 MB | Apache 2.0 | Python, browser builds exist | No | Eight voices with expression presets | Got 7.4% of words wrong in one maker's hard-sentence test; v2 is a different, large, restricted model |
+| **Supertonic 3** (Supertone) | ~99M | OpenRAIL-M | Official Node and browser examples | No | Inline tags: `<breath>`, `<sigh>`, `<laugh>`; 31 languages | Archived Sept 2026, support ended |
+| **Piper** | ~20–75 MB per voice | Engine GPL-3.0; each voice its own | Yes (sherpa-onnx, WASM) | Phoneme durations only | Fast, clear, flatter | Sounds the most synthetic; GPL engine |
+
+Bigger models that take direction (Chatterbox Turbo with `[laugh]`, Qwen3-TTS with a text prompt, Orpheus) need a GPU or run near real time; they are an option for a build machine, not for "tiny".
+
+### Recommendation
+
+**Kokoro, run locally at build time, through its timestamped build.** It is the only small model here confirmed to return word times with the audio, which is the one thing the lit word needs; it is Apache 2.0, needs no key and no account, and no page text leaves the machine. Phonon 31m is the one to listen to beside it, since it is newer and smaller, with timings estimated or aligned afterwards.
+
+Conveying well is mostly the script, not the model: these voices have no emotion dial. What works is short sentences written to be spoken, a pause token after a heading, a slower rate (about 0.9) for dense passages, and one voice kept for all of Read. Where a line needs a laugh or a breath, a tagged model (Supertonic, Chatterbox) is the route, at the cost above.
+
+This replaces the earlier ElevenLabs proposal as the default. ElevenLabs stays possible later behind the same two files.
+
+Next step, waiting on Arun: generate one paragraph in three or four Kokoro voices (and Phonon) on this machine and play them in the prototype. That installs a package and downloads the model (about 90 MB to 330 MB from Hugging Face), so it needs his yes.
 
 ## Rules this must keep
 
@@ -68,4 +107,5 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
 |---|---|---|---|
 | 2026-12-02 | Round 2 built in the prototype (Rim · Globe · Fixation · Lesson; round 1 kept at `?round=1`) | "Use it as right and left part and show it like an enlarged eyeball"; the Effect Institute brief | pending user |
 | 2026-12-02 | Narration will be a generated voice, not a recording | Arun chose "A generated voice" | user, 2026-12-02 |
+| 2026-12-02 | Default engine changed from ElevenLabs to a small open model run locally (Kokoro) | Arun: "check for tiny sized TTS that are OSS and easier to use and have better way to convey" | pending user (listening test) |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |
