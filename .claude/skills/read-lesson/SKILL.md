@@ -1,6 +1,6 @@
 ---
 name: read-lesson
-description: "Write or change a lesson on Read: a page whose words, figures, effects and voice are made together, read in three ways (read, scroll, listen). Use before writing a new lesson, adding a cue or an effect, building a text figure with pretext, generating narration, or touching the island control or the rims' progress. Triggers on: lesson, narrated read, interactive article, score, cue, on word, effect, live phrase, dotted phrase, scroll mode, listen mode, island, speed, narration, Spencer, Phonon, narrate.py, pretext, text figure, flow figure, how the eye reads, Effect Institute."
+description: "Write or change a lesson on Read: a page whose words, figures, effects and voice are made together, read in three ways (read, scroll, listen). Use before writing a new lesson, adding a cue or an effect, building a text figure with pretext, generating narration, or touching the island control or the rims' progress. Triggers on: lesson, narrated read, interactive article, score, cue, on word, effect, live phrase, dotted phrase, scroll mode, listen mode, island, speed, narration, Spencer, Phonon, narrate.py, pretext, text figure, flow figure, how the eye reads, Effect Institute, rim note, sidenote, Note, Gloss, margin note, link preview, Seen from, backlinks."
 ---
 
 # Read lessons: words that do what they say
@@ -89,6 +89,28 @@ Pretext measures a paragraph once (`prepareWithSegments`) and breaks lines by ar
 ```
 
 Dev server on 3066 must be up. Writes `public/read-audio/<slug>/spencer.mp3`, `.json`, `index.json` (`--page <key>` still voices a prototype page). Run it again after **any** change to the page's visible text: the word indices are the timings. Hidden text (`aria-hidden`) is skipped by both the player and the script; keep it that way. A page without a take is read by the browser's own speech.
+
+## Rim notes: the second layer lives on the rims
+
+The column is where the eye fixates; the rims are its peripheral vision. What a reader takes in from the corner of the eye (a note, a summary, where a link goes) sits beside its line, never in it. Code: `Note.tsx` (markup), `rimNotes.tsx` (placement, the open-choices picker), `notes.css`, `Seen.tsx`; "Seen from" data in `src/lib/content/making/seen.ts`.
+
+| Write | It is | Eyeball with room beside the text (from 1668 px) | Phones, and narrower windows |
+|---|---|---|---|
+| `text.<Note>…</Note>` | a numbered sidenote | accent mark in the text; the note inside the eyeball, right of the text, at that line | a press on the mark unfolds it under the paragraph |
+| `<Gloss>3–8 words</Gloss>Paragraph…` | an unnumbered summary of its paragraph | inside the eyeball, left of the text, at the paragraph's first line | a small-caps label above the paragraph |
+| `[words](/making/<slug>)` | a link to another Read page | its kind, date, title and one line right of the text at the link's height, on hover/focus | first press shows that under the paragraph, second press follows |
+| (nothing: automatic) | "Seen from" | at the foot: each page whose words link here, with its sentence | same |
+
+- **Always inline.** A `Note` or `Gloss` goes inside its paragraph (a Gloss at the very start of the paragraph's line in the MDX). *Why:* a Note or Gloss on a line of its own becomes a block of the body, and every block count, cue and word timing after it shifts.
+- **Never narrated.** Both carry `data-rr-skip`; the lesson's `wordsOf` and `narrate.py` skip it, as they skip a link's `aria-hidden` card. Any new rim component must do the same. Check: the words counted in a paragraph with notes equal its plain words.
+- **The three ways.** Read: notes rest at 72% and nothing moves; hover or focus on a mark (or the note) brings it to full. Scroll: a note is at full strength while its line is on the reading line. Listen: the voice never reads them.
+- **Nothing outside the eyeball.** Notes, glosses and previews sit inside the globe, between the text and the rim; whatever part of one passes the rim fades out (a radial mask at the globe's centre, 2.25 rem soft), as the rim's names fade under the lids. *Why:* he saw a note run past the globe and said "when it's out of the eyeball we need to blur or hide that"; notes outside the rim, among its names, and notes crossing the rim line both read as confusing. Where the eyeball has no room beside the text (`BESIDE_MIN` in `rimNotes.tsx`, the same media query in `notes.css`), they unfold under their paragraph on a press, as on phones. Never put a note outside the rim.
+- A rim name (or the rim's mark) under a visible note still gives way to it; notes that would overlap stack downward in reading order.
+- **No numbering by hand.** The number is a CSS counter on `.rn`; no ids, so it works with JS off. Without JS the CSS hangs notes beside the column (wide) or unfolds them on focus (narrow).
+- **Agent markdown**: a Note becomes a footnote (`[^n]`), a Gloss a bold run-in (`**…** `), "Seen from" a list. `src/lib/content/making/markdown.ts`.
+- **Words**: a note says one more thing the paragraph does not need: a number's source, the command, the other era's figure, where the rest is. One to three sentences. A gloss is a summary a skimmer could read alone. Facts only from the code or another page.
+- Styles: era tokens; separation by space, the accent and one hairline (on a phone, the unfolded note's left rule); no boxes, no shadows, no dotted underline (that is a cue's).
+- **Open (picker on the lid, dev or `?pick`)**: the mark, digits (`?nm=digit`) or an accent dot (`?nm=dot`). Remove the picker and its query flag once he picks. (Where notes sit is settled: inside the eyeball, see above.)
 
 ## The control and the rims
 

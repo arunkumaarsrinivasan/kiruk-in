@@ -1,0 +1,265 @@
+/*
+ * Rim notes (Note.tsx, rimNotes.tsx). The column is where the eye fixates; the
+ * rims are its periphery. A note sits beside its line, a gloss beside its
+ * paragraph, a link's preview beside the link. Era tokens only; no boxes,
+ * borders or shadows; no dotted underline (that is the lesson cue's).
+ *
+ * Without JS, and on pages outside the eye, the CSS hangs them beside the
+ * column; on the eye, useRimNotes moves them onto the rim (place "rim") or
+ * leaves them in the gutter next to the text (place "gutter").
+ */
+
+body { counter-reset: rn; }
+
+/* ---------- the mark in the text ---------- */
+
+.rn { counter-increment: rn; }
+.rn-ref {
+  all: unset;
+  display: inline-block;
+  min-width: 0.9em;
+  margin-left: 0.08em;
+  padding: 0 0.12em;
+  vertical-align: super;
+  font-family: var(--font-main);
+  font-size: 0.68em;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--rr-accent, var(--accent-color));
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* a finger needs more than the small mark: the press area reaches past it */
+.rn-ref { position: relative; }
+.rn-ref::after { content: ""; position: absolute; inset: -0.7rem -0.55rem; }
+.rn-ref:focus-visible { outline: 2px solid var(--rr-accent, var(--accent-color)); outline-offset: 2px; }
+.rn-m::before { content: counter(rn); }
+/* option: an accent dot instead of the digit */
+[data-rn-mark="dot"] .rn-m::before {
+  content: "";
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  border-radius: 50%;
+  background: var(--rr-accent, var(--accent-color));
+  vertical-align: 0.12em;
+}
+[data-rn-mark="dot"] .rn-ref .rn-m::before { width: 0.62em; height: 0.62em; vertical-align: 0.1em; }
+
+/* ---------- the note itself ---------- */
+
+.rn-body {
+  display: none;
+  font-family: var(--font-main);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-align: start;
+  text-indent: 0;
+  text-transform: none;
+  text-wrap: pretty;
+  text-shadow: none;
+  color: var(--text-main);
+}
+.rn-body > .rn-m { margin-right: 0.5em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--rr-accent, var(--accent-color)); }
+.rn-body a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in oklch, currentColor 40%, transparent); }
+[data-era-surface="1970"] .rn-body { font-size: 0.8125rem; line-height: 1.55; }
+.rn-body code { padding: 0 0.2em; border: 0; border-radius: 0; background: color-mix(in oklch, var(--text-main) 8%, transparent); font-size: 0.95em; }
+
+/* anywhere, phones, and without JS: a press on the mark unfolds the note where it is */
+.rn:focus-within .rn-body { display: block; margin: 0.6em 0 0.8em; }
+
+/* the gloss: a few words summing up the paragraph; on a narrow page a small label above it */
+.rg {
+  display: block;
+  margin-bottom: 0.35em;
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  text-shadow: none;
+  color: var(--text-muted);
+}
+[data-era-surface="1970"] .rg { font-size: 0.8125rem; }
+
+/* ---------- on the eye, where the eyeball has room beside the text: inside it, by the text ---------- */
+
+/* the width matches BESIDE_MIN in rimNotes.tsx; the script sets data-rn-fit to the same answer */
+@media (min-width: 104.25rem) {
+  [data-rr]:not([data-rn-fit="under"]) {
+    --rn-gap: 1.5rem;
+    --rn-w: 14rem;
+    --rg-w: 11rem;
+    --rn-rest: 0.72;
+  }
+  [data-rr]:not([data-rn-fit="under"]) .rr-body :is(p, li, blockquote, dd, figcaption):has(.rn, .rg, .mk-ref) { position: relative; }
+
+  /* inline, so that its place is the line the mark is on (a block would start on the next line) */
+  [data-rr]:not([data-rn-fit="under"]) .rn-body {
+    display: inline-block;
+    position: absolute;
+    top: auto;
+    left: calc(100% + var(--rn-gap));
+    width: var(--rn-w);
+    margin-top: calc(0.15em + var(--rn-push, 0px));
+    opacity: var(--rn-rest);
+    transition: opacity 180ms ease-out;
+  }
+  [data-rr]:not([data-rn-fit="under"]) .rn:focus-within .rn-body { margin: calc(0.15em + var(--rn-push, 0px)) 0 0; }
+
+  [data-rr]:not([data-rn-fit="under"]) .rg {
+    position: absolute;
+    top: auto;
+    right: calc(100% + var(--rn-gap));
+    width: var(--rg-w);
+    margin: calc(0.4em + var(--rn-push, 0px)) 0 0;
+    text-align: end;
+    opacity: var(--rn-rest);
+    transition: opacity 180ms ease-out;
+  }
+
+  /* the mark and its note answer each other: either one brings the note to full strength */
+  [data-rr]:not([data-rn-fit="under"]) .rn:is(:hover, :focus-within) .rn-body,
+  [data-rr]:not([data-rn-fit="under"]) .rn-body[data-on],
+  [data-rr]:not([data-rn-fit="under"]) .rg[data-on],
+  [data-rr]:not([data-rn-fit="under"]) .rg:hover { opacity: 1; }
+  [data-rr]:not([data-rn-fit="under"]) .rn:has(.rn-body:hover) .rn-ref { text-decoration: underline solid; text-underline-offset: 0.15em; }
+
+  /* a link to another Read page: its preview beside the text at the link's height, not a floating box */
+  [data-rr]:not([data-rn-fit="under"]) .rr-body .mk-ref { position: static; }
+  [data-rr]:not([data-rn-fit="under"]) .rr-body .mk-ref__tip {
+    top: auto;
+    left: calc(100% + var(--rn-gap));
+    width: var(--rn-w);
+    margin-top: 0.15em;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    z-index: 2;
+  }
+  /* while a preview is up, the notes near it step back */
+  [data-rr]:not([data-rn-fit="under"]):has(.rr-body .mk-ref:is(:hover, :focus-visible)) .rn-body:not(:hover) { opacity: 0.12; }
+
+  /* nothing is seen outside the eyeball: past its edge a note fades out, as the rim's names do under the lids.
+     The script gives each one the eyeball's centre and radius in its own box (--mx, --my, --mr). */
+  [data-rr]:not([data-rn-fit="under"]) :is(.rn-body, .rg, .rr-body .mk-ref__tip) {
+    --rn-eye: radial-gradient(circle at var(--mx, -100vw) var(--my, 0px), #000 calc(var(--mr, 300vw) - 2.25rem), transparent calc(var(--mr, 300vw) - 0.25rem));
+    -webkit-mask-image: var(--rn-eye);
+    mask-image: var(--rn-eye);
+  }
+}
+
+/* the preview's words, in any layout */
+[data-rr] .rr-body .mk-ref__tip { color: var(--text-main); font-family: var(--font-main); }
+[data-rr] .rr-body .mk-ref__tip .mk-label { font-size: 0.75rem; letter-spacing: 0.12em; color: var(--rr-accent, var(--accent-color)); }
+[data-era-surface="1970"] [data-rr] .rr-body .mk-ref__tip .mk-label { font-size: 0.8125rem; }
+[data-rr] .rr-body .mk-ref__tldr { color: var(--text-muted); text-wrap: pretty; }
+[data-rr] .rr-body .mk-ref__title { font-size: calc(1.0625rem * var(--read-display, 1)); color: var(--text-main); }
+
+/* a rim name a note is sitting over gives way to it */
+.gl-arc li[data-yield],
+.gl-mark[data-yield] { opacity: 0.06 !important; pointer-events: none; }
+/* a link inside a note says enough where it is: no second preview beside the first; nor inside a table */
+:is(.rn-body, table) .mk-ref__tip { display: none !important; }
+.gl-arc li { transition: opacity 180ms ease-out; }
+
+/* ---------- phones, and an eyeball with no room beside the text: a press unfolds it under its paragraph ---------- */
+
+[data-rn-fit="under"] .rn:not([data-open]) .rn-body { display: none; }
+[data-rn-fit="under"] .rr-body .mk-ref:not([data-open]) .mk-ref__tip { display: none; }
+[data-rn-fit="under"] .rr-body :is(p, li, blockquote, dd, figcaption):has([data-open]) { position: relative; }
+[data-rn-fit="under"] [data-rn-open] { padding-bottom: var(--rn-open, 0px); }
+[data-rn-fit="under"] .rn[data-open] .rn-body,
+[data-rn-fit="under"] .rr-body .mk-ref[data-open] .mk-ref__tip {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: auto;
+  top: calc(100% - var(--rn-open, 0px) + 0.5rem);
+  margin: 0;
+  padding: 0 0 0 0.9rem;
+  border: 0;
+  border-left: 1px solid var(--rr-accent, var(--accent-color));
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  text-decoration: none;
+  font-size: 0.9375rem;
+}
+[data-rn-fit="under"] .rr-body .mk-ref { position: static; }
+[data-rn-fit="under"] .rn[data-open] .rn-ref { text-decoration: underline solid; text-underline-offset: 0.15em; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-rr] .rn-body,
+  [data-rr] .rg,
+  .gl-arc li { transition: none; }
+}
+
+/* ---------- options picker (until Arun picks) ---------- */
+
+/* it rides the lower lid beside the control, in the lid's own colours, where no note or name ever passes */
+.rn-pick {
+  --pk-ink: var(--nav-text, var(--text-main));
+  position: fixed;
+  z-index: 96;
+  left: calc(50% + 6.25rem);
+  bottom: calc(var(--isl-lid, var(--eye-lid-bottom-mid, 30px)) - 1px);
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  height: 28px;
+  padding: 0 0.75rem;
+  border-radius: 9px 9px 0 0;
+  background: var(--nav-surface, var(--bg-main));
+  font-family: var(--font-main);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--pk-ink) 50%, transparent);
+}
+/* on a phone it would sit on the text: it waits at the foot of the page instead */
+[data-narrow] .rn-pick { position: static; height: auto; margin: 3rem 0 0; padding: 0; display: grid; gap: 0.35rem; background: none; font-size: 0.75rem; --pk-ink: var(--text-main); }
+.rn-pick > div { display: flex; align-items: center; gap: 0.55rem; }
+.rn-pick button {
+  all: unset;
+  cursor: pointer;
+  padding: 0.2rem 0;
+  color: color-mix(in srgb, var(--pk-ink) 50%, transparent);
+}
+.rn-pick button[aria-pressed="true"] { color: var(--pk-ink); text-decoration: underline solid var(--rr-accent, var(--accent-color)) 2px; text-underline-offset: 0.35em; }
+.rn-pick button:focus-visible { outline: 1.5px solid var(--pk-ink); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .rn-pick button:hover { color: var(--pk-ink); }
+}
+
+/* ---------- "Seen from", at the foot ---------- */
+
+.rs { margin-top: 3rem; }
+/* the heading wears the same label as "Further reading" and "Lineage" beside it */
+.rs-h { margin-bottom: 1.25rem; }
+.rs-list { margin: 0; padding: 0; list-style: none; }
+.rs-list li { padding: 1rem 0; border-top: 1px solid color-mix(in oklch, var(--text-main) 16%, transparent); }
+.rs-list li:last-child { border-bottom: 1px solid color-mix(in oklch, var(--text-main) 16%, transparent); }
+.rs-kind { margin: 0 0 0.2rem; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
+.rs-title { font-family: var(--font-heading); font-size: calc(1.125rem * var(--read-display, 1)); line-height: 1.25; color: var(--text-main); text-decoration: none; }
+.rs-line { margin: 0.4rem 0 0; max-width: 36em; font-size: 0.9375rem; line-height: 1.55; color: var(--text-muted); text-wrap: pretty; }
+.rs-line b { font-weight: inherit; color: var(--text-main); }
+[data-era-surface="1970"] .rs-kind { font-size: 0.8125rem; }
+@media (hover: hover) and (pointer: fine) {
+  .rs-title:hover { color: var(--rr-accent, var(--accent-color)); }
+}

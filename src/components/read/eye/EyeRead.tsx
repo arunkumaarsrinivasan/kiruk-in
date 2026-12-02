@@ -22,11 +22,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReadCursor } from "@/components/read/ReadCursor";
 import * as fx from "./fx";
 import { Island, type Flow, type How } from "./Island";
+import { NotesPick, useRimNotes, type Mark } from "./rimNotes";
 import { SCORES } from "./scores";
 import { useFigures, useZoom } from "@/components/read/figures/figures";
 import { lidBottom, midLine, navBottom, two, useSpy } from "./util";
 import "./eye.css";
 import "./fx.css";
+import "./notes.css";
 
 type Mode = "globe" | "fixation" | "lesson";
 
@@ -125,8 +127,8 @@ interface Word {
 
 function wordsOf(block: Element): Word[] {
   const out: Word[] = [];
-  // a link's hover card (aria-hidden) is in the page but is not read: narrate.py skips it the same way
-  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, (n) => (n.parentElement?.closest('[aria-hidden="true"]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+  // a link's hover card (aria-hidden) and a rim note (data-rr-skip) are in the page but are not read: narrate.py skips them the same way
+  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, (n) => (n.parentElement?.closest('[aria-hidden="true"],[data-rr-skip]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
   let at = 0;
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const text = n.nodeValue ?? "";
@@ -523,7 +525,7 @@ export interface EyeReadProps {
   bare?: boolean;
 }
 
-const STORE = { how: "rr-how", flow: "rr-flow" };
+const STORE = { how: "rr-how", flow: "rr-flow", mark: "rn-mark" };
 const read = (k: string) => {
   try {
     return window.localStorage.getItem(k);
@@ -651,6 +653,12 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   // the three ways and the two flows, remembered across pages; ?m= and ?f= choose one for a link
   const [how, setHowState] = useState<How>("read");
   const [flow, setFlowState] = useState<Flow>("page");
+  const [mark, setMarkState] = useState<Mark>("digit");
+  const [pick, setPick] = useState(false);
+  const setMark = useCallback((m: Mark) => {
+    setMarkState(m);
+    keep(STORE.mark, m);
+  }, []);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const m = [q.get("m"), read(STORE.how)].find((x) => x === "read" || x === "scroll" || x === "listen") as How | undefined;
@@ -658,6 +666,10 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
     // a reader who asked for less motion starts with the page still
     setHowState(m ?? "read");
     setFlowState(f ?? "page");
+    // rim notes, while the choice is open: how they are marked (?nm=digit|dot)
+    const nm = [q.get("nm"), read(STORE.mark)].find((x) => x === "digit" || x === "dot") as Mark | undefined;
+    setMarkState(nm ?? "digit");
+    setPick(process.env.NODE_ENV !== "production" || q.has("pick"));
   }, []);
 
   const lesson = useLesson(true, pageKey, layout, how);
@@ -850,6 +862,9 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   const R = dims ? Math.max(360, Math.min(dims.w / 2 - 290, 620)) : 0;
   const room = Math.max(96, cx - R - 40);
   const reach = R * Math.asin(Math.min(0.98, band / 2 / R));
+  const geo = useMemo(() => (dims && !narrow ? { cx, R, cy: dims.nav + cy } : null), [dims, narrow, cx, R, cy]);
+  // a link to another page on the eye keeps this component: the page's own notes are found again
+  const hasNotes = useRimNotes({ narrow, how, geo, layout: `${layout} ${pageKey}` });
 
   const hereAt = left.findIndex((it) => it.kind === "here");
   const baseL = (left[hereAt]?.s ?? 0) + STEP * spy.page;
@@ -953,6 +968,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       data-step={step}
       data-narrow={narrow ? "" : undefined}
       data-rr-playing={lesson.playing ? "" : undefined}
+      data-rn-mark={mark}
     >
       <ReadCursor />
       <style>{WORD_CSS}</style>
@@ -979,6 +995,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       )}
 
       {isle}
+      {pick && hasNotes ? <NotesPick mark={mark} setMark={setMark} /> : null}
     </div>
   );
 }

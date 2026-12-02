@@ -12,6 +12,7 @@ import { AVAILABLE_THEMES } from "@/data/portfolio-data";
 import { MAKING_PATH, getMakingNode } from "@/lib/content/making";
 import { SvgMarks } from "./SvgMarks";
 import { Lids, Pupil, Stops, Window } from "@/components/read/eye/flow";
+import { Gloss, Note } from "@/components/read/eye/Note";
 import { markNumbers } from "@/components/read/figures";
 
 const BlogA = mdxComponents.a;
@@ -185,4 +186,8 @@ export const MAKING_MDX = {
   Window,
   Pupil,
   Lids,
+  // rim notes (components/read/eye/Note): a numbered sidenote on the right rim, a short gloss on the left.
+  // Replaces the blog's boxed Note callout on making pages only.
+  Note,
+  Gloss,
 };
