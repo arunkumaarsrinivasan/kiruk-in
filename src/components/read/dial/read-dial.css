@@ -1,0 +1,324 @@
+/*
+ * Read's home as one concentric dial (ReadDial.tsx). The dial's furniture is
+ * the lineage dial's (components/making/lineage/lineage-dial.css), with Read's
+ * accent for what is lit. Era tokens only. Every class here starts rd-.
+ */
+
+html.rd-snap { scroll-snap-type: y proximity; }
+
+.read.read-dial {
+  --nav: var(--simple-game-nav-bottom, 4.5rem);
+  --foot: 3.25rem;
+  --rd-ink: var(--text-main);
+  --rd-quiet: color-mix(in oklch, var(--text-main) 62%, var(--bg-main));
+  --rd-lit: var(--read-accent);
+  --rd-bg: var(--bg-main);
+  --rd-hair: 0.8;
+  --rd-glow: none;
+  display: block;
+  position: relative;
+  max-width: none;
+  padding: 0;
+  color: var(--rd-ink);
+  -webkit-font-smoothing: antialiased;
+  /* one screen, plus the scroll that turns the dial through every page */
+  height: calc(100dvh - var(--nav) + var(--rd-track));
+}
+[data-era-surface='1970'] .read-dial { --rd-glow: drop-shadow(0 0 2.5px var(--rd-lit)); }
+[data-era-surface='1981'] .read-dial { --rd-hair: 1; }
+[data-era-surface='2013'] .read-dial { --rd-hair: 0.6; }
+[data-era-surface='2026'] .read-dial { --rd-hair: 0.7; --rd-lit: var(--text-main); }
+
+.rd-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rd-stops i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-margin-top: var(--nav); }
+.read-dial a, .read-dial button, .read-dial input { touch-action: manipulation; }
+.read-dial button:focus-visible, .read-dial a:focus-visible { outline: 2px solid var(--rd-lit); outline-offset: 2px; }
+
+/* ---------- the screen: index · dial · card, held still while the scroll turns the dial ---------- */
+
+.rd-screen {
+  position: sticky;
+  top: var(--nav);
+  height: calc(100dvh - var(--nav) - var(--foot));
+  display: grid;
+  grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr) minmax(16rem, 23rem);
+  grid-template-areas: "index dial card";
+  gap: clamp(1rem, 2vw, 2.5rem);
+  padding: 1.25rem clamp(1rem, 3vw, 3rem) 0.75rem;
+  overflow: clip;
+}
+.rd-cell { grid-area: dial; position: relative; min-width: 0; min-height: 0; }
+.rd-index { grid-area: index; align-self: center; display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
+.rd-card { grid-area: card; align-self: center; min-width: 0; }
+
+/* Find: one rule under the field is its only frame */
+.rd-find { display: flex; align-items: baseline; gap: 0.75rem; border-bottom: 1px solid var(--read-rule); transition: border-color 150ms ease-out; }
+.rd-find:focus-within { border-bottom-color: var(--rd-lit); }
+.rd-find label { font-size: 0.95rem; color: var(--rd-quiet); }
+.read-dial .rd-find input,
+.read-dial .rd-find input:focus,
+.read-dial .rd-find input:focus-visible {
+  flex: 1;
+  min-width: 0;
+  padding: 0.45rem 0;
+  border: 0 !important;
+  border-radius: 0;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 1rem;
+}
+.rd-find input::placeholder { color: var(--rd-quiet); opacity: 0.75; }
+.rd-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.rd-fact { margin: 0; font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--rd-quiet); }
+.rd-hint { margin: 0.5rem 0 0; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rd-quiet); opacity: 0.8; }
+
+/* the main list and its sublist */
+.rd-shelves, .rd-kinds { list-style: none; margin: 0; padding: 0; }
+.rd-shelves { display: flex; flex-direction: column; gap: 0.35rem; }
+.rd-shelves > li { transition: opacity 150ms ease-out; }
+.rd-shelves > li[data-off] { opacity: 0.35; }
+:where(.rd-shelves) button { all: unset; box-sizing: border-box; cursor: pointer; }
+.rd-shelves .rd-shelf-btn { display: flex; align-items: center; gap: 0.6rem; width: 100%; padding: 0.3rem 0; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rd-ink); }
+.rd-shelf-mark { flex: none; overflow: visible; }
+.rd-shelf-name { flex: 1; }
+.rd-shelf-n { font-size: 0.75rem; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--rd-quiet); }
+.rd-shelves > li[data-on] > .rd-shelf-btn { color: var(--rd-lit); }
+.rd-shelves > li[data-on] .rd-mark--fill { fill: var(--rd-lit); }
+.rd-shelves > li[data-on] .rd-mark--ring { stroke: var(--rd-lit); }
+.rd-kinds { margin: 0.1rem 0 0.3rem calc(12px + 0.6rem); border-left: 1px solid var(--read-rule); }
+.rd-kinds button { display: block; width: 100%; padding: 0.2rem 0 0.2rem 0.75rem; font-size: 0.8125rem; color: var(--rd-quiet); transition: color 150ms ease-out; }
+.rd-kinds button span { font-size: 0.7rem; font-variant-numeric: tabular-nums; opacity: 0.7; }
+.rd-kinds li[data-on] button { color: var(--rd-lit); box-shadow: inset 2px 0 0 var(--rd-lit); margin-left: -1px; }
+@media (hover: hover) and (pointer: fine) {
+  .rd-shelf-btn:hover .rd-shelf-name, .rd-kinds button:hover { color: var(--rd-lit); }
+}
+
+/* the card on the reading line */
+.rd-card { display: flex; flex-direction: column; gap: 0.75rem; padding-left: 1.25rem; border-left: 1px solid var(--rd-lit); }
+.rd-card__kick { margin: 0; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rd-lit); }
+.rd-card__kick span { font-variant-numeric: tabular-nums; margin-right: 0.4rem; }
+.rd-card__title { margin: 0; font-family: var(--font-main); font-size: clamp(1.35rem, 1.6vw, 1.85rem); font-weight: 700; line-height: 1.15; text-wrap: balance; color: var(--rd-ink); }
+.rd-card__sum { margin: 0; font-size: 1rem; line-height: 1.55; color: var(--rd-quiet); text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+.rd-card__meta { margin: 0; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--rd-quiet); }
+.rd-card__meta:empty { display: none; }
+.rd-card__toc { margin: 0; padding: 0; list-style: none; counter-reset: rd; display: flex; flex-direction: column; gap: 0.25rem; }
+.rd-card__toc li { counter-increment: rd; font-size: 0.8125rem; line-height: 1.35; color: var(--rd-quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-card__toc li::before { content: counter(rd, decimal-leading-zero) "  "; white-space: pre; color: var(--rd-lit); font-variant-numeric: tabular-nums; }
+.rd-card__go { align-self: flex-start; margin-top: 0.25rem; font-size: 0.95rem; font-weight: 700; color: var(--rd-lit); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rd-card__go:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+/* ---------- the dial (as the lineage dial) ---------- */
+
+.rd-stage { position: absolute; inset: 0; isolation: isolate; user-select: none; -webkit-user-select: none; cursor: default; }
+.rd-svg { position: absolute; inset: 0; display: block; overflow: visible; pointer-events: none; }
+
+.rd-track { fill: none; stroke: var(--rd-ink); stroke-width: var(--rd-hair); opacity: 0.55; }
+.rd-crystal { fill: none; stroke: var(--rd-quiet); stroke-width: var(--rd-hair); opacity: 0.6; }
+.rd-iris { stroke: var(--rd-quiet); stroke-width: 0.6; opacity: 0.5; }
+.rd-iris--major { stroke: var(--rd-ink); opacity: 0.7; }
+.rd-bracket { fill: none; stroke: var(--rd-ink); stroke-width: 1.2; opacity: 0.6; }
+.rd-bracket.rd-kind { stroke-width: var(--rd-hair); opacity: 0.4; }
+.rd-bracket.is-lit { stroke: var(--rd-lit); opacity: 1; }
+.rd-group { fill: var(--rd-ink); font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.85; }
+.rd-group.rd-kind { font-size: 9px; font-weight: 400; letter-spacing: 0.14em; opacity: 0.6; }
+.rd-group.is-lit { fill: var(--rd-lit); opacity: 1; filter: var(--rd-glow); }
+.rd-tick__line { stroke: var(--rd-ink); stroke-width: var(--rd-hair); opacity: 0.6; }
+.rd-tick__line--major { stroke-width: 2.4; opacity: 0.9; }
+.rd-tick.is-lit .rd-tick__line, .rd-tick.is-focus .rd-tick__line { stroke: var(--rd-lit); opacity: 1; stroke-width: 1.6; }
+.rd-tick.is-off { opacity: 0.25; }
+.rd-mark--fill { fill: var(--rd-ink); stroke: var(--rd-bg); stroke-width: 1; }
+.rd-mark--ring { fill: var(--rd-bg); stroke: var(--rd-ink); stroke-width: 1.2; }
+.rd-tick:not(.is-lit):not(.is-focus) .rd-mark { opacity: 0.55; }
+.rd-tick.is-lit .rd-mark--fill, .rd-tick.is-focus .rd-mark--fill { fill: var(--rd-lit); }
+.rd-tick.is-lit .rd-mark--ring, .rd-tick.is-focus .rd-mark--ring { stroke: var(--rd-lit); }
+
+/* the reading line */
+.rd-pip { stroke: var(--rd-lit); stroke-width: 2.4; stroke-linecap: round; filter: var(--rd-glow); }
+.rd-line { stroke: var(--rd-lit); stroke-width: 0.8; stroke-dasharray: 2 5; opacity: 0.55; }
+
+/* the focus's links */
+.rd-link { fill: none; stroke: var(--rd-lit); stroke-width: 1.4; stroke-dasharray: 5 3; stroke-linejoin: round; filter: var(--rd-glow); transition: opacity 160ms ease-out; }
+.rd-arrow { fill: var(--rd-lit); }
+.rd-jewel { fill: var(--rd-bg); stroke: var(--rd-lit); stroke-width: 1.2; }
+.rd-pulse {
+  fill: none;
+  stroke: var(--rd-lit);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.035 1.1;
+  stroke-dashoffset: 0.035;
+  filter: var(--rd-glow);
+  animation: rd-run 1700ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes rd-run {
+  from { stroke-dashoffset: 0.035; }
+  75%, to { stroke-dashoffset: -1.065; }
+}
+.rd-links.is-peeking .rd-lit:not(.is-peek) .rd-link { opacity: 0.25; }
+.rd-links.is-peeking .rd-lit:not(.is-peek) .rd-pulse { display: none; }
+.rd-links .rd-lit.is-peek .rd-link { stroke-width: 2.4; }
+
+/* the pupil: the page in focus, its picture true colour */
+.rd-pupil {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid var(--rd-ink);
+  background: var(--rd-bg);
+  color: var(--rd-ink);
+  text-decoration: none;
+}
+.rd-pupil__img { position: absolute; inset: 0 0 30% 0; background-size: cover; background-position: center 45%; transition: background-image 200ms ease-out; }
+.rd-pupil__img[data-poster] { opacity: 0.55; }
+.rd-pupil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 34%, var(--rd-bg) 64%); pointer-events: none; }
+.rd-pupil__text { position: absolute; z-index: 1; left: 50%; bottom: 13%; display: flex; flex-direction: column; align-items: center; width: 74%; transform: translateX(-50%); text-align: center; }
+.rd-pupil__kick { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rd-lit); }
+.rd-pupil__title { margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.2; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rd-pupil__sub { margin-top: 3px; font-size: 10.5px; line-height: 1.35; color: var(--rd-quiet); font-variant-numeric: tabular-nums; }
+.rd-pupil:focus-visible { outline: 2px solid var(--rd-lit); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .rd-pupil:hover .rd-pupil__title { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+/* titles along their rays */
+.rd-label-at { position: absolute; width: 0; height: 0; transform-origin: 0 0; }
+.rd-label {
+  position: absolute;
+  top: 0;
+  display: block;
+  padding: 2px 3px;
+  transform: translateY(-50%);
+  color: var(--rd-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 160ms ease-out, color 160ms ease-out;
+}
+.rd-label--r { left: 0; }
+.rd-label--l { right: 0; text-align: right; }
+.rd-label__in { display: inline-flex; flex-direction: column; max-width: 100%; line-height: 1.15; }
+.rd-label--l .rd-label__in { align-items: flex-end; }
+.rd-label__title { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.25; }
+.rd-label__meta { font-size: 9.5px; color: var(--rd-quiet); font-variant-numeric: tabular-nums; }
+.rd-label.is-lit .rd-label__title, .rd-label.is-focus .rd-label__title { color: var(--rd-lit); }
+.rd-label.is-focus { background: color-mix(in srgb, var(--rd-bg) 86%, transparent); }
+.rd-label.is-focus .rd-label__title { font-weight: 700; }
+.rd-label.is-lit .rd-label__meta { color: var(--rd-lit); text-transform: uppercase; letter-spacing: 0.12em; font-size: 8.5px; }
+.rd-label.is-hidden:not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rd-label:hover .rd-label__title { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+/* ---------- narrower screens: Find above, the card below ---------- */
+
+@media (max-width: 1100px) {
+  .rd-screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "index" "dial" "card";
+    gap: 0.75rem;
+  }
+  .rd-index { align-self: start; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.25rem; }
+  .rd-find { flex: 1 1 14rem; }
+  .rd-shelves { flex-direction: row; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  .rd-kinds, .rd-hint { display: none; }
+  .rd-shelves .rd-shelf-btn { width: auto; }
+  .rd-card { padding-left: 0.9rem; gap: 0.4rem; }
+  .rd-card__sum { -webkit-line-clamp: 2; font-size: 0.9375rem; }
+  .rd-card__toc, .rd-card__meta { display: none; }
+  .rd-card__title { font-size: 1.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-pulse { display: none; }
+  .rd-link, .rd-label { transition: none; }
+}
+
+/* ---------- the globe (1120 px and wider): as Read inside the eye (components/read/eye/eye.css .gl-*) ---------- */
+
+.read-dial[data-globe] .rd-screen--globe { display: block; padding: 0; gap: 0; }
+.rd-cell--globe { position: absolute; z-index: 2; }
+.rd-top { position: absolute; z-index: 4; top: clamp(0.75rem, 2vh, 1.5rem); left: clamp(1rem, 3vw, 3rem); width: clamp(14rem, 18vw, 20rem); display: flex; flex-direction: column; gap: 0.4rem; }
+.rd-hint--globe { position: absolute; z-index: 4; left: clamp(1rem, 3vw, 3rem); bottom: 0.5rem; margin: 0; }
+
+.rd-rims {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  /* names fade into the lids, as on the rims inside the eye */
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent);
+}
+.rd-globe { position: absolute; inset: 0; overflow: visible; }
+.rd-globe__rim { fill: none; stroke: color-mix(in oklch, var(--text-main) 30%, transparent); stroke-width: 1; }
+.rd-globe__fine { fill: none; stroke: var(--read-rule); stroke-width: 6; stroke-dasharray: 1 9; }
+.rd-globe__mark { position: absolute; width: 28px; height: 2px; background: var(--rd-lit); transform: translateY(-50%); filter: var(--rd-glow); }
+
+.rd-rim ol { margin: 0; padding: 0; list-style: none; }
+.rd-rim li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: auto;
+  transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1), opacity 320ms ease-out;
+}
+.rd-rim__tick { flex: none; width: 14px; height: 1px; background: currentColor; opacity: 0.6; }
+
+/* left rim: names to the left of the rim, read toward it */
+.rd-rim--l li > button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.7rem;
+  transform: translate(-100%, -50%);
+  color: var(--rd-quiet);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rd-rim--l .rd-rim__tick { margin-right: -7px; }
+.rd-rim--l .rd-rim__name { display: inline-flex; align-items: baseline; gap: 0.55rem; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; line-height: 1.5; }
+.rd-rim--l li[data-kind="shelf"] .rd-rim__name { align-items: center; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rd-ink); }
+.rd-rim__n { font-size: 0.72rem; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--rd-quiet); opacity: 0.8; }
+.rd-rim--l li[data-on] .rd-rim__name { color: var(--rd-lit); }
+.rd-rim--l li[data-on] .rd-rim__tick { background: var(--rd-lit); opacity: 1; }
+.rd-rim--l li[data-on][data-kind="kind"] .rd-rim__tick { width: 24px; height: 2px; margin-right: -12px; }
+.rd-rim--l li[data-on] .rd-mark--fill { fill: var(--rd-lit); }
+.rd-rim--l li[data-on] .rd-mark--ring { stroke: var(--rd-lit); }
+.rd-rim--l li[data-off] { opacity: 0.2 !important; }
+.rd-rim--l li > button:focus-visible { outline: 2px solid var(--rd-lit); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .rd-rim--l li > button:hover .rd-rim__name { color: var(--rd-lit); }
+}
+
+/* right rim: the page on the reading line, set on down the rim */
+.rd-rim--r li { display: flex; align-items: center; gap: 0.7rem; color: var(--rd-quiet); }
+.rd-rim--r li > * { transform: translateY(-50%); }
+.rd-rim--r li > .rd-rim__tick { transform: translateY(-50%); margin-left: -7px; }
+.rd-rim--r li[data-kind="title"] .rd-rim__tick { width: 24px; height: 2px; margin-left: -12px; background: var(--rd-lit); opacity: 1; }
+.rd-rim--r li[data-kind="kick"] .rd-rim__tick,
+.rd-rim--r li[data-kind="sum"] .rd-rim__tick,
+.rd-rim--r li[data-kind="go"] .rd-rim__tick { opacity: 0; }
+.rd-rim__body { min-width: 0; }
+.rd-rim__kick { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rd-lit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.rd-rim__title { margin: 0; font-family: var(--font-main); font-size: 24px; font-weight: 700; line-height: 1.15; text-wrap: balance; color: var(--rd-ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.rd-rim__sum { margin: 0; font-size: 15px; line-height: 1.5; color: var(--rd-quiet); text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
+.rd-rim__meta { display: block; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--rd-quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-rim__sec { display: block; font-size: 0.875rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rd-rim__sec span { margin-right: 0.5rem; color: var(--rd-lit); font-variant-numeric: tabular-nums; }
+.rd-rim__go { font-size: 0.95rem; font-weight: 700; color: var(--rd-lit); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .rd-rim__go:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-rim li { transition: none; }
+}

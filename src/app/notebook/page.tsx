@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ReadWheel } from "@/components/read/wheel/ReadWheel";
+import { ReadDial } from "@/components/read/dial/ReadDial";
 import { getReadDirectory } from "@/lib/content/read/directory";
 import { getReadWheel } from "@/lib/content/read/wheel";
 import { SITE_URL } from "@/lib/site";
@@ -39,7 +39,7 @@ export default async function NotebookPage({
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(notebookJsonLd) }} />
-      <ReadWheel shelves={shelves} pages={pages} initialQuery={q.trim()} />
+      <ReadDial shelves={shelves} pages={pages} initialQuery={q.trim()} />
     </>
   );
 }
