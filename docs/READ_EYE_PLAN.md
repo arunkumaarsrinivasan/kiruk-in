@@ -36,7 +36,11 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
 - [x] **0. Audit and three directions.** `/proto/read-rework`, round 1. Rim chosen.
 - [ ] **1. The globe.** Rim on both sides as one eyeball between the lids. Left edge: every page of Read (the wheel's file). Right edge: this page's sections, then what it links to. Built in round 2 as "Globe". Open: what the phone does (today: one arc under the upper lid).
 - [ ] **2. Fixation and aperture.** The block being read is sharp, the rest recedes; the pointer is the gaze. The rims part for a wide figure and close for text. Built in round 2 as "Fixation". Open: how far the rest recedes (0.5 now), whether the aperture should also set the measure.
-- [ ] **3. The narrated read.** Space plays a block: the lit word is where the eye is, the page keeps the spoken block at the reading line, both rims turn with it. Built in round 2 as "Lesson" with the browser's own speech (or silent pacing when it has no voice), only to judge the mechanic. Open: whose voice (Arun's, recorded, is what the reference is praised for), and where audio and timings live.
+- [ ] **3. The narrated read.** Space plays a block: the lit word is where the eye is, the page keeps the spoken block at the reading line, both rims turn with it. Built in round 2 as "Lesson" with the browser's own speech (or silent pacing when it has no voice), only to judge the mechanic. Voice: generated (Arun, 2026-12-02), so every page can have a lesson without a recording session. Next in this phase:
+  1. Pick the service. Default proposal: ElevenLabs, because one call returns the audio and each character's start and end time, which is the timings file the reference builds; it is also what the reference's own tooling uses. No key for any voice service is in `.env.local` today, and generating sends the page's text to that service, so this waits for Arun's key and go-ahead.
+  2. Pick the voice from real takes: the same paragraph in three or four voices, played in the prototype. Not from a description.
+  3. A build-time script: page → blocks (the same blocks the lesson steps through) → one audio file and one timings file per page under `public/read-audio/`. The player uses them when they exist and falls back to the browser's speech when they do not.
+  4. Say on the page that the voice is generated.
 - [ ] **4. Word-triggered figures.** The reference's `on("word")` contract on our own figures: a `GraphTimeline` step lights when its date is spoken, a `Pair` swaps sides, the eras strip moves. One page first (the loader eye).
 - [ ] **5. Authoring.** A lesson is an ordinary MDX page plus a timings file; a script aligns a recording to the text. No page needs a lesson to be readable.
 - [ ] **6. Roll out.** `ReadShell` replaced by the globe on every Read page, three pages at a time; the wheel home hands its card to the page (the disc already matches). Phone, reduced motion, keyboard, no-audio and no-JS paths checked on each.
@@ -54,7 +58,7 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
 
 | # | Question | Why it matters |
 |---|---|---|
-| 1 | Whose voice narrates: yours, recorded, or a generated one? | It decides phase 3's tooling and how many pages can have a lesson |
+| 1 | ~~Whose voice narrates?~~ **Answered 2026-12-02: a generated voice.** Still open: which service and which voice (see phase 3) | It decides phase 3's tooling and how many pages can have a lesson |
 | 2 | Which three pages get a lesson first? | Phase 4 writes word triggers by hand for each |
 | 3 | On a phone, are the two rims the top and bottom edges of the eye (under each lid), or one arc at the top? | The bottom edge is where the era ruler lives |
 
@@ -63,4 +67,5 @@ Each phase ends on one real screen Arun looks at before the next starts. Batches
 | Date | What changed | Why | Approved by |
 |---|---|---|---|
 | 2026-12-02 | Round 2 built in the prototype (Rim · Globe · Fixation · Lesson; round 1 kept at `?round=1`) | "Use it as right and left part and show it like an enlarged eyeball"; the Effect Institute brief | pending user |
+| 2026-12-02 | Narration will be a generated voice, not a recording | Arun chose "A generated voice" | user, 2026-12-02 |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |
