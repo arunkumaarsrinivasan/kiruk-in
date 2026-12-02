@@ -56,6 +56,14 @@ export function useFigures(key: string) {
       const at = midLine() + window.innerHeight * 0.12;
       for (const f of waiting) {
         if (f.dataset.rf !== "armed" || f.getBoundingClientRect().top > at) continue;
+        if (f.dataset.rfKind === "flow") {
+          // the light runs from the first node to the last
+          const nodes = f.querySelectorAll<HTMLElement>(".rf-flow__node");
+          const first = nodes[0]?.getBoundingClientRect();
+          const last = nodes[nodes.length - 1]?.getBoundingClientRect();
+          if (first && last) f.style.setProperty("--rf-h", `${last.top - first.top}px`);
+          f.style.setProperty("--rf-n", String(nodes.length));
+        }
         f.dataset.rf = "seen";
         f.querySelectorAll<HTMLElement>("[data-count]").forEach((el, i) => window.setTimeout(() => count(el), i * 90));
       }
@@ -73,4 +81,50 @@ export function useFigures(key: string) {
       for (const f of waiting) delete f.dataset.rf;
     };
   }, [key]);
+}
+
+/** The largest picture a next/image srcset offers, so the open view is sharp. */
+function largest(img: HTMLImageElement): string {
+  const set = img.srcset
+    .split(",")
+    .map((c) => c.trim().split(/\s+/))
+    .filter((c) => c[0]);
+  return set.length ? set[set.length - 1][0] : img.currentSrc || img.src;
+}
+
+/**
+ * Any picture on a Read page opens larger on a click: the page drops back, the
+ * picture fills what it can, with its caption under it. A click or Escape closes it.
+ */
+export function useZoom() {
+  useEffect(() => {
+    const root = document.querySelector<HTMLElement>("[data-rr]");
+    if (!root) return;
+    const onClick = (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      const img = t?.closest?.<HTMLImageElement>(":is(.mk-frame, .mdx-img, .era-photo) img");
+      if (!img || t?.closest("a")) return;
+      e.preventDefault();
+      const d = document.createElement("dialog");
+      d.className = "rf-zoom";
+      d.setAttribute("aria-label", img.alt || "Picture");
+      d.style.fontFamily = getComputedStyle(img).fontFamily;
+      const big = new Image();
+      big.src = largest(img);
+      big.alt = img.alt;
+      d.append(big);
+      const cap = img.closest("figure")?.querySelector("figcaption")?.textContent?.trim();
+      if (cap) {
+        const p = document.createElement("p");
+        p.textContent = cap;
+        d.append(p);
+      }
+      document.body.append(d);
+      d.addEventListener("click", () => d.close());
+      d.addEventListener("close", () => d.remove());
+      d.showModal();
+    };
+    root.addEventListener("click", onClick);
+    return () => root.removeEventListener("click", onClick);
+  }, []);
 }

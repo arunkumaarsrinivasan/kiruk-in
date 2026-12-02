@@ -253,6 +253,14 @@ Built:
 
 Not changed: blog posts and work cases keep mdxcn; the /making hub cards; `LineageMap.tsx`.
 
+Second pass the same day (his screenshots of the loader-eye page: the boxed ASCII diagram, the ruled table, the framed pictures, the spec sheet; "better design and detailing on all those components"):
+- The pipeline diagram drawn in box characters is a `Flow` figure: stages top to bottom with drawn arrows, branches hanging from their node, and a point of light that runs through the chain once when it is drawn.
+- Each line of a code block had the inline-code box (the blog's `code` could not tell); a code block is now a tinted plate.
+- Plain Markdown tables on Read pages are drawn by Read's table: row lines, measured numbers set apart, links kept, and on a phone a row of three or more columns becomes a block with each cell named.
+- Spec sheets: quiet rows, the term column as wide as its longest term, numbers set apart; stacked on a phone.
+- Pictures: a hairline where the picture meets the mat, captions aligned to the picture, the frame lights in the accent on hover, and every picture opens larger with its caption.
+- 1970's captions lose "FIG 1." for a named first sentence.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.

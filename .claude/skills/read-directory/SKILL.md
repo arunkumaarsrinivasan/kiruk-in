@@ -64,6 +64,21 @@ Figure titles are sentence case (`title="One cut"`), never capitals. Write the f
 
 | Use | Tag | Write inside |
 |---|---|---|
+| Stages that hand on to each other | `Flow` | `- Bloom: only what is brighter than the page`; a nested list = what a stage also feeds; **bold** = the stage that matters |
+| A sequence in time | `GraphTimeline` | `- date: label — note`; **bold** = now |
+| A few numbers | `GraphStat` | `- 334 commits` (value first); **bold** = accent |
+| A procedure | `Steps` | ordered list, title line, indented body |
+| A hierarchy | `GraphTree` | `nodes={[…]}` or nested list |
+| Rows of facts | a plain Markdown table | drawn by Read's table: row lines, numbers set apart, links kept; three or more columns become named blocks on a phone |
+| Label and value | `Spec` | `rows="Cornea \| 7.8 mm radius; …"` |
+
+- **Never draw a diagram with box characters** (`──►`, `├`, `└`) in a code block. Write it as a `Flow`. A code block is only for real code or literal screen text, and is a tinted plate in the era's mono.
+- **Numbers are set apart** in tables, spec sheets and flow notes (`markNumbers`): a value with its unit or range ("0.73 to 1.15 s") in the text colour and semibold. Body prose is left alone.
+- **Captions name, then explain**: `**The alignment overlay.** The thin curves are…`. Never "FIG 1." or other codes.
+- **Every picture opens larger** on a click (figures.ts `useZoom`): the largest size next/image has, its caption under it.
+
+| Use | Tag | Write inside |
+|---|---|---|
 | A sequence in time | `GraphTimeline` | `- date: label — note`; **bold** = now |
 | A few numbers | `GraphStat` | `- 334 commits to the frontend` (value first, no colon); **bold** = accent |
 | A procedure | `Steps` | ordered list, title line, indented body |

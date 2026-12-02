@@ -114,20 +114,25 @@ The second eye was written in GLSL, the shader language of WebGL: one long strin
 
 That changed how the eye could be built. Each layer is its own module with its own mesh, so a pixel pays only for the one or two layers it shows.
 
-```text
-the era's page ──► a screen of real size, at a real distance
-                     ├──► light on skin, white and iris
-                     └──► its mirror image in the cornea
+<Flow title="One page, two jobs">
 
-scene pass (colour, emissive, depth)
-  └─► depth of field       the iris plane sharp, the lashes soft
-  └─► bloom                only what is brighter than the page
-  └─► era lens, linear     the camera of that year
-  └─► filmic curve
-  └─► era lens, display    lift, gain, gamma, grain
-  └─► era medium           the finished frame, redrawn the way
-                           that era drew pictures
-```
+- The era's page: a screen of real size, at a real distance
+  - Light: on skin, white and iris
+  - Reflection: its mirror image in the cornea
+
+</Flow>
+
+<Flow title="From the scene to the frame you see">
+
+- Scene pass: colour, emissive light and depth
+- Depth of field: the iris plane sharp, the lashes soft
+- Bloom: only what is brighter than the page
+- Era lens, linear: the camera of that year
+- Filmic curve
+- Era lens, display: lift, gain, gamma, grain
+- **Era medium: the finished frame, redrawn the way that era drew pictures**
+
+</Flow>
 
 WebGPU was not free. The price was compile time, and it showed up as a frozen browser.
 

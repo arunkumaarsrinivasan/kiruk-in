@@ -184,3 +184,157 @@
 
 /* 1970's heading face is a terminal face with no bold: weight would only smear it */
 [data-era-surface="1970"] :is(.rf-title, .rf-step__head, .rf-stat__value) { font-weight: 400; }
+
+/* ---------- numbers: a measured value stands out from the words around it ---------- */
+
+.rf-num { color: var(--text-main); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+[data-era-surface="1970"] .rf-num { text-shadow: 0 0 6px color-mix(in oklch, var(--text-main) 35%, transparent); }
+
+/* ---------- flow: stages drawn top to bottom, each handing on to the next ---------- */
+
+.rf-flow__wrap { position: relative; }
+.rf-flow__wrap:has(.rf-flow__stage:only-child) .rf-flow__pulse { display: none; }
+.rf-flow { display: grid; grid-template-columns: 1.5em fit-content(12em) minmax(0, 1fr); column-gap: 1em; }
+.rf-flow__stage {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding-bottom: 1.35em;
+}
+.rf-flow__stage:last-child { padding-bottom: 0; }
+/* the line to the next stage, and its arrowhead just above the next node */
+.rf-flow__stage:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(0.75em - 0.5px);
+  top: calc(0.75em + 7px);
+  bottom: calc(14px - 0.75em);
+  width: 1px;
+  background: var(--rf-line);
+  transform-origin: top;
+}
+.rf-flow__stage:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(0.75em - 4px);
+  bottom: calc(8px - 0.75em);
+  border: 4px solid transparent;
+  border-bottom: 0;
+  border-top: 6px solid color-mix(in oklch, var(--text-main) 45%, transparent);
+}
+.rf-flow__node {
+  justify-self: center;
+  width: 9px;
+  height: 9px;
+  margin-top: calc(0.75em - 4.5px);
+  border: 1px solid var(--text-main);
+  background: var(--bg-main, transparent);
+}
+.rf-flow__name { font-weight: 600; text-wrap: balance; }
+.rf-flow__note { color: var(--text-muted); text-wrap: pretty; }
+.rf-flow__stage[data-state="now"] .rf-flow__node { border-color: var(--rf-accent); background: var(--rf-accent); box-shadow: 0 0 0 4px color-mix(in oklch, var(--rf-accent) 22%, transparent); }
+.rf-flow__stage[data-state="now"] .rf-flow__name { color: var(--rf-accent); }
+
+/* what a stage feeds besides the next one: hanging off its node, each with its own arrow */
+.rf-flow__branches { grid-column: 2 / -1; margin: 0.55em 0 0 -1.75em !important; display: grid; gap: 0.45em; }
+.rf-flow__branch { position: relative; padding-left: 3em; }
+.rf-flow__branch::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -1.2em;
+  width: 2.1em;
+  height: calc(1.2em + 0.75em);
+  border-left: 1px solid var(--rf-line);
+  border-bottom: 1px solid var(--rf-line);
+  border-bottom-left-radius: 5px;
+}
+.rf-flow__branch:first-child::before { top: calc(-1.3em + 6px); height: calc(1.3em - 6px + 0.75em); }
+.rf-flow__branch::after {
+  content: "";
+  position: absolute;
+  left: 2.1em;
+  top: calc(0.75em - 4px);
+  border: 4px solid transparent;
+  border-right: 0;
+  border-left: 6px solid color-mix(in oklch, var(--text-main) 45%, transparent);
+}
+.rf-flow__branch .rf-flow__name { font-weight: 500; }
+.rf-flow__branch .rf-flow__note::before { content: " "; }
+
+/* the light that passes through, once, when the figure is drawn */
+.rf-flow__pulse {
+  position: absolute;
+  left: calc(0.75em - 3.5px);
+  top: calc(0.75em - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rf-accent);
+  box-shadow: 0 0 10px 2px color-mix(in oklch, var(--rf-accent) 55%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 40rem) {
+  .rf-flow { grid-template-columns: 1.5em minmax(0, 1fr); }
+  .rf-flow__name,
+  .rf-flow__note,
+  .rf-flow__branches { grid-column: 2; }
+}
+
+/* ---------- tables: on a phone a row of three or more becomes a block, each cell named ---------- */
+
+.rf-table td[data-num] { white-space: nowrap; }
+.rf-table tbody th { font-weight: 500; }
+.rf-table :is(th, td) { text-wrap: pretty; }
+@media (max-width: 40rem) {
+  .rf-table:not([data-cols="2"]) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rf-table:not([data-cols="2"]) :is(tbody, tr, th, td) { display: block; }
+  .rf-table:not([data-cols="2"]) tr { padding: 0.85em 0; border-bottom: 1px solid var(--rf-faint); }
+  .rf-table:not([data-cols="2"]) :is(th, td) { padding: 0; border: 0; white-space: normal; }
+  .rf-table:not([data-cols="2"]) tbody th { margin-bottom: 0.4em; font-weight: 600; }
+  .rf-table:not([data-cols="2"]) td + td { margin-top: 0.4em; }
+  .rf-table:not([data-cols="2"]) td::before { content: attr(data-label); display: block; font-size: 0.85em; color: var(--text-muted); }
+}
+
+/* ---------- inside the eye: a flow draws in, then the light runs through it ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rf[data-rf="armed"] .rf-flow__stage::before { transform: scaleY(0); }
+  .rf[data-rf="armed"] .rf-flow__stage::after { opacity: 0; }
+  .rf[data-rf="armed"] :is(.rf-flow__node, .rf-flow__name, .rf-flow__note, .rf-flow__branch) { opacity: 0; }
+  .rf[data-rf="seen"] .rf-flow__stage::before { transition: transform 380ms var(--rf-ease) calc(var(--i, 0) * 120ms + 120ms); }
+  .rf[data-rf="seen"] :is(.rf-flow__node, .rf-flow__name, .rf-flow__note) { transition: opacity 340ms ease-out calc(var(--i, 0) * 120ms); }
+  .rf[data-rf="seen"] .rf-flow__stage::after { transition: opacity 200ms ease-out calc(var(--i, 0) * 120ms + 420ms); }
+  .rf[data-rf="seen"] .rf-flow__branch { transition: opacity 340ms ease-out calc(var(--i, 0) * 120ms + 200ms); }
+  .rf[data-rf="seen"] .rf-flow__pulse { animation: rf-run 1500ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--rf-n, 4) * 120ms + 300ms) both; }
+}
+@keyframes rf-run {
+  0% { opacity: 0; transform: translateY(0); }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--rf-h, 0px)); }
+}
+
+/* ---------- a spec sheet inside Read: quiet rows, the values carry the numbers ---------- */
+
+[data-rr] .mk-spec {
+  max-width: min(46rem, 100%);
+  margin-block: 2.5em;
+  grid-template-columns: fit-content(13rem) minmax(0, 1fr);
+  border-top: 1px solid color-mix(in oklch, var(--text-main) 24%, transparent);
+  font-size: calc(var(--read-size, 1.125rem) * 0.94);
+  line-height: 1.5;
+}
+[data-rr] .mk-spec :is(dt, dd) { padding: 0.7em 0; border-bottom: 1px solid color-mix(in oklch, var(--text-main) 11%, transparent); text-wrap: pretty; }
+[data-rr] .mk-spec dt { padding-right: 1.25em; color: var(--text-muted); }
+[data-rr] .mk-spec dd { color: color-mix(in oklch, var(--text-main) 86%, transparent); }
+@media (max-width: 40rem) {
+  [data-rr] .mk-spec { grid-template-columns: minmax(0, 1fr); }
+  [data-rr] .mk-spec dt { padding-bottom: 0; border-bottom: 0; }
+  [data-rr] .mk-spec dd { padding-top: 0.15em; }
+}
+
+/* a link hover card inside a cell made the table scroll; link previews are moving to the rims */
+.rf-table .mk-ref__tip { display: none; }

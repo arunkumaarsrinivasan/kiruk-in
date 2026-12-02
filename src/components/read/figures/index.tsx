@@ -15,10 +15,12 @@
  * Every figure renders whole on the server. When the page is read inside the
  * eye, figures.ts draws each one in as it reaches the middle of the eye.
  */
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import {
+  elementsOf,
   firstToken,
   hasHost,
+  isHost,
   itemParts,
   itemText,
   listItems,
@@ -132,17 +134,51 @@ export function GraphStat({ title, children }: { title?: string; children?: Reac
   );
 }
 
+/* ---------- numbers: a measured value is set apart from the words around it ---------- */
+
+const UNIT = "(?:ms|s|KB|MB|GB|mm|cm|px|fps|Hz|%|°|×)";
+const NUM = new RegExp(String.raw`(?<![\w.])([−-]?\d[\d,]*(?:\.\d+)?\+?(?:\s?${UNIT}(?![\w]))?(?:\s(?:to|or)\s\d[\d,]*(?:\.\d+)?\+?(?:\s?${UNIT}(?![\w]))?)?)`, "g");
+
+/** Wraps each number (with its unit, and a range "0.73 to 1.15 s") in strings of a node. Elements pass through untouched. */
+export function markNumbers(node: ReactNode): ReactNode {
+  if (typeof node === "string") {
+    const parts = node.split(NUM);
+    if (parts.length === 1) return node;
+    return parts.map((part, i) => (i % 2 === 1 ? <span key={i} className="rf-num">{part}</span> : part));
+  }
+  if (Array.isArray(node)) return node.map((n, i) => <Fragment key={i}>{markNumbers(n)}</Fragment>);
+  return node;
+}
+
 /* ---------- a table: row lines only, numbers aligned ---------- */
 
 const numeric = (v: unknown) => typeof v === "string" && /^[\s~≈<>+\-−]*[\d.,]+/.test(v);
 
+type El = { props: { children?: ReactNode } };
+const kids = (el: unknown) => elementsOf((el as El).props.children);
+
+/** A Markdown table as rows of cell contents, kept as nodes so links and emphasis survive. */
+function cellsOf(children: ReactNode): { headers: string[]; rows: ReactNode[][] } | null {
+  const direct = elementsOf(children);
+  const table = direct.find((e) => isHost(e, "table")) ?? direct.flatMap((e) => kids(e)).find((e) => isHost(e, "table"));
+  if (!table) return null;
+  const sections = kids(table);
+  const rowsIn = (sec: unknown) => (sec ? kids(sec).filter((r) => isHost(r, "tr")) : []);
+  const head = rowsIn(sections.find((e) => isHost(e, "thead")))[0];
+  const body = rowsIn(sections.find((e) => isHost(e, "tbody")));
+  const cells = (row: unknown) => kids(row).filter((c) => isHost(c, ["th", "td"])).map((c) => (c as El).props.children);
+  if (!head) return null;
+  return { headers: cells(head).map((c) => textOf(c).trim()), rows: body.map(cells) };
+}
+
 export function GraphTable({ title, children }: { title?: string; children?: ReactNode }) {
-  const t = tableOf(children);
+  const t = cellsOf(children) ?? tableOf(children);
   if (!t) return null;
+  const headers = t.headers.map((h) => String(h ?? ""));
   return (
-    <Fig kind="table" title={title}>
+    <Fig kind="table" title={title} wide={headers.length > 2}>
       <div className="rf-table__scroll">
-        <table className="rf-table">
+        <table className="rf-table" data-cols={headers.length}>
           <thead>
             <tr>
               {t.headers.map((h, i) => (
@@ -161,8 +197,8 @@ export function GraphTable({ title, children }: { title?: string; children?: Rea
                       {cell}
                     </th>
                   ) : (
-                    <td key={c} data-num={numeric(cell) ? "" : undefined}>
-                      {cell}
+                    <td key={c} data-label={headers[c]} data-num={numeric(textOf(cell)) ? "" : undefined}>
+                      {markNumbers(cell)}
                     </td>
                   ),
                 )}
@@ -210,5 +246,62 @@ export function GraphTree({ title, nodes, children }: { title?: string; nodes?: 
   );
 }
 
+/**
+ * A plain Markdown table on a Read page is drawn as a Read table. Named `table` so a
+ * figure that reads a table out of its children (tableOf) still finds it.
+ */
+function table({ children }: { children?: ReactNode }) {
+  return <GraphTable>{<table>{children}</table>}</GraphTable>;
+}
+
+/* ---------- a flow: what passes from stage to stage, drawn with its arrows ---------- */
+
+type Stage = { name: string; note?: string; state: State; branches: { name: string; note?: string }[] };
+
+function nameNote(text: string): { name: string; note?: string } {
+  const { label, rest } = splitLabel(text.replace(/\s+/g, " ").trim());
+  return rest ? { name: label, note: rest } : { name: label };
+}
+
+/**
+ * A chain of stages, top to bottom, each one handing its result to the next:
+ * `- Bloom: only what is brighter than the page`. A nested list under a stage is
+ * what that stage feeds besides the next one. Bold marks the stage that matters.
+ * Replaces text diagrams drawn with box characters.
+ */
+export function Flow({ title, children }: { title?: string; children?: ReactNode }) {
+  const stages: Stage[] = listItems(children).map((item) => ({
+    ...nameNote(itemText(item)),
+    state: stateOf(contentOf(item)),
+    branches: nestedList(item).map((b) => nameNote(itemText(b))),
+  }));
+  return (
+    <Fig kind="flow" title={title} wide>
+      <div className="rf-flow__wrap">
+        <ol className="rf-flow" role="list">
+          {stages.map((s, i) => (
+            <li key={i} className="rf-flow__stage" data-state={s.state} data-branches={s.branches.length || undefined} style={at(i)}>
+              <span className="rf-flow__node" aria-hidden />
+              <span className="rf-flow__name">{s.name}</span>
+              {s.note ? <span className="rf-flow__note">{markNumbers(s.note)}</span> : <span />}
+              {s.branches.length ? (
+                <ul className="rf-flow__branches" role="list">
+                  {s.branches.map((b, j) => (
+                    <li key={j} className="rf-flow__branch">
+                      <span className="rf-flow__name">{b.name}</span>
+                      {b.note ? <span className="rf-flow__note">{markNumbers(b.note)}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+        <span className="rf-flow__pulse" aria-hidden />
+      </div>
+    </Fig>
+  );
+}
+
 /** What a Read page's MDX gets in place of mdxcn's figures. The rest of mdxcn's set stays as it was. */
-export const READ_FIGURES = { GraphTimeline, Steps, GraphStat, GraphTable, GraphTree };
+export const READ_FIGURES = { GraphTimeline, Steps, GraphStat, GraphTable, GraphTree, Flow, table };

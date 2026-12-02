@@ -12,7 +12,7 @@ import { AVAILABLE_THEMES } from "@/data/portfolio-data";
 import { MAKING_PATH, getMakingNode } from "@/lib/content/making";
 import { SvgMarks } from "./SvgMarks";
 import { Lids, Pupil, Stops, Window } from "@/components/read/eye/flow";
-import { READ_FIGURES } from "@/components/read/figures";
+import { READ_FIGURES, markNumbers } from "@/components/read/figures";
 
 const BlogA = mdxComponents.a;
 
@@ -97,7 +97,7 @@ function Spec({ rows }: { rows: string }) {
       {list.map(([k, v]) => (
         <div key={k} style={{ display: "contents" }}>
           <dt>{k}</dt>
-          <dd>{v}</dd>
+          <dd>{markNumbers(v)}</dd>
         </div>
       ))}
     </dl>
