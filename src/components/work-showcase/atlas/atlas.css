@@ -43,6 +43,13 @@
   background: var(--text-main, #111);
   color: var(--bg-main, #fff);
 }
+.at-chip__mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--mark, currentColor);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35);
+}
 .at-chip__n {
   opacity: 0.6;
   font-variant-numeric: tabular-nums;
@@ -66,155 +73,26 @@
   touch-action: pan-y;
   -webkit-font-smoothing: antialiased;
 }
-.at-world {
+.at-canvas {
   position: absolute;
-  top: 0;
-  left: 0;
-  transform-origin: 0 0;
-  transition: transform 0.85s var(--at-ease);
-  will-change: transform;
-}
-
-/* the lines between clusters */
-.at-links {
-  position: absolute;
-  overflow: visible;
-}
-.at-links line {
-  stroke: var(--at-line);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-  transition:
-    stroke 0.5s ease,
-    opacity 0.5s ease;
-}
-.at-links line[data-on] {
-  stroke: var(--at-line-on);
-}
-.at-links line[data-dim] {
-  opacity: 0.35;
-}
-
-/* a cluster: it drifts and breathes on its own clock */
-.at-cluster {
-  position: absolute;
-  width: 0;
-  height: 0;
-}
-.at-blob {
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-.at-stage[data-moving] .at-cluster:not([data-zoomed]) .at-blob {
-  animation:
-    at-drift var(--t) ease-in-out var(--d) infinite alternate,
-    at-breathe calc(var(--t) * 0.8) ease-in-out var(--d) infinite alternate;
-}
-@keyframes at-drift {
-  from {
-    translate: -3px 2px;
-  }
-  to {
-    translate: 4px -3px;
-  }
-}
-@keyframes at-breathe {
-  from {
-    scale: 0.975;
-  }
-  to {
-    scale: 1.035;
-  }
-}
-
-.at-tile {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: block;
-  overflow: hidden;
-  padding: 0;
-  border: 0;
-  border-radius: 1.5px;
-  background: #d9d9d3;
-  /* white screens on a pale ground need an edge to read as tiles */
-  box-shadow: 0 0 0 0.5px rgba(29, 29, 27, 0.22);
-  cursor: default;
-  transition:
-    transform 0.75s var(--at-ease),
-    filter 0.6s ease,
-    opacity 0.6s ease;
-}
-.at-tile img {
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  pointer-events: none;
-}
-.at-cluster[data-dim] .at-tile {
-  opacity: 0.28;
-  filter: grayscale(1);
-}
-.at-cluster[data-zoomed] .at-tile {
-  cursor: zoom-in;
-}
-@media (hover: hover) {
-  .at-cluster[data-zoomed] .at-tile:hover {
-    outline: 1px solid var(--at-ink);
-    outline-offset: 1px;
-  }
-}
-.at-cluster[data-zoomed] .at-tile:focus-visible {
-  outline: 1.5px solid var(--at-ink);
-  outline-offset: 1px;
 }
 
-/* the label sits on the blob's top-left corner at a constant screen size */
-.at-label {
+/* The graph again as a list, for the keyboard and screen readers. It is
+   there but not seen; focus shows on the canvas instead. */
+.at-list {
   position: absolute;
-  margin-top: -6px;
-  color: var(--at-ink);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(-100%) scale(var(--inv));
-  transform-origin: 0 100%;
-  transition:
-    opacity 0.4s ease,
-    transform 0.85s var(--at-ease);
-  pointer-events: none;
-}
-.at-label b {
-  color: var(--at-ink-2);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.at-label[data-on] {
-  opacity: 1;
-}
-.at-cluster[data-dim] .at-label {
-  opacity: 0.4;
-}
-.at-stage[data-compact] .at-cluster[data-dim] .at-label {
-  opacity: 0;
-}
-
-.at-hit {
-  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
   padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  cursor: zoom-in;
-}
-.at-hit:focus-visible {
-  outline: 1.5px solid var(--at-ink);
-  outline-offset: 2px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  list-style: none;
+  white-space: nowrap;
 }
 
 /* the caption, in screen space */
@@ -333,10 +211,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .at-world,
-  .at-tile,
-  .at-label,
-  .at-links line {
+  .at-chip,
+  .at-back {
     transition: none;
   }
 }

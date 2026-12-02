@@ -15,11 +15,17 @@ export interface AtlasClusterData {
   note: string;
   /** Each tile's large image size, [w, h]; the file is `<n>-lg.webp`, n from 01. */
   tiles: readonly (readonly [number, number])[];
+  /** Where the cluster's block sits in `overview.webp`: x, y and its column count. */
+  sprite: readonly [number, number, number];
+  /** Columns in the cluster's own `sheet.webp`. */
+  sheetCols: number;
 }
 
 export interface AtlasData {
-  /** Folder under public/ holding `<cluster>/<n>.webp` and `<n>-lg.webp`. */
+  /** Folder under public/ holding `overview.webp`, `<cluster>/sheet.webp` and `<cluster>/<n>-lg.webp`. */
   base: string;
+  /** One colour per group, for its label mark and its chapter chip. */
+  colors: Readonly<Record<string, string>>;
   clusters: readonly AtlasClusterData[];
   links: readonly (readonly [string, string])[];
   /** Where each group leans, in world units. */
@@ -50,13 +56,17 @@ export interface AtlasLayout {
   bounds: { x: number; y: number; w: number; h: number };
 }
 
-const CELL: Record<CellKind, [number, number]> = {
+/** Cell size per kind, in world units. scripts/work-intake/atlas-sprites.cjs packs to the same shapes. */
+export const CELL: Record<CellKind, [number, number]> = {
   screen: [34, 21],
   sketch: [19, 27],
   mark: [24, 24],
   sheet: [19, 34],
 };
 export const GAP = 3;
+/** Sprite pixels per world unit: the overview sheet, and a cluster's own sheet. */
+export const SPRITE_OVERVIEW = 2;
+export const SPRITE_SHEET = 8;
 
 /** A stable 0..1 value for two integers. */
 function noise(a: number, b: number): number {

@@ -11,8 +11,8 @@
 // Every raster fill inside a screen is blurred before export: the screens use stock
 // photos of people as placeholders, and those are not published. Vector UI stays sharp.
 // The logo marks are the exception: their only raster fills are gradients behind the mark.
-// Writes <outDir>/<cluster>/<n>.webp (small) and <n>-lg.webp (at most 640 wide), and a
-// manifest of clusters and tiles.
+// Writes <outDir>/<cluster>/<n>-lg.webp (at most 640 wide) and a manifest of clusters
+// and tiles. atlas-sprites.cjs then packs those into the sheets the page draws from.
 const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
@@ -90,9 +90,8 @@ async function cutFrame(section, f) {
 }
 
 async function save(buf, dir, n) {
-  const small = await sharp(buf).resize(280, 420, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 70, effort: 5 }).toFile(path.join(dir, `${n}.webp`));
   const large = await sharp(buf).resize(640, 1400, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 74, effort: 5 }).toFile(path.join(dir, `${n}-lg.webp`));
-  return { w: large.width, h: large.height, bytes: small.size + large.size };
+  return { w: large.width, h: large.height, bytes: large.size };
 }
 
 (async () => {
