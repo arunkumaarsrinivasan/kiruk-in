@@ -12,8 +12,9 @@ part of the sentence that has sound, by word length with a pause after
 punctuation (the same placeholder method the reference calls "estimated").
 
 Run from the worktree root:
-  .tts-venv/Scripts/python src/proto/read-rework/narrate.py --page reads   # the page's ?p= key
-                                                                           # (dev server on 3066 must be up)
+  .tts-venv/Scripts/python src/proto/read-rework/narrate.py --page reads                  # a prototype page (?p=)
+  .tts-venv/Scripts/python src/proto/read-rework/narrate.py --route /making/blink-cut     # a real Read page:
+                                                                     # public/read-audio/<slug>/ (dev server on 3066 up)
 Needs: pip install ptts numpy beautifulsoup4, and ffmpeg on PATH.
 """
 
@@ -44,7 +45,7 @@ SOFTEN = "highshelf=f=5200:g=-4,lowpass=f=10500"
 PEAK = 0.6  # about -4.4 dBFS
 
 
-def page_blocks(key):
+def page_blocks(key, url=None):
     """
     The page's blocks exactly as the lesson counts them in the browser: the
     children of the body that hold words or a picture, numbered in order; the
@@ -60,7 +61,7 @@ def page_blocks(key):
                 continue
             yield node
 
-    html = urllib.request.urlopen(PROTO + key, timeout=120).read().decode("utf-8")
+    html = urllib.request.urlopen(url or PROTO + key, timeout=120).read().decode("utf-8")
     body = BeautifulSoup(html, "html.parser").select_one("[data-rr-body] > div")
     kids = [c for c in body.find_all(recursive=False) if c.get_text().strip() or c.find(["img", "svg"])]
     out = []
@@ -124,11 +125,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("voices", nargs="*", default=None)
     ap.add_argument("--page", default="eye", help="the prototype page to narrate (its ?p= key)")
+    ap.add_argument("--route", help="a real Read page, e.g. /making/blink-cut; its take goes to public/read-audio/<slug>/")
     args = ap.parse_args()
     voices = args.voices or VOICES
-    blocks = page_blocks(args.page)
+    if args.route:
+        blocks = page_blocks(None, "http://localhost:3066" + args.route)
+        out = HERE.parents[2] / "public" / "read-audio" / args.route.rstrip("/").split("/")[-1]
+    else:
+        blocks = page_blocks(args.page)
+        out = OUT / args.page
     print(f"{len(blocks)} spoken blocks, {sum(len(b['words']) for b in blocks)} words")
-    out = OUT / args.page
     out.mkdir(parents=True, exist_ok=True)
     ptts.set_num_threads(4)
     tts = ptts.TTS(lang="en", quant="q8", conditions={"duration_delta": SLOWER})

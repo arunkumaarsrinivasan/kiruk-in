@@ -5,7 +5,7 @@ description: "Write or change a lesson on Read: a page whose words, figures, eff
 
 # Read lessons: words that do what they say
 
-A lesson is a Read page where the sentence and the thing the page does are written as one. The reader is inside the eye ([read-directory] rules still hold: era tokens only, calm, linkage). Plan and drift log: `docs/READ_EYE_PLAN.md`. Everything lives in `src/proto/read-rework/` until Arun approves a roll-out; **no real Read page changes before that.**
+A lesson is a Read page where the sentence and the thing the page does are written as one. The reader is inside the eye ([read-directory] rules still hold: era tokens only, calm, linkage). Plan and drift log: `docs/READ_EYE_PLAN.md`. Real code: `src/components/read/eye/` (EyeRead, EyeSurface, Island, fx, flow, scores). Pages move onto it a few at a time through `EYE_PAGES` in `EyeSurface.tsx` (making first, three at a time); the rest keep the rail. The prototype `src/proto/read-rework/` is frozen: try new things there, ship them here.
 
 ## What is settled, and what is his to choose
 
@@ -39,7 +39,7 @@ Write once. A cue that only works with sound is a bad cue: every cue must read c
 3. **Every section has one figure and two to five cues.** Fewer and it is a read-aloud; more and the page never rests.
 4. **Write the cue with the sentence.** Decide what the page does, then word the sentence so one short phrase carries it: "It closes fast and reopens slowly" gives two cues. Do not write prose and decorate it afterwards. *Why:* the first score (loader eye) was laid on finished text, and he called it "added on top".
 5. **Facts are checked and plain.** Give the number and "about". No claim the page cannot stand behind.
-6. Body: `lessons/<key>.mdx`. Register in `data.ts` `LESSONS`. Score: `score.ts`. Voice: step "Narration".
+6. A real lesson is a content entry (`content/making/<slug>.mdx`, linked by lineage to the page it teaches). Score: `src/components/read/eye/scores.ts` by slug. Add the slug to `EYE_PAGES`. Voice: step "Narration".
 
 ## Choosing an effect for a phrase
 
@@ -85,12 +85,14 @@ Pretext measures a paragraph once (`prepareWithSegments`) and breaks lines by ar
 ## Narration
 
 ```
-.tts-venv/Scripts/python src/proto/read-rework/narrate.py --page <key>
+.tts-venv/Scripts/python src/proto/read-rework/narrate.py --route /making/<slug>
 ```
 
-Dev server on 3066 must be up. Writes `public/proto/read-voices/<key>/spencer.mp3`, `.json`, `index.json`. Run it again after **any** change to the page's visible text: the word indices are the timings. Hidden text (`aria-hidden`) is skipped by both the player and the script; keep it that way. A page without a take is read by the browser's own speech.
+Dev server on 3066 must be up. Writes `public/read-audio/<slug>/spencer.mp3`, `.json`, `index.json` (`--page <key>` still voices a prototype page). Run it again after **any** change to the page's visible text: the word indices are the timings. Hidden text (`aria-hidden`) is skipped by both the player and the script; keep it that way. A page without a take is read by the browser's own speech.
 
 ## The control and the rims
+
+- **Both rims drag.** A grip band runs along each; a release settles the nearest name on the mark; past the ends the rim gives a third and springs back; a press that does not move stays a click. Never make a drag open a page.
 
 - **The control** (`Island.tsx`) grows out of the lower lid's thin middle and keeps its floor on the lid's **live** line (it reads the navbar's lower-lid path, so it moves with the lid as it widens for reading and comes back). It wears the lid's colours (`--nav-surface`, `--nav-text`), 11 px caps, about 120 × 29 px closed. *Why:* he rejected a floating pill as "too normal and sloppy" and asked for it "very compact … attached fully to the bottom nav eyelid". Never float it over the page, never give it its own colour scheme, never let it grow past about 280 px open.
   - Closed: one glyph button, the way, a hairline, the count (`SCROLL | 08/20`). One weight, one colour. *Why:* a label whose letters fill with progress read as "half bold and half normal". Fill only text large enough to read as a sweep (the rim names); never a short label.

@@ -1,0 +1,47 @@
+/* Read, round 3: figures whose text is set by pretext (flow.tsx). Era tokens only. */
+
+.fl { margin: 2rem 0 0.75rem; }
+.fl-box {
+  position: relative;
+  width: 100%;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: var(--text-main);
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.fl-box--clip { overflow: hidden; }
+.fl-line { position: absolute; left: 0; top: 0; white-space: pre; will-change: transform; }
+.fl-over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* the stops */
+.fl-gaze { fill: none; stroke: var(--rr-accent); stroke-width: 2; }
+.fl-stop { fill: var(--rr-accent); }
+
+/* the window of one stop */
+.fl-line [data-see] { display: inline-block; white-space: pre; transition: filter 90ms linear, opacity 90ms linear; }
+.fl-line [data-see="far"] { filter: blur(3.2px); opacity: 0.4; }
+.fl-line [data-see="near"] { filter: blur(0.9px); opacity: 0.8; }
+.fl-line [data-see="sharp"] { box-shadow: inset 0 -2px 0 var(--rr-accent); }
+
+/* the pupil */
+.fl[data-kind="pupil"] .fl-box { background: color-mix(in oklch, var(--text-main) calc(var(--fl-light, 0) * 13%), transparent); cursor: ew-resize; }
+.fl-pupil { fill: var(--bg-main); stroke: var(--rr-accent); stroke-width: 2; }
+.fl-scale b { min-width: 3.6em; text-align: end; font-variant-numeric: tabular-nums; color: var(--rr-accent); }
+.fl-scale { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.fl-scale i { flex: 1; height: 2px; background: var(--rr-accent); transform-origin: 0 50%; box-shadow: 0 0 0 100vmax transparent; outline: 1px solid var(--rr-rule); outline-offset: 2px; }
+
+/* the lids */
+.fl[data-kind="lids"] .fl-box { cursor: pointer; }
+.fl[data-kind="lids"] .fl-box:focus-visible { outline: 2px solid var(--rr-accent); outline-offset: 6px; }
+.fl-lid { fill: none; stroke: color-mix(in oklch, var(--text-main) 45%, transparent); stroke-width: 1.5; }
+
+@media (max-width: 640px) {
+  .fl-box { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fl-line [data-see] { transition: none; }
+}

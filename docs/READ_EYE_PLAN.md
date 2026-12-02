@@ -195,6 +195,30 @@ Arun: "narrate the loader eye page with the new format and let's keep the steps,
 - **Steps, depth of field.** The section being read is in focus. The text above and below stays on the page, softer and fainter by distance: four steps of blur and fade, a quarter of a screen each, re-measured as the page scrolls. Hovering an out-of-focus block brings it halfway back. In Steps the depth does the receding; the fixation dim is not added on top.
 - **The transition is a focus pull**, not a lid blink: the arriving section sharpens block by block (blur 6 px to clear, a 10 px settle, 70 ms apart, in the direction of travel); the leaving one falls out of focus behind it. Section starts sit closer (16vh, was 40vh).
 
+## Roll-out, batch 1 (2026-12-02): the eye on real making pages
+
+Arun: "cool. apply this in the codebase and add draggable for the left and right side part". Chosen: making pages first, three at a time; keep the real loader-eye page and add the lesson as its own page.
+
+- **Real code** in `src/components/read/eye/`: `EyeRead.tsx` (rims, lesson engine, flows, phone arc), `EyeSurface.tsx` (server: era surface + directory), `Island.tsx` (the lid control, now with Page / Steps), `fx.ts` / `fx.css` (effects), `flow.tsx` / `flow.css` (pretext figures), `scores.ts` (by slug), `util.ts`, `eye.css`. The prototype stays as it is, frozen.
+- **On the eye now**: `/making/loader-eye` (its 54-cue score, Spencer's take), `/making/page-is-the-light`, `/making/blink-cut` (no score yet; the browser's voice), and the new `/making/inside-the-loader-eye` (the lesson as a making entry, 35 cues, Spencer's take, linked from the real page's meta line and by lineage). `EYE_PAGES` in `EyeSurface.tsx` lists them; every other Read page keeps the rail.
+- **Draggable rims**: each rim has a grip band along it; drag turns it, a release settles the nearest name on the mark, past either end it gives a third and springs back, a press that does not move stays a click. Scrolling the page brings both rims home.
+- Defaults on a real page: Read and Page until the reader picks otherwise (remembered). Takes live in `public/read-audio/<slug>/`; `narrate.py --route /making/<slug>` makes one.
+- The pretext figures are in the making-of MDX scope (`Stops`, `Window`, `Pupil`, `Lids`, each with `text="…"`); the agent markdown turns them into their paragraph.
+
+Checked, 1970: the four pages at 1440 and 375 px; a real drag on the left rim; voice found where a take exists, browser voice where not; other making pages still on the rail. Not checked: the other eras, and how it sounds.
+
+## Next: the reading layer (research 2026-12-02, `docs/READ_MDX_RESEARCH.md`)
+
+Arun: "we need to make use of this MDX the best way possible … current design and the readability need to improve … I saw mdxcn but we need to show a better way with customisation that resonates with my ideology … research how we can improve the design and make better design on that next".
+
+The idea the research lands on: **the column is where the eye fixates; the rims are its periphery.** Notes, definitions, link previews and sources live on the rims at the height of their line; on phones they unfold under their paragraph on tap. mdxcn stays for data figures only.
+
+Proposed order (each a round with options, one screen before roll-out):
+1. **Readability fixes** (research §5, "Do first"): measure per era in em; list items in text colour with markers; a real h3; glow only on display type in 1970; fluid body size; remove the boxes still left (image frames, boxed code, fully ruled tables, cards, link tips).
+2. **Rim notes**: `Note` (numbered), `Gloss` (margin summary), `Source`, `Seen` (link preview + backlinks) on the rims.
+3. **Words that explain**: `Term` (definition on the rim), `Aside` (label in the gutter, no box), `Pull`, `Opener`.
+4. **Figures that answer the text**: `Look` (numbered spots tied to phrases), `Blink` (before/after by blinking), `Dial` (a live number), `Code` with rim notes, `Hold` (a figure held inside its section).
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -239,3 +263,5 @@ Arun: "narrate the loader eye page with the new format and let's keep the steps,
 | 2026-12-02 | Round 4: Page / Steps / Stage flows; shared fixes (no dimming at rest, quiet live phrases, numbered sections, figures fit their text) | Arun: "Yes, design pass" | pending user |
 | 2026-12-02 | Stage removed; Page and Steps kept | Arun: "keep the page and stage way to show. remove the stage." Read as Page + Steps (the only reading that keeps one and removes the other) | user, 2026-12-02 |
 | 2026-12-02 | Round 5: "Inside the loader eye" lesson (draft, prototype only); Steps keeps the text above and below, blurred by distance; focus pull replaces the blink between sections | Arun's brief | pending user |
+| 2026-12-02 | Roll-out batch 1: four making pages on the eye (real code in `src/components/read/eye/`); rims draggable; the lesson is `/making/inside-the-loader-eye`, the real loader-eye page kept | Arun: "apply this in the codebase and add draggable"; making first, keep both | user, 2026-12-02 |
+| 2026-12-02 | Default on real pages: Read + Page (the prototype defaulted to Listen) | A real page opens still; nothing plays or moves until asked | self |

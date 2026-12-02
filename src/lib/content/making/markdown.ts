@@ -33,6 +33,10 @@ function blocksToMarkdown(body: string): string {
     return `\n\n**${attr(attrs, "n") ?? ""} ${attr(attrs, "name") ?? ""}** (${head})\n\n`;
   });
 
+  // a figure set with pretext (components/read/eye/flow) is a paragraph you can play with: its words are the paragraph
+  s = s.replace(/<(?:Stops|Window|Pupil|Lids)\b[^>]*?text="([^"]*)"[^>]*\/>/g, (_m, text: string) => `\n\n${text}\n\n`);
+  s = s.replace(/<(?:Stops|Window|Pupil|Lids)\b[^>]*\/>/g, "");
+
   s = s.replace(/<Spec\b[^>]*rows="([^"]*)"[^>]*\/>/g, (_m, rows: string) => {
     const list = rows.split(";").map((r) => r.split("|").map((p) => p.trim()));
     return `\n\n${list.map(([k, v]) => `- ${k}: ${v}`).join("\n")}\n\n`;

@@ -43,20 +43,23 @@ function fit(base: number, layOut: (rows: number) => { lines: Line[]; done: bool
 /** Sets a paragraph row by row. `segsAt` says where words may go on a row; a row can have no room, or two rooms. */
 function flow(p: PreparedTextWithSegments, lh: number, rows: number, segsAt: (mid: number, row: number) => Seg[], centre = false, least = 44): Line[] & { done?: boolean } {
   const out: Line[] & { done?: boolean } = [];
-  let cursor: LayoutCursor | undefined;
+  // pretext 0.0.3 (the version sketch-ink is written against): layoutNextLine(prepared, start, width)
+  let cursor: LayoutCursor = { segmentIndex: 0, graphemeIndex: 0 };
+  let started = false;
   for (let row = 0; row < rows; row++) {
     for (const [x0, x1] of segsAt(row * lh + lh / 2, row)) {
       if (x1 - x0 < least) continue;
-      const line = layoutNextLine(p, x1 - x0, cursor);
+      const line = layoutNextLine(p, cursor, x1 - x0);
       if (!line) {
         out.done = true;
         return out;
       }
       out.push({ x: centre ? x0 + (x1 - x0 - line.width) / 2 : x0, y: row * lh, text: line.text, width: line.width });
       cursor = line.end;
+      started = true;
     }
   }
-  out.done = cursor ? !layoutNextLine(p, 1e6, cursor) : false;
+  out.done = started ? !layoutNextLine(p, cursor, 1e6) : false;
   return out;
 }
 
