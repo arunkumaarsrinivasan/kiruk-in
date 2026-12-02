@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ReactNode } from "react";
 import { SB_ATLAS, SB_ATLAS_CHAPTERS } from "@/data/square-bridge-atlas";
 import { SB_SKETCHES, type SketchPage } from "@/data/square-bridge-media";
+import { SPERA_ATLAS, SPERA_ATLAS_CHAPTERS } from "@/data/spera-atlas";
 import { Atlas } from "./atlas/Atlas";
 import "./media.css";
 
@@ -71,6 +72,12 @@ const ATLASES = {
     chapters: SB_ATLAS_CHAPTERS,
     label: "The Square Bridge Figma file, every frame on its reference page",
     summary: "Every frame on the file's reference page, from notebook sketches to the three products. Choose a cluster to go in.",
+  },
+  spera: {
+    data: SPERA_ATLAS,
+    chapters: SPERA_ATLAS_CHAPTERS,
+    label: "Spera, every public page of spera.bot and the studies for its mark",
+    summary: "The pencil studies for the mark and every public page of spera.bot, desktop and phone. Choose a cluster to go in.",
   },
 } as const;
 

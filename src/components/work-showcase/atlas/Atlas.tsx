@@ -58,7 +58,11 @@ export function Atlas({ data, chapters, summary, label }: Props) {
 
   const stage = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const engine = useRef<Engine | null>(null);
+  // the engine is state, so every effect below re-applies itself to a new one
+  const [engine, setEngine] = useState<Engine | null>(null);
+  const engineRef = useRef<Engine | null>(null);
+  engineRef.current = engine;
+  const [near, setNear] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [inView, setInView] = useState(false);
@@ -79,10 +83,10 @@ export function Atlas({ data, chapters, summary, label }: Props) {
   useEffect(() => {
     if (!canvas.current) return;
     const made = createEngine(canvas.current, layout, data);
-    engine.current = made;
+    setEngine(made);
     return () => {
       made.destroy();
-      engine.current = null;
+      setEngine(null);
     };
   }, [layout, data]);
 
@@ -104,33 +108,37 @@ export function Atlas({ data, chapters, summary, label }: Props) {
   }, [layout]);
 
   useEffect(() => {
-    if (size) engine.current?.resize(size.w, size.h);
-  }, [size]);
+    if (size) engine?.resize(size.w, size.h);
+  }, [engine, size]);
 
   // fetch the sprite as the stage nears the screen; draw only while it is on it
   useEffect(() => {
     const el = stage.current;
     if (!el) return;
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && engine.current?.load(), { rootMargin: "600px 0px" });
+    const approach = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "600px 0px" });
     const on = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.15 });
-    near.observe(el);
+    approach.observe(el);
     on.observe(el);
     return () => {
-      near.disconnect();
+      approach.disconnect();
       on.disconnect();
     };
   }, []);
 
   useEffect(() => {
-    const sync = () => engine.current?.running(inView && !document.hidden);
+    const sync = () => engine?.running(inView && !document.hidden);
     sync();
     document.addEventListener("visibilitychange", sync);
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [inView]);
+  }, [engine, inView]);
 
   useEffect(() => {
-    engine.current?.moving(moving);
-  }, [moving]);
+    engine?.moving(moving);
+  }, [engine, moving]);
+
+  useEffect(() => {
+    if (near) engine?.load();
+  }, [engine, near]);
 
   const lit = useMemo(() => {
     if (zoom) return new Set([zoom]);
@@ -142,9 +150,9 @@ export function Atlas({ data, chapters, summary, label }: Props) {
   }, [zoom, hover, focus, chapter, chapters, data]);
 
   useEffect(() => {
-    engine.current?.view({ zoom, lit, focus, compact });
-    if (zoom) engine.current?.loadSheet(zoom);
-  }, [zoom, lit, focus, compact]);
+    engine?.view({ zoom, lit, focus, compact });
+    if (zoom) engine?.loadSheet(zoom);
+  }, [engine, zoom, lit, focus, compact]);
 
   // walk the chapters on its own until someone takes over
   useEffect(() => {
@@ -160,7 +168,7 @@ export function Atlas({ data, chapters, summary, label }: Props) {
     let k = 0;
     const t = window.setInterval(() => {
       k += 1;
-      engine.current?.reshuffle(data.clusters[(k * 7) % data.clusters.length].id);
+      engineRef.current?.reshuffle(data.clusters[(k * 7) % data.clusters.length].id);
     }, 2400);
     return () => window.clearInterval(t);
   }, [moving, zoom, data]);
@@ -207,7 +215,7 @@ export function Atlas({ data, chapters, summary, label }: Props) {
 
   const at = (e: ReactPointerEvent<HTMLCanvasElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
-    return engine.current?.hit(e.clientX - r.left, e.clientY - r.top) ?? { cluster: null, tile: -1 };
+    return engineRef.current?.hit(e.clientX - r.left, e.clientY - r.top) ?? { cluster: null, tile: -1 };
   };
 
   const onMove = (e: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -215,13 +223,13 @@ export function Atlas({ data, chapters, summary, label }: Props) {
     const h = at(e);
     const el = e.currentTarget;
     if (zoom) {
-      engine.current?.hoverTile(h.cluster === zoom ? h.tile : -1);
+      engineRef.current?.hoverTile(h.cluster === zoom ? h.tile : -1);
       el.style.cursor = h.cluster === zoom && h.tile >= 0 ? "zoom-in" : h.cluster && h.cluster !== zoom ? "pointer" : "zoom-out";
       return;
     }
     el.style.cursor = h.cluster ? "zoom-in" : "default";
-    engine.current?.hoverCluster(h.cluster);
-    if (h.cluster) engine.current?.loadSheet(h.cluster);
+    engineRef.current?.hoverCluster(h.cluster);
+    if (h.cluster) engineRef.current?.loadSheet(h.cluster);
     setHover((old) => (old === h.cluster ? old : h.cluster));
   };
 
@@ -231,7 +239,7 @@ export function Atlas({ data, chapters, summary, label }: Props) {
       if (h.tile >= 0) open(zoom, h.tile);
       return;
     }
-    engine.current?.hoverTile(-1);
+    engineRef.current?.hoverTile(-1);
     if (h.cluster) enter(h.cluster);
     else if (zoom) setZoom(null);
   };
@@ -264,8 +272,8 @@ export function Atlas({ data, chapters, summary, label }: Props) {
         onPointerLeave={() => {
           setBusy(false);
           setHover(null);
-          engine.current?.hoverCluster(null);
-          engine.current?.hoverTile(-1);
+          engineRef.current?.hoverCluster(null);
+          engineRef.current?.hoverTile(-1);
         }}
       >
         <canvas ref={canvas} className="at-canvas" aria-hidden onPointerMove={onMove} onClick={onClick} />
@@ -275,7 +283,7 @@ export function Atlas({ data, chapters, summary, label }: Props) {
           {zoom && active
             ? active.tiles.map((_, i) => (
                 <li key={i}>
-                  <button type="button" onFocus={() => engine.current?.hoverTile(i)} onBlur={() => engine.current?.hoverTile(-1)} onClick={() => open(zoom, i)}>
+                  <button type="button" onFocus={() => engineRef.current?.hoverTile(i)} onBlur={() => engineRef.current?.hoverTile(-1)} onClick={() => open(zoom, i)}>
                     {active.label}, {i + 1} of {active.tiles.length}
                   </button>
                 </li>

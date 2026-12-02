@@ -5,7 +5,7 @@
  * toward its own side). Seeded, so the picture is the same on every load.
  */
 
-export type CellKind = "screen" | "sketch" | "mark" | "sheet";
+export type CellKind = "screen" | "sketch" | "mark" | "sheet" | "phone";
 
 export interface AtlasClusterData {
   id: string;
@@ -62,6 +62,7 @@ export const CELL: Record<CellKind, [number, number]> = {
   sketch: [19, 27],
   mark: [24, 24],
   sheet: [19, 34],
+  phone: [13, 28],
 };
 export const GAP = 3;
 /** Sprite pixels per world unit: the overview sheet, and a cluster's own sheet. */

@@ -4,7 +4,7 @@
 //   node scripts/work-intake/atlas-sprites.cjs <atlasDir> <spec.json> <manifest.json> [largeQuality]
 //
 // atlasDir  public/work/<project>/atlas, holding <cluster>/<NN>-lg.webp (from atlas.cjs)
-// spec.json [{ "id": "<cluster>", "cell": "screen" | "sketch" | "mark" | "sheet" }], in atlas order
+// spec.json [{ "id": "<cluster>", "cell": "screen" | "sketch" | "mark" | "sheet" | "phone" }], in atlas order
 //
 // Writes:
 //   <atlasDir>/overview.webp        every tile, small: what the whole graph draws from
@@ -24,7 +24,7 @@ if (!manifestFile) {
 }
 
 // world units per cell; keep in step with CELL in src/components/work-showcase/atlas/layout.ts
-const CELL = { screen: [34, 21], sketch: [19, 27], mark: [24, 24], sheet: [19, 34] };
+const CELL = { screen: [34, 21], sketch: [19, 27], mark: [24, 24], sheet: [19, 34], phone: [13, 28] };
 const OVERVIEW = 2; // pixels per world unit
 const SHEET = 8;
 const MAX_W = 2040;
