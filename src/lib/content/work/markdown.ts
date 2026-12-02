@@ -132,7 +132,7 @@ export function buildWorkMarkdown(id: string, { plain = true }: { plain?: boolea
   if (kase?.vaults.some((v) => v.set === p.id)) {
     out.push(
       "## Locked gallery",
-      `The real screens of this project are in a private gallery on its page. It is encrypted and opens with a password. To ask for access: ${SITE_URL}/contact`,
+      `The real screens of this project are in a private gallery, shared one person at a time. Ask for access on its page: ${SITE_URL}/access/${p.id}`,
     );
   }
   if (show) out.push("## On the 1970 tube", `In the site's 1970 era this work plays as a small moving picture. ${show.plays}`);

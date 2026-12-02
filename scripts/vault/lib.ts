@@ -1,7 +1,6 @@
-import { execFileSync } from "node:child_process";
 import { createCipheriv, createDecipheriv, createHash, createHmac, pbkdf2Sync, randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import {
   IV_BYTES,
   KEY_BYTES,
@@ -16,6 +15,7 @@ import {
   type VaultGrant,
   type VaultManifest,
 } from "../../src/lib/vault/format";
+import { privateRoot } from "../../src/lib/vault/private-root";
 
 /** Shared by the vault commands. What each command does: docs/WORK_VAULT.md. */
 
@@ -29,27 +29,7 @@ export function fail(message: string): never {
 export const REPO = process.cwd();
 if (!existsSync(join(REPO, "package.json"))) fail("run this from the repo root (npm run vault:…).");
 
-/**
- * The private folder: originals, set.json files, the key file and the grant
- * ledger. It sits beside the main checkout, outside every worktree, so
- * nothing in it can be committed and removing a worktree does not lose it.
- */
-export function privateRoot(): string {
-  if (process.env.VAULT_SRC) return resolve(process.env.VAULT_SRC);
-  let checkout = REPO;
-  try {
-    // In a worktree this is the main checkout's .git, not the worktree's.
-    const common = execFileSync("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], {
-      cwd: REPO,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-    if (common) checkout = dirname(common);
-  } catch {
-    // not a git checkout: fall back to the folder beside this one
-  }
-  return resolve(checkout, "..", "work-private");
-}
+export { privateRoot };
 
 export const publicDir = (set: string) => join(REPO, "public", "vault", set);
 export const manifestPath = (set: string) => join(publicDir(set), "manifest.json");

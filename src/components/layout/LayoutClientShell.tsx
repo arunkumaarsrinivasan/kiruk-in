@@ -90,6 +90,16 @@ function ShellInner({ children }: Readonly<LayoutClientShellProps>) {
     );
   }
 
+  // The vault's viewing and review pages are reached from an email: no
+  // loader or era chrome between the link and what it promised.
+  if (pathname.startsWith("/access")) {
+    return (
+      <main id="main-content" tabIndex={-1} className="min-h-screen">
+        {children}
+      </main>
+    );
+  }
+
   if (isNotebook || isDeskPreview) {
     return (
       <main id="main-content" tabIndex={-1} className="min-h-screen">

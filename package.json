@@ -25,7 +25,8 @@
     "vault:grant": "tsx scripts/vault/grant.ts",
     "vault:revoke": "tsx scripts/vault/revoke.ts",
     "vault:list": "tsx scripts/vault/list.ts",
-    "vault:reseal": "tsx scripts/vault/reseal.ts"
+    "vault:reseal": "tsx scripts/vault/reseal.ts",
+    "vault:env": "tsx scripts/vault/env.ts"
   },
   "dependencies": {
     "@arcjet/next": "^1.0.0-beta.9",
