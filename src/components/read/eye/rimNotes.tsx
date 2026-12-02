@@ -2,25 +2,33 @@
 
 /**
  * Rim notes on the eye (Note.tsx, notes.css). The notes are written inside
- * their paragraphs; this places them:
+ * their paragraphs; this places them. Arun, 2026-12-02, on a note that ran
+ * past the globe: "when it's out of the eyeball we need to blur or hide that".
  *
- * - wide, place "rim": each note (and a link's preview) sits just outside the
- *   right rim at its line's height, following the curve as the page scrolls;
- *   each gloss the same on the left. Never closer than the gutter beside the
- *   text, so a note near the lids does not slide over the column.
- * - wide, place "gutter": left where the CSS hangs them, beside the text.
- * - both: notes that would overlap are stacked; a rim name under a note gives
- *   way to it; in Scroll a note is at full strength while its line is on the
- *   reading line.
- * - narrow: a tap on a note's mark (or on a link to another Read page) unfolds
- *   it under its paragraph; a second tap on the link follows it.
+ * - Beside (a window whose eyeball has room next to the text, BESIDE_MIN):
+ *   notes on the right of the text and glosses on the left, inside the
+ *   eyeball, each at its line's height. Whatever part of one passes the
+ *   eyeball's edge fades out, as the rim's own names do under the lids. Notes
+ *   that would overlap are stacked; a rim name under a note gives way to it; in
+ *   Scroll a note is at full strength while its line is on the reading line.
+ * - Under (phones, and windows whose eyeball has no room beside the text): a
+ *   press on a note's mark (or on a link to another Read page) unfolds it under
+ *   its paragraph; a second press on the link follows it. Glosses are small
+ *   labels above their paragraphs.
  */
 
 import { useEffect, useState } from "react";
 import { midLine } from "./util";
 
-export type Place = "rim" | "gutter";
 export type Mark = "digit" | "dot";
+
+/**
+ * The narrowest window whose eyeball has room for notes beside the text: the
+ * rim (radius min(w/2 − 290, 620)) less its 2 rem fade, less half the 42 rem
+ * column and a 1.5 rem gap, leaves at least 9.5 rem. The same number is the
+ * media query in notes.css, so the server's page and the script agree.
+ */
+export const BESIDE_MIN = "(min-width: 104.25rem)";
 
 interface Geo {
   cx: number;
@@ -31,8 +39,22 @@ interface Geo {
 
 const REM = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 
-export function useRimNotes({ place, narrow, how, geo, layout }: { place: Place; narrow: boolean; how: string; geo: Geo | null; layout: string }) {
+function useBeside(narrow: boolean) {
+  const [beside, setBeside] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(BESIDE_MIN);
+    const read = () => setBeside(!narrow && mq.matches);
+    read();
+    mq.addEventListener("change", read);
+    return () => mq.removeEventListener("change", read);
+  }, [narrow]);
+  return beside;
+}
+
+export function useRimNotes({ narrow, how, geo, layout }: { narrow: boolean; how: string; geo: Geo | null; layout: string }) {
   const [has, setHas] = useState(false);
+  const beside = useBeside(narrow);
+  const under = !beside;
 
   useEffect(() => {
     const gl = document.querySelector<HTMLElement>("[data-rr]");
@@ -43,38 +65,23 @@ export function useRimNotes({ place, narrow, how, geo, layout }: { place: Place;
     const glosses = Array.from(body.querySelectorAll<HTMLElement>(".rg"));
     const tips = Array.from(body.querySelectorAll<HTMLElement>(".mk-ref__tip")).filter((t) => !t.closest(".rn-body"));
     setHas(notes.length + glosses.length + tips.length > 0);
-    if (narrow || !geo) {
-      for (const el of [...notes, ...glosses, ...tips]) {
-        el.style.removeProperty("left");
-        el.style.removeProperty("right");
-        el.style.removeProperty("--rn-push");
-      }
+    if (!beside || !geo) {
+      for (const el of [...notes, ...glosses, ...tips]) for (const k of ["--rn-push", "--mx", "--my", "--mr"]) el.style.removeProperty(k);
       gl.style.removeProperty("--rn-w");
       gl.style.removeProperty("--rg-w");
       return;
     }
 
     const rem = REM();
-    const gap = 2 * rem;
-    const off = 1.6 * rem;
-    const vw = document.documentElement.clientWidth;
+    const gap = 1.5 * rem;
+    const fade = 2.5 * rem; // the mask in notes.css starts 2.25 rem inside the rim
     const col = body.getBoundingClientRect();
     const { cx, R, cy } = geo;
-    // widths are set once per layout, so a note does not re-wrap while it rides the curve
-    const rightFrom = place === "rim" ? Math.max(cx + R + off, col.right + gap) : col.right + gap;
-    const leftTo = place === "rim" ? Math.min(cx - R - off, col.left - gap) : col.left - gap;
-    const wN = Math.max(9 * rem, Math.min((place === "rim" ? 15 : 14) * rem, vw - rightFrom - rem));
-    const wG = Math.max(8 * rem, Math.min(11 * rem, leftTo - rem));
+    // as wide as the eyeball allows beside the text at its widest, so a note on the reading line is whole
+    const wN = Math.max(8 * rem, Math.min(15 * rem, cx + R - fade - (col.right + gap)));
+    const wG = Math.max(7 * rem, Math.min(11 * rem, col.left - gap - (cx - R + fade)));
     gl.style.setProperty("--rn-w", `${Math.round(wN)}px`);
     gl.style.setProperty("--rg-w", `${Math.round(wG)}px`);
-
-    /** Where the rim is, on each side, at its widest over a note's height (so no line of it crosses the rim), kept out of the column. */
-    const rimAt = (top: number, bottom: number, side: 1 | -1) => {
-      const y = cy < top ? top : cy > bottom ? bottom : cy;
-      const dy = Math.max(-0.94 * R, Math.min(0.94 * R, y - cy));
-      const x = cx + side * (Math.sqrt(R * R - dy * dy) + off);
-      return side === 1 ? Math.max(x, col.right + gap) : Math.min(x, col.left - gap);
-    };
 
     /** Notes on one side that would overlap are pushed down, in reading order. */
     const stack = (list: HTMLElement[]) => {
@@ -101,27 +108,34 @@ export function useRimNotes({ place, narrow, how, geo, layout }: { place: Place;
       raf = 0;
       // read first, then write
       const line = midLine();
-      const right = [...notes, ...tips].map((el) => ({ el, r: el.getBoundingClientRect(), cb: (el.offsetParent as HTMLElement | null)?.getBoundingClientRect() }));
-      const left = glosses.map((el) => ({ el, r: el.getBoundingClientRect(), cb: (el.offsetParent as HTMLElement | null)?.getBoundingClientRect() }));
-      const on = how === "scroll" ? notes.map((el) => {
-        const ref = el.parentElement?.querySelector(".rn-ref")?.getBoundingClientRect();
-        const r = el.getBoundingClientRect();
-        const top = Math.min(r.top, ref?.top ?? r.top) - 6;
-        const bottom = Math.max(r.bottom, ref?.bottom ?? r.bottom) + 6;
-        return line >= top && line <= bottom;
-      }) : null;
-      const gOn = how === "scroll" ? glosses.map((el) => {
-        const p = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect();
-        return p ? line >= p.top - 6 && line <= p.bottom + 6 : false;
-      }) : null;
-      const near = [...right, ...left].filter((n) => n.r.bottom > 0 && n.r.top < window.innerHeight && shown(n.el)).map((n) => n.r);
+      const boxes = [...notes, ...tips, ...glosses].map((el) => ({ el, r: el.getBoundingClientRect() }));
+      const on =
+        how === "scroll"
+          ? notes.map((el) => {
+              const ref = el.parentElement?.querySelector(".rn-ref")?.getBoundingClientRect();
+              const r = el.getBoundingClientRect();
+              const top = Math.min(r.top, ref?.top ?? r.top) - 6;
+              const bottom = Math.max(r.bottom, ref?.bottom ?? r.bottom) + 6;
+              return line >= top && line <= bottom;
+            })
+          : null;
+      const gOn =
+        how === "scroll"
+          ? glosses.map((el) => {
+              const p = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect();
+              return p ? line >= p.top - 6 && line <= p.bottom + 6 : false;
+            })
+          : null;
+      const near = boxes.filter((n) => n.r.bottom > 0 && n.r.top < window.innerHeight && shown(n.el)).map((n) => n.r);
       const pick = document.querySelector(".rn-pick")?.getBoundingClientRect();
       if (pick) near.push(pick);
       const items = lis().map((li) => ({ li, r: li.firstElementChild?.getBoundingClientRect() ?? li.getBoundingClientRect() }));
 
-      if (place === "rim") {
-        for (const n of right) if (n.cb) n.el.style.left = `${Math.round(rimAt(n.r.top, n.r.bottom, 1) - n.cb.left)}px`;
-        for (const n of left) if (n.cb) n.el.style.right = `${Math.round(n.cb.right - rimAt(n.r.top, n.r.bottom, -1))}px`;
+      // the eyeball's edge, in each one's own box: past it, the mask fades it out
+      for (const { el, r } of boxes) {
+        el.style.setProperty("--mx", `${Math.round(cx - r.left)}px`);
+        el.style.setProperty("--my", `${Math.round(cy - r.top)}px`);
+        el.style.setProperty("--mr", `${Math.round(R)}px`);
       }
       notes.forEach((el, i) => (on?.[i] ? el.setAttribute("data-on", "") : el.removeAttribute("data-on")));
       glosses.forEach((el, i) => (gOn?.[i] ? el.setAttribute("data-on", "") : el.removeAttribute("data-on")));
@@ -137,10 +151,6 @@ export function useRimNotes({ place, narrow, how, geo, layout }: { place: Place;
       window.clearTimeout(trail);
       trail = window.setTimeout(() => requestAnimationFrame(frame), 90);
     };
-    if (place === "gutter") for (const el of [...notes, ...tips, ...glosses]) {
-      el.style.removeProperty("left");
-      el.style.removeProperty("right");
-    }
     frame();
     window.addEventListener("scroll", soon, { passive: true });
     body.addEventListener("pointerover", soon);
@@ -182,11 +192,13 @@ export function useRimNotes({ place, narrow, how, geo, layout }: { place: Place;
       glosses.forEach((el) => el.removeAttribute("data-on"));
       lis().forEach((li) => li.removeAttribute("data-yield"));
     };
-  }, [place, narrow, how, geo?.cx, geo?.R, geo?.cy, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [beside, how, geo?.cx, geo?.R, geo?.cy, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // narrow: a tap unfolds a note (or a link's preview) under its paragraph
+  // no room beside the text: a press unfolds a note (or a link's preview) under its paragraph
   useEffect(() => {
-    if (!narrow) return;
+    const gl = document.querySelector<HTMLElement>("[data-rr]");
+    if (gl) gl.dataset.rnFit = under ? "under" : "beside";
+    if (!under) return;
     const body = document.querySelector<HTMLElement>("[data-rr-body]");
     if (!body) return;
     const blockOf = (el: Element) => el.closest<HTMLElement>("p, li, blockquote, dd, figcaption");
@@ -227,7 +239,7 @@ export function useRimNotes({ place, narrow, how, geo, layout }: { place: Place;
       }
       const link = t?.closest<HTMLElement>(".mk-ref");
       if (link && !t?.closest(".rn-body")) {
-        // first tap: what the link points to; second tap: go there
+        // first press: what the link points to; second press: go there
         if (link.hasAttribute("data-open")) return;
         e.preventDefault();
         open(link, link.querySelector<HTMLElement>(".mk-ref__tip"));
@@ -241,26 +253,15 @@ export function useRimNotes({ place, narrow, how, geo, layout }: { place: Place;
       close();
       body.querySelectorAll(".rn-ref").forEach((b) => b.removeAttribute("aria-expanded"));
     };
-  }, [narrow, layout]);
+  }, [under, layout]);
 
   return has;
 }
 
-/** The open choices, as a small real screen: where the notes sit and how they are marked. */
-export function NotesPick({ place, setPlace, mark, setMark, narrow }: { place: Place; setPlace: (p: Place) => void; mark: Mark; setMark: (m: Mark) => void; narrow: boolean }) {
+/** The open choice, as a small real screen: how a note is marked. */
+export function NotesPick({ mark, setMark }: { mark: Mark; setMark: (m: Mark) => void }) {
   return (
-    <div className="rn-pick" role="group" aria-label="Notes: options to choose from">
-      {narrow ? null : (
-        <div>
-          <span>Notes</span>
-          <button type="button" aria-pressed={place === "rim"} onClick={() => setPlace("rim")}>
-            on the rim
-          </button>
-          <button type="button" aria-pressed={place === "gutter"} onClick={() => setPlace("gutter")}>
-            by the text
-          </button>
-        </div>
-      )}
+    <div className="rn-pick" role="group" aria-label="Notes: how they are marked">
       <div>
         <span>Mark</span>
         <button type="button" aria-pressed={mark === "digit"} onClick={() => setMark("digit")}>

@@ -22,7 +22,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReadCursor } from "@/components/read/ReadCursor";
 import * as fx from "./fx";
 import { Island, type Flow, type How } from "./Island";
-import { NotesPick, useRimNotes, type Mark, type Place } from "./rimNotes";
+import { NotesPick, useRimNotes, type Mark } from "./rimNotes";
 import { SCORES } from "./scores";
 import { lidBottom, midLine, navBottom, two, useSpy } from "./util";
 import "./eye.css";
@@ -516,7 +516,7 @@ export interface EyeReadProps {
   end?: React.ReactNode;
 }
 
-const STORE = { how: "rr-how", flow: "rr-flow", place: "rn-place", mark: "rn-mark" };
+const STORE = { how: "rr-how", flow: "rr-flow", mark: "rn-mark" };
 const read = (k: string) => {
   try {
     return window.localStorage.getItem(k);
@@ -644,13 +644,8 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   // the three ways and the two flows, remembered across pages; ?m= and ?f= choose one for a link
   const [how, setHowState] = useState<How>("read");
   const [flow, setFlowState] = useState<Flow>("page");
-  const [place, setPlaceState] = useState<Place>("rim");
   const [mark, setMarkState] = useState<Mark>("digit");
   const [pick, setPick] = useState(false);
-  const setPlace = useCallback((p: Place) => {
-    setPlaceState(p);
-    keep(STORE.place, p);
-  }, []);
   const setMark = useCallback((m: Mark) => {
     setMarkState(m);
     keep(STORE.mark, m);
@@ -662,10 +657,8 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
     // a reader who asked for less motion starts with the page still
     setHowState(m ?? "read");
     setFlowState(f ?? "page");
-    // rim notes, while the choice is open: where they sit (?np=rim|gutter) and how they are marked (?nm=digit|dot)
-    const np = [q.get("np"), read(STORE.place)].find((x) => x === "rim" || x === "gutter") as Place | undefined;
+    // rim notes, while the choice is open: how they are marked (?nm=digit|dot)
     const nm = [q.get("nm"), read(STORE.mark)].find((x) => x === "digit" || x === "dot") as Mark | undefined;
-    setPlaceState(np ?? "rim");
     setMarkState(nm ?? "digit");
     setPick(process.env.NODE_ENV !== "production" || q.has("pick"));
   }, []);
@@ -860,7 +853,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   const reach = R * Math.asin(Math.min(0.98, band / 2 / R));
   const geo = useMemo(() => (dims && !narrow ? { cx, R, cy: dims.nav + cy } : null), [dims, narrow, cx, R, cy]);
   // a link to another page on the eye keeps this component: the page's own notes are found again
-  const hasNotes = useRimNotes({ place, narrow, how, geo, layout: `${layout} ${pageKey}` });
+  const hasNotes = useRimNotes({ narrow, how, geo, layout: `${layout} ${pageKey}` });
 
   const hereAt = left.findIndex((it) => it.kind === "here");
   const baseL = (left[hereAt]?.s ?? 0) + STEP * spy.page;
@@ -964,7 +957,6 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       data-step={step}
       data-narrow={narrow ? "" : undefined}
       data-rr-playing={lesson.playing ? "" : undefined}
-      data-rn-place={place}
       data-rn-mark={mark}
     >
       <ReadCursor />
@@ -988,7 +980,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       </article>
 
       {isle}
-      {pick && hasNotes ? <NotesPick place={place} setPlace={setPlace} mark={mark} setMark={setMark} narrow={narrow} /> : null}
+      {pick && hasNotes ? <NotesPick mark={mark} setMark={setMark} /> : null}
     </div>
   );
 }

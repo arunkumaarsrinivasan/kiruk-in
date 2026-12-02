@@ -90,19 +90,20 @@ body { counter-reset: rn; }
 }
 [data-era-surface="1970"] .rg { font-size: 0.8125rem; }
 
-/* ---------- on the eye, wide: beside the column ---------- */
+/* ---------- on the eye, where the eyeball has room beside the text: inside it, by the text ---------- */
 
-@media (min-width: 70rem) {
-  [data-rr] {
-    --rn-gap: 2rem;
+/* the width matches BESIDE_MIN in rimNotes.tsx; the script sets data-rn-fit to the same answer */
+@media (min-width: 104.25rem) {
+  [data-rr]:not([data-rn-fit="under"]) {
+    --rn-gap: 1.5rem;
     --rn-w: 14rem;
     --rg-w: 11rem;
     --rn-rest: 0.72;
   }
-  [data-rr] .rr-body :is(p, li, blockquote, dd, figcaption):has(.rn, .rg, .mk-ref) { position: relative; }
+  [data-rr]:not([data-rn-fit="under"]) .rr-body :is(p, li, blockquote, dd, figcaption):has(.rn, .rg, .mk-ref) { position: relative; }
 
   /* inline, so that its place is the line the mark is on (a block would start on the next line) */
-  [data-rr] .rn-body {
+  [data-rr]:not([data-rn-fit="under"]) .rn-body {
     display: inline-block;
     position: absolute;
     top: auto;
@@ -112,9 +113,9 @@ body { counter-reset: rn; }
     opacity: var(--rn-rest);
     transition: opacity 180ms ease-out;
   }
-  [data-rr] .rn:focus-within .rn-body { margin: calc(0.15em + var(--rn-push, 0px)) 0 0; }
+  [data-rr]:not([data-rn-fit="under"]) .rn:focus-within .rn-body { margin: calc(0.15em + var(--rn-push, 0px)) 0 0; }
 
-  [data-rr] .rg {
+  [data-rr]:not([data-rn-fit="under"]) .rg {
     position: absolute;
     top: auto;
     right: calc(100% + var(--rn-gap));
@@ -126,15 +127,15 @@ body { counter-reset: rn; }
   }
 
   /* the mark and its note answer each other: either one brings the note to full strength */
-  [data-rr] .rn:is(:hover, :focus-within) .rn-body,
-  [data-rr] .rn-body[data-on],
-  [data-rr] .rg[data-on],
-  [data-rr] .rg:hover { opacity: 1; }
-  [data-rr] .rn:has(.rn-body:hover) .rn-ref { text-decoration: underline solid; text-underline-offset: 0.15em; }
+  [data-rr]:not([data-rn-fit="under"]) .rn:is(:hover, :focus-within) .rn-body,
+  [data-rr]:not([data-rn-fit="under"]) .rn-body[data-on],
+  [data-rr]:not([data-rn-fit="under"]) .rg[data-on],
+  [data-rr]:not([data-rn-fit="under"]) .rg:hover { opacity: 1; }
+  [data-rr]:not([data-rn-fit="under"]) .rn:has(.rn-body:hover) .rn-ref { text-decoration: underline solid; text-underline-offset: 0.15em; }
 
-  /* a link to another Read page: its preview on the rim at the link's height, not a floating box */
-  [data-rr] .rr-body .mk-ref { position: static; }
-  [data-rr] .rr-body .mk-ref__tip {
+  /* a link to another Read page: its preview beside the text at the link's height, not a floating box */
+  [data-rr]:not([data-rn-fit="under"]) .rr-body .mk-ref { position: static; }
+  [data-rr]:not([data-rn-fit="under"]) .rr-body .mk-ref__tip {
     top: auto;
     left: calc(100% + var(--rn-gap));
     width: var(--rn-w);
@@ -147,11 +148,14 @@ body { counter-reset: rn; }
     z-index: 2;
   }
   /* while a preview is up, the notes near it step back */
-  [data-rr]:has(.rr-body .mk-ref:is(:hover, :focus-visible)) .rn-body:not(:hover) { opacity: 0.12; }
+  [data-rr]:not([data-rn-fit="under"]):has(.rr-body .mk-ref:is(:hover, :focus-visible)) .rn-body:not(:hover) { opacity: 0.12; }
 
-  /* before the script has placed them on the rim, they are not shown in the wrong place */
-  @media (scripting: enabled) {
-    [data-rn-place="rim"]:not([data-rn-js]) :is(.rn-body, .rg) { visibility: hidden; }
+  /* nothing is seen outside the eyeball: past its edge a note fades out, as the rim's names do under the lids.
+     The script gives each one the eyeball's centre and radius in its own box (--mx, --my, --mr). */
+  [data-rr]:not([data-rn-fit="under"]) :is(.rn-body, .rg, .rr-body .mk-ref__tip) {
+    --rn-eye: radial-gradient(circle at var(--mx, -100vw) var(--my, 0px), #000 calc(var(--mr, 300vw) - 2.25rem), transparent calc(var(--mr, 300vw) - 0.25rem));
+    -webkit-mask-image: var(--rn-eye);
+    mask-image: var(--rn-eye);
   }
 }
 
@@ -169,35 +173,34 @@ body { counter-reset: rn; }
 .rn-body .mk-ref__tip { display: none !important; }
 .gl-arc li { transition: opacity 180ms ease-out; }
 
-/* ---------- on the eye, narrow: a tap unfolds it under its paragraph ---------- */
+/* ---------- phones, and an eyeball with no room beside the text: a press unfolds it under its paragraph ---------- */
 
-@media (max-width: 69.99rem) {
-  [data-rn-js] .rn:not([data-open]) .rn-body { display: none; }
-  [data-rr] .rr-body :is(p, li, blockquote, dd, figcaption):has([data-open]) { position: relative; }
-  [data-rn-open] { padding-bottom: var(--rn-open, 0px); }
-  [data-rr] .rn[data-open] .rn-body,
-  [data-rr] .rr-body .mk-ref[data-open] .mk-ref__tip {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    width: auto;
-    top: calc(100% - var(--rn-open, 0px) + 0.5rem);
-    margin: 0;
-    padding: 0 0 0 0.9rem;
-    border: 0;
-    border-left: 1px solid var(--rr-accent, var(--accent-color));
-    background: none;
-    box-shadow: none;
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    text-decoration: none;
-    font-size: 0.9375rem;
-  }
-  [data-rr] .rr-body .mk-ref { position: static; }
-  [data-rr] .rn[data-open] .rn-ref { text-decoration: underline solid; text-underline-offset: 0.15em; }
+[data-rn-fit="under"] .rn:not([data-open]) .rn-body { display: none; }
+[data-rn-fit="under"] .rr-body .mk-ref:not([data-open]) .mk-ref__tip { display: none; }
+[data-rn-fit="under"] .rr-body :is(p, li, blockquote, dd, figcaption):has([data-open]) { position: relative; }
+[data-rn-fit="under"] [data-rn-open] { padding-bottom: var(--rn-open, 0px); }
+[data-rn-fit="under"] .rn[data-open] .rn-body,
+[data-rn-fit="under"] .rr-body .mk-ref[data-open] .mk-ref__tip {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  width: auto;
+  top: calc(100% - var(--rn-open, 0px) + 0.5rem);
+  margin: 0;
+  padding: 0 0 0 0.9rem;
+  border: 0;
+  border-left: 1px solid var(--rr-accent, var(--accent-color));
+  background: none;
+  box-shadow: none;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  text-decoration: none;
+  font-size: 0.9375rem;
 }
+[data-rn-fit="under"] .rr-body .mk-ref { position: static; }
+[data-rn-fit="under"] .rn[data-open] .rn-ref { text-decoration: underline solid; text-underline-offset: 0.15em; }
 
 @media (prefers-reduced-motion: reduce) {
   [data-rr] .rn-body,
