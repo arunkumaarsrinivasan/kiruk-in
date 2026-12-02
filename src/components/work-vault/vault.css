@@ -5,21 +5,16 @@
 .wv {
   --wv-ground: #444;
   --wv-ease: cubic-bezier(0.23, 1, 0.32, 1);
-  padding: clamp(18px, 2.6vw, 28px);
-  border: 1px solid var(--border-color);
-  border-radius: 14px;
+  container: vault / inline-size;
   color: var(--text-main);
 }
 
 
 .wv__head {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-  align-items: start;
-  gap: 20px clamp(24px, 4vw, 56px);
-}
-.wv[data-phase="open"] .wv__head {
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px 32px;
 }
 .wv__title {
   margin: 8px 0 0;
@@ -523,8 +518,7 @@
 }
 
 @media (max-width: 720px) {
-  .wv__head,
-  .wv[data-phase="open"] .wv__head {
+  .wv__head {
     grid-template-columns: minmax(0, 1fr);
   }
   .wv-grid {
@@ -542,5 +536,362 @@
   .wv-view__btn,
   .wv-view__chip {
     transition: none;
+  }
+}
+
+/* ── the board: who asks, who decides, the work ──────────
+   The atlas's pale ground with a Figma canvas's dots. Its look is fixed in
+   every era, like the atlas: the work keeps its own light. */
+
+.vx {
+  --text-main: #1d1d1b;
+  --text-muted: #6b6b65;
+  --bg-main: #ffffff;
+  --border-color: #d6d6cf;
+  --font-heading: "Inter", "Geist", "Segoe UI", system-ui, sans-serif;
+  --vx-ink: #1d1d1b;
+  --vx-ink-2: #8a8a84;
+  --vx-line: #bdbdb5;
+  display: flex;
+  align-items: center;
+  margin-top: clamp(16px, 2.4vw, 24px);
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 14px;
+  background-color: #f2f2ee;
+  background-image: radial-gradient(#d6d6cf 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  color: var(--vx-ink);
+  font-family: "Inter", "Geist", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: normal;
+  text-shadow: none;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+}
+.vx * {
+  text-shadow: none;
+}
+
+.vx-node {
+  position: relative;
+  flex: 0 0 300px;
+  min-width: 0;
+}
+.vx-node[data-kind="person"] {
+  flex-basis: 176px;
+}
+.vx-node[data-wide] {
+  flex: 1 1 0;
+}
+/* a node's name sits above it, like a frame's name on a canvas */
+.vx-node__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px 2px;
+  color: var(--vx-ink-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.vx-node__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: #e6e6e0;
+  color: #55554f;
+  font-variant-numeric: tabular-nums;
+}
+.vx-node__body {
+  padding: 14px;
+  border: 1px solid #d6d6cf;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(29, 29, 27, 0.05), 0 4px 14px -6px rgba(29, 29, 27, 0.08);
+}
+.vx-node[data-kind="frame"] .vx-node__body {
+  overflow: hidden;
+  padding: 0;
+  background: #f7f7f3;
+}
+.vx-lock {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.2;
+}
+
+/* the wires; ports are the small rings where they meet a node */
+.vx-wire {
+  position: relative;
+  flex: 0 0 48px;
+  height: 24px;
+}
+.vx-wire__line {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  left: 4px;
+  height: 0;
+  border-top: 1.5px dashed var(--vx-line);
+}
+.vx-wire::before,
+.vx-wire::after {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--vx-line);
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+  translate: 0 -50%;
+}
+.vx-wire::before {
+  left: -4px;
+}
+.vx-wire::after {
+  right: -4px;
+}
+.vx-wire[data-state="done"] .vx-wire__line {
+  border-top-style: solid;
+  border-color: var(--vx-ink);
+}
+.vx-wire[data-state="live"] .vx-wire__line {
+  height: 1.5px;
+  margin-top: -0.75px;
+  border: 0;
+  background: repeating-linear-gradient(90deg, var(--vx-ink) 0 6px, transparent 6px 10px);
+  background-size: 20px 100%;
+  animation: vx-march 0.9s linear infinite;
+}
+.vx-wire[data-state="live"]::before,
+.vx-wire[data-state="live"]::after,
+.vx-wire[data-state="done"]::before,
+.vx-wire[data-state="done"]::after {
+  border-color: var(--vx-ink);
+}
+@keyframes vx-march {
+  to {
+    background-position: 20px 0;
+  }
+}
+.vx-wire__label {
+  position: absolute;
+  top: calc(50% + 8px);
+  left: 50%;
+  color: var(--vx-ink-2);
+  font-size: 11px;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+/* a person */
+.vx-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.vx-person__mark {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--vx-ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.vx-person__pulse {
+  position: absolute;
+  inset: -4px;
+  border: 1.5px solid var(--vx-ink);
+  border-radius: 50%;
+  animation: vx-pulse 1.8s ease-out infinite;
+}
+@keyframes vx-pulse {
+  from {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+.vx-person__words {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.vx-person__name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.vx-person__line {
+  color: #6b6b65;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* the frame's canvas */
+.vx-canvas {
+  position: relative;
+  height: clamp(280px, 74vw, 440px);
+}
+.vx-canvas canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.vx-blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  padding: 20px;
+  text-align: center;
+}
+
+/* inside the You node the form is compact */
+.vx .wv__form,
+.vx .wv__fields {
+  gap: 10px;
+}
+.vx .wv__label {
+  font-size: 12px;
+}
+.vx .wv__input {
+  height: 40px;
+  border-color: #cfcfc8;
+  background: #fff;
+}
+.vx .wv__textarea {
+  height: auto;
+  min-height: 56px;
+}
+.vx .wv__submit,
+.vx .wv__ghost {
+  height: 40px;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.vx .wv__how,
+.vx .wv__notice {
+  font-size: 12.5px;
+}
+.vx .wv__notice {
+  border-color: #e3c9a8;
+  background: #fdf6ec;
+}
+
+/* opened: canvas or list */
+.vx-open {
+  margin-top: clamp(16px, 2.4vw, 24px);
+}
+.vx-views {
+  display: inline-flex;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 3px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+.vx-view {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.vx-view[aria-pressed="true"] {
+  background: var(--text-main);
+  color: var(--bg-main);
+}
+.vx-view:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* a phone, or a narrow column: the graph reads top to bottom. Measured on
+   the vault's own width, since it sits in reading columns of every size. */
+@container vault (max-width: 860px) {
+  .vx {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .vx-node,
+  .vx-node[data-kind="person"],
+  .vx-node[data-wide] {
+    flex: none;
+  }
+  .vx-wire {
+    flex: 0 0 40px;
+    width: 24px;
+    height: auto;
+    align-self: center;
+  }
+  .vx-wire__line {
+    top: 4px;
+    right: auto;
+    bottom: 4px;
+    left: 50%;
+    width: 0;
+    height: auto;
+    border-top: 0;
+    border-left: 1.5px dashed var(--vx-line);
+  }
+  .vx-wire[data-state="done"] .vx-wire__line {
+    border-left-style: solid;
+  }
+  .vx-wire[data-state="live"] .vx-wire__line {
+    width: 1.5px;
+    margin: 0 0 0 -0.75px;
+    background: repeating-linear-gradient(180deg, var(--vx-ink) 0 6px, transparent 6px 10px);
+    background-size: 100% 20px;
+    animation-name: vx-march-down;
+  }
+  .vx-wire::before,
+  .vx-wire::after {
+    right: auto;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .vx-wire::before {
+    top: -4px;
+  }
+  .vx-wire::after {
+    top: auto;
+    bottom: -4px;
+  }
+  .vx-wire__label {
+    top: 50%;
+    left: calc(50% + 14px);
+    translate: 0 -50%;
+  }
+}
+@keyframes vx-march-down {
+  to {
+    background-position: 0 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vx-wire[data-state="live"] .vx-wire__line,
+  .vx-person__pulse {
+    animation: none;
   }
 }

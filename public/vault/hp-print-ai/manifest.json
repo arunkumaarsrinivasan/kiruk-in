@@ -7,7 +7,7 @@
     "hash": "SHA-256",
     "iterations": 600000
   },
-  "meta": "f4399d00a21a19bc6fda3a80a3d8bf1e.bin",
+  "meta": "070a06a055809349d3ac470ac60ea7b7.bin",
   "grants": [
     {
       "id": "fddeef7f3e167730",
@@ -15,5 +15,170 @@
       "iv": "7Ky31Bs/k9fZzkMz",
       "wrapped": "nJuysWRg8TX8hCYDFclGLJrM/rxpzekZGjZ0DohADyN5ACHLdG8IXyacFm/xXOHz"
     }
-  ]
+  ],
+  "skeleton": {
+    "colors": {
+      "flows": "#5b5bf0",
+      "quality": "#e5487a",
+      "system": "#0096d6",
+      "brand": "#1d1d1b"
+    },
+    "anchors": {
+      "flows": [
+        -260,
+        -40
+      ],
+      "quality": [
+        220,
+        -140
+      ],
+      "system": [
+        200,
+        160
+      ],
+      "brand": [
+        -240,
+        190
+      ]
+    },
+    "clusters": [
+      {
+        "id": "c1",
+        "group": "flows",
+        "cell": "screen",
+        "n": 18,
+        "sprite": [
+          0,
+          0,
+          6
+        ]
+      },
+      {
+        "id": "c2",
+        "group": "flows",
+        "cell": "screen",
+        "n": 3,
+        "sprite": [
+          408,
+          0,
+          3
+        ]
+      },
+      {
+        "id": "c3",
+        "group": "flows",
+        "cell": "screen",
+        "n": 8,
+        "sprite": [
+          612,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "c4",
+        "group": "quality",
+        "cell": "screen",
+        "n": 20,
+        "sprite": [
+          884,
+          0,
+          6
+        ]
+      },
+      {
+        "id": "c5",
+        "group": "quality",
+        "cell": "screen",
+        "n": 8,
+        "sprite": [
+          1292,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "c6",
+        "group": "flows",
+        "cell": "screen",
+        "n": 10,
+        "sprite": [
+          1564,
+          0,
+          4
+        ]
+      },
+      {
+        "id": "c7",
+        "group": "system",
+        "cell": "screen",
+        "n": 6,
+        "sprite": [
+          0,
+          168,
+          4
+        ]
+      },
+      {
+        "id": "c8",
+        "group": "system",
+        "cell": "screen",
+        "n": 14,
+        "sprite": [
+          272,
+          168,
+          5
+        ]
+      },
+      {
+        "id": "c9",
+        "group": "brand",
+        "cell": "mark",
+        "n": 7,
+        "sprite": [
+          612,
+          168,
+          5
+        ]
+      }
+    ],
+    "links": [
+      [
+        "c1",
+        "c2"
+      ],
+      [
+        "c1",
+        "c3"
+      ],
+      [
+        "c3",
+        "c6"
+      ],
+      [
+        "c3",
+        "c4"
+      ],
+      [
+        "c4",
+        "c5"
+      ],
+      [
+        "c1",
+        "c7"
+      ],
+      [
+        "c7",
+        "c8"
+      ],
+      [
+        "c8",
+        "c9"
+      ],
+      [
+        "c2",
+        "c7"
+      ]
+    ]
+  }
 }

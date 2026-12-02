@@ -11,7 +11,7 @@ import {
   type VaultView,
 } from "../../src/lib/vault/format";
 import { contentKey, fail, newContentKey, readManifest, sealBlob, sweepBlobs, writeManifest } from "./lib";
-import { atlasDir, sealAtlas } from "./seal-atlas";
+import { atlasDir, sealAtlas, skeletonOf } from "./seal-atlas";
 
 /**
  * Seals one set: reads <private>/<set>/set.json and the originals beside it,
@@ -173,6 +173,7 @@ export async function sealSet(root: string, set: string, { freshKey = false } = 
     kdf: { ...VAULT_KDF },
     meta: put(Buffer.from(JSON.stringify(metadata), "utf8")),
     grants: keepGrants ? previous?.grants ?? [] : [],
+    ...(atlasFolder ? { skeleton: skeletonOf(atlasFolder) } : {}),
   };
   writeManifest(manifest);
   const removed = sweepBlobs(set, used);

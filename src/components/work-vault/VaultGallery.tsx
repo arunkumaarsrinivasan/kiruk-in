@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import {
   canDecrypt,
   fetchManifest,
@@ -12,18 +12,22 @@ import {
   unlock,
 } from "@/lib/vault/client";
 import { DEFAULT_GROUPS, type VaultManifest, type VaultMeta } from "@/lib/vault/format";
-import { OpenGallery } from "./OpenGallery";
+import { Board, Node, Person, Wire } from "./board";
+import { CanvasFrame } from "./CanvasFrame";
+import { ghostData, ghostResolve } from "./ghost";
+import { OpenedVault } from "./OpenedVault";
 import "./vault.css";
 
 /**
- * A private gallery, as the visitor meets it:
+ * A private set, as the visitor meets it: a small node graph on the atlas's
+ * pale ground. You (a request card) wire to Arun, who wires to the work,
+ * drawn as blank frames in its real shape until it opens.
  *
- *   ask      name, email, an optional note → Arun gets an email
- *   asked    "a link is on its way to you@…" (remembered on this device)
- *   open     the link in Arun's reply opened it; it stays open on this device
+ *   ask      the You node holds the form; both wires are dashed
+ *   asked    the You node shows who asked; a dot travels the wire to Arun
+ *   open     the emailed link opened it: the atlas to explore, or a list
  *
  * A password, for someone Arun gave one to directly, is the quiet second way in.
- * The page around it belongs to the era; the pictures keep their own look.
  */
 
 const DEFAULT_KINDS = DEFAULT_GROUPS.map((g) => g.label.toLowerCase()).join(", ");
@@ -77,6 +81,7 @@ export function VaultGallery({
   const id = useId();
   const [phase, setPhase] = useState<Phase>("checking");
   const [count, setCount] = useState(knownCount);
+  const [shape, setShape] = useState<VaultManifest["skeleton"] | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [asked, setAsked] = useState<Asked | null>(null);
   const [link, setLink] = useState<LinkState>(linkFromUrl);
@@ -102,6 +107,7 @@ export function VaultGallery({
         return;
       }
       setCount(m.count);
+      setShape(m.skeleton ?? null);
       if (canDecrypt()) {
         try {
           const response = await fetch(`/api/vault/key?set=${encodeURIComponent(set)}`, { cache: "no-store" });
@@ -170,14 +176,18 @@ export function VaultGallery({
     go(asked ? "asked" : "ask");
   }
 
-  const inside = `${count ? `${count} images` : "Images"}: ${kinds}.`;
+  const ghost = useMemo(() => (shape ? ghostData(shape) : null), [shape]);
+  const ghostR = useMemo(() => (ghost ? ghostResolve(ghost) : null), [ghost]);
+  const frames = shape ? shape.clusters.reduce((n, c) => n + c.n, 0) : null;
+  const clusters = shape?.clusters.length ?? null;
+
   const linkNote =
     link === "expired"
-      ? "That access link has expired. Ask again below and Arun will send a fresh one."
+      ? "That access link has expired. Ask again and Arun will send a fresh one."
       : link === "revoked"
-        ? "That access link no longer works. You can ask again below."
+        ? "That access link no longer works. You can ask again."
         : link === "invalid"
-          ? "That link didn't work. It may have been cut short when it was copied. You can ask again below."
+          ? "That link didn't work. It may have been cut short when it was copied. You can ask again."
           : null;
 
   const eyebrow =
@@ -185,9 +195,10 @@ export function VaultGallery({
       ? opened?.via.kind === "link"
         ? `Open for ${opened.via.email} until ${day(opened.via.expires)}`
         : "Open in this tab"
-      : phase === "asked"
-        ? "Private gallery · asked"
-        : "Private gallery · on request";
+      : "Private · on request";
+
+  const youTag = phase === "asked" ? "sent" : phase === "password" ? "password" : undefined;
+  const toArun: "idle" | "live" | "done" = phase === "asked" ? "live" : "idle";
 
   return (
     <section className="wv" id={`vault-${set}`} aria-labelledby={`${id}-title`} data-phase={phase}>
@@ -198,64 +209,101 @@ export function VaultGallery({
             {title}
           </h4>
           {phase === "open" && opened ? (
-            <p className="wv__why">
-              {opened.meta.items.length} images, shared with you in confidence. Please keep them to yourself: no screenshots in decks, no
-              forwarding.
-            </p>
-          ) : (
-            <>
-              {children ? <div className="wv__why">{children}</div> : null}
-              <p className="wv__inside">{inside}</p>
-            </>
-          )}
+            <p className="wv__why">Shared with you in confidence. Please keep it to yourself: no screenshots in decks, no forwarding.</p>
+          ) : children ? (
+            <div className="wv__why">{children}</div>
+          ) : null}
         </div>
-
-        <div className="wv__action" aria-live="polite">
-          {phase === "open" ? (
-            <button type="button" className="wv__ghost" onClick={close}>
-              Close gallery
-            </button>
-          ) : phase === "ask" ? (
-            <AskForm
-              set={set}
-              notice={closed ?? linkNote}
-              onAsked={(a) => {
-                writeAsked(set, a);
-                setAsked(a);
-                setLink(null);
-                go("asked");
-              }}
-              onPassword={() => go("password")}
-            />
-          ) : phase === "asked" && asked ? (
-            <AskedNote
-              asked={asked}
-              onAgain={() => {
-                writeAsked(set, null);
-                go("ask");
-              }}
-              onPassword={() => go("password")}
-            />
-          ) : phase === "password" ? (
-            <PasswordForm
-              set={set}
-              manifest={manifest}
-              onOpen={(o) => {
-                setOpened(o);
-                go("open");
-              }}
-              onMissing={() => setPhase("missing")}
-              onBack={() => go(asked ? "asked" : "ask")}
-            />
-          ) : phase === "missing" ? (
-            <p className="wv__note">The gallery is not on this copy of the site yet.</p>
-          ) : (
-            <p className="wv__note wv__note--quiet">Checking for access on this device…</p>
-          )}
-        </div>
+        {phase === "open" ? (
+          <button type="button" className="wv__ghost" onClick={close}>
+            Close
+          </button>
+        ) : null}
       </div>
 
-      {phase === "open" && opened ? <OpenGallery key={opened.manifest.meta} set={set} cryptoKey={opened.key} meta={opened.meta} /> : null}
+      {phase === "open" && opened ? (
+        <OpenedVault set={set} cryptoKey={opened.key} meta={opened.meta} />
+      ) : (
+        <Board label={`How to see ${title}`}>
+          <Node name="You" tag={youTag}>
+            <div aria-live="polite">
+              {phase === "ask" ? (
+                <AskForm
+                  set={set}
+                  notice={closed ?? linkNote}
+                  onAsked={(a) => {
+                    writeAsked(set, a);
+                    setAsked(a);
+                    setLink(null);
+                    go("asked");
+                  }}
+                  onPassword={() => go("password")}
+                />
+              ) : phase === "asked" && asked ? (
+                <AskedNote
+                  asked={asked}
+                  onAgain={() => {
+                    writeAsked(set, null);
+                    go("ask");
+                  }}
+                  onPassword={() => go("password")}
+                />
+              ) : phase === "password" ? (
+                <PasswordForm
+                  set={set}
+                  manifest={manifest}
+                  onOpen={(o) => {
+                    setOpened(o);
+                    go("open");
+                  }}
+                  onMissing={() => setPhase("missing")}
+                  onBack={() => go(asked ? "asked" : "ask")}
+                />
+              ) : phase === "missing" ? (
+                <p className="wv__note">The gallery is not on this copy of the site yet.</p>
+              ) : (
+                <p className="wv__note wv__note--quiet">Checking for access on this device…</p>
+              )}
+            </div>
+          </Node>
+
+          <Wire state={toArun} label={phase === "asked" ? "request" : undefined} />
+
+          <Node name="Arun" kind="person">
+            <Person
+              initial="A"
+              name="Arun"
+              pulse={phase === "asked"}
+              line={phase === "asked" ? "Has your request. He answers by email." : "Reads each request and opens it for you."}
+            />
+          </Node>
+
+          <Wire state="idle" />
+
+          <Node
+            name={title.split(",")[0]}
+            kind="frame"
+            wide
+            tag={
+              <>
+                <svg className="vx-lock" viewBox="0 0 12 12" aria-hidden>
+                  <rect x="2" y="5.5" width="8" height="5.5" rx="1" />
+                  <path d="M4 5.5V4a2 2 0 0 1 4 0v1.5" fill="none" />
+                </svg>
+                {frames ? `${frames} frames in ${clusters} clusters` : count ? `${count} images` : "locked"}
+              </>
+            }
+          >
+            {ghost && ghostR ? (
+              <CanvasFrame data={ghost} resolve={ghostR} />
+            ) : (
+              <div className="vx-blank">
+                <p className="wv__note">{count ? `${count} images: ${kinds}.` : kinds}</p>
+              </div>
+            )}
+          </Node>
+        </Board>
+      )}
     </section>
   );
 }
@@ -435,7 +483,7 @@ function AskForm({
           {errors.form}
         </p>
       ) : null}
-      <p className="wv__how">Arun gets your request by email. When he says yes, a link comes to your inbox and opens this gallery. No account, no password.</p>
+      <p className="wv__how">When Arun says yes, a link comes to your inbox and opens it. No account, no password.</p>
     </form>
   );
 }
