@@ -272,3 +272,18 @@ a.eb-label:focus-visible { outline: 2px solid var(--eb-quiet); outline-offset: 1
   bottom: auto;
   top: 24px;
 }
+
+/* ---- round 5: joined to the page's eye ---- */
+.eb-pin { position: relative; }
+.eb-pin__in { position: sticky; }
+.eb-stage--globe { overflow: hidden; }
+.eb-stage--globe .eb-svg { overflow: hidden; }
+.eb--globe .eb-label__title { font-size: 12.5px; }
+.eb-threads { position: fixed; inset: 0; z-index: 14; width: 100vw; height: 100vh; overflow: visible; pointer-events: none; }
+.eb-thread { fill: none; stroke: var(--accent-color); stroke-width: 0.9; stroke-dasharray: 2 4; opacity: 0.75; }
+.eb-thread--focus { stroke-dasharray: none; stroke-width: 1.2; opacity: 0.95; }
+[data-era-surface='1970'] .eb-thread { filter: drop-shadow(0 0 2px var(--accent-color)); }
+[data-era-surface='2026'] .eb-thread { stroke: var(--text-main); }
+@media (prefers-reduced-motion: reduce) {
+  .eb-thread { transition: none; }
+}

@@ -62,7 +62,7 @@ export function geo(W: number, Hvis: number): Geo {
     return { W, H: W, phone, C: [W / 2, W / 2], RL, LBL: 0, r1: RL - 2, r0: RL - 12, rText: RL - 12, rf: RL - 24, rp: RL * 0.47 };
   }
   const half = Math.min(W, clamp(Hvis, 560, 1000)) / 2;
-  const LBL = clamp(half * 0.36, 118, 178);
+  const LBL = clamp(half * 0.4, 130, 196);
   const RL = half - LBL - 4;
   return { W, H: half * 2, phone, C: [W / 2, half], RL, LBL, r1: RL - 4, r0: RL - 14, rText: RL - 16, rf: RL - 46, rp: clamp(RL * 0.42, 80, 180) };
 }
@@ -220,9 +220,11 @@ export function Pupil({ g, node, kicker, sub, here, era, dil = 1, idleTitle, idl
 }
 
 /** A title set along its ray; a real link. Hidden titles stay in the tab order and show when focused. */
-export function RayLabel({ g, th, node, here, lit, focus, tag, hidden, onPoint }: {
+export function RayLabel({ g, th, node, here, lit, focus, tag, hidden, inward, onPoint }: {
   g: Geo;
   th: number;
+  /** Titles run in towards the pupil instead of out from the dial. */
+  inward?: boolean;
   node: PNode;
   here?: boolean;
   lit?: boolean;
@@ -234,7 +236,8 @@ export function RayLabel({ g, th, node, here, lit, focus, tag, hidden, onPoint }
   const [x, y] = P(g, th, g.RL + 2);
   const deg = (th * 180) / Math.PI;
   const left = Math.cos(th) < -1e-6;
-  const cls = `eb-label eb-label--${left ? "l" : "r"}${here ? " is-here" : ""}${lit ? " is-lit" : ""}${focus ? " is-focus" : ""}${hidden ? " is-hidden" : ""}`;
+  const side = inward ? (left ? "r" : "l") : left ? "l" : "r";
+  const cls = `eb-label eb-label--${side}${here ? " is-here" : ""}${lit ? " is-lit" : ""}${focus ? " is-focus" : ""}${hidden ? " is-hidden" : ""}`;
   const body = (
     <span className="eb-label__in">
       <span className="sr-only">{here ? "You are here: " : `${node.kindLabel}: `}</span>

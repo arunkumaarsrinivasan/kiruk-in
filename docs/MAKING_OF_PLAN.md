@@ -251,6 +251,16 @@ The prototype now runs in place on `/making` and every `/making/<slug>` page, de
 
 `?dial=1..4` picks the direction and `?n=60|200` adds made-up entries for the scale test.
 
+## Orbits joined to the page's eye (round 5, 2026-12-02)
+
+Arun picked Orbits over Bezel and Fibres ("orbit looks better") and asked to connect the outer part, the page's own eye and its rims, to the dial, and to keep refining it towards a finished design. Bezel and Fibres are dropped from the picker.
+
+The idea: a Read page is read inside one eyeball, and the lineage dial is the iris of that same eye. Shared by every way below: the entry in focus (this page, or what you point at) lights its orbits and fills the pupil, and sends a thread out to its name on the rims. The thread runs round a channel just outside the dial's track to the side facing the name, then out to it. Those names light too (by a style rule, since the rims redraw constantly). Pointing at a name on a rim focuses the dial.
+
+- **Contained**: the dial sits in the column and scrolls with the page.
+- **Concentric**: the dial holds at the exact centre of the page's eye while you read through the section (sticky; checked to within 1 px), so the two circles read as one eyeball.
+- **Globe**: the lineage takes the eye's own geometry. Entries sit on two arcs just inside the rims, kinds split between left and right, titles facing in towards the pupil, orbits run round the top and bottom, and the pupil sits at the eye's centre. Desktop only, so phones fall back to Contained.
+
 ## Close & retro
 
 - Done-criteria: —

@@ -2,18 +2,18 @@
 
 /**
  * Throwaway, mounted in place on /making (dev only; see the proto:lineage-eyeball
- * fence in src/app/making). Picks between today's card map and three whole-eyeball
- * dials, on the real eye page. ?dial=1..4 and ?n=60|200 (scale test) stick in
+ * fence in src/app/making). Picks between today's card map and three ways for the
+ * Orbits dial to sit in the page's eye. ?dial=1..4 and ?n=60|200 (scale test) stick in
  * the URL. Keys 1–4 switch.
  */
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { synth } from "../dial/data";
 import type { PEdge, PNode } from "../model";
-import { Bezel, Fibres, Orbits } from "./variants";
+import { OrbitsDial } from "./orbits";
 import "./eyeball.css";
 
-const NAMES = ["Today", "Orbits", "Bezel", "Fibres"];
+const NAMES = ["Today", "Contained", "Concentric", "Globe"];
 const SIZES = [0, 60, 200];
 
 export function EyeballProto({ nodes, edges, here, today }: { nodes: PNode[]; edges: PEdge[]; here?: string; today: ReactNode }) {
@@ -63,7 +63,7 @@ export function EyeballProto({ nodes, edges, here, today }: { nodes: PNode[]; ed
 
   return (
     <div ref={root}>
-      {v === 0 ? today : v === 1 ? <Orbits key={`o${size}`} {...p} /> : v === 2 ? <Bezel key={`b${size}`} {...p} /> : <Fibres key={`f${size}`} {...p} />}
+      {v === 0 ? today : <OrbitsDial key={`${v}-${size}`} {...p} mode={v === 1 ? "contained" : v === 2 ? "concentric" : "globe"} />}
       <Picker names={NAMES} current={v} onPick={setV} />
       <div className="proto-eb-controls" role="group" aria-label="Prototype data">
         <label>
