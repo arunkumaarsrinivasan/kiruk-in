@@ -4,7 +4,7 @@
  * The pages sit on the notebook's reading surface (.era-blog-surface) and use
  * the blog's own elements, so they read like any post: dark or light, in
  * whatever era the surface carries. This file only styles the blocks a
- * making-of adds (figures, the generations, the spec sheet, the lineage map),
+ * making-of adds (figures, the generations, the spec sheet, the lineage dial has its own sheet in components/making/lineage),
  * and every colour, border and face in it is one of the era's tokens.
  */
 
@@ -173,60 +173,11 @@
 .mk-spec dd { margin: 0; padding: 0.55rem 0; border-bottom: 1px solid var(--border-color); }
 .mk-spec dt { padding-right: 1rem; color: var(--text-muted); }
 
-/* further reading, lineage */
+/* further reading, lineage (the dial: components/making/lineage) */
 .mk-section { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); }
 .mk-sources { margin: 0.9rem 0 0; padding: 0; list-style: none; }
 .mk-sources li { padding: 0.5rem 0; border-bottom: 1px solid var(--border-color); }
 .mk-sources a { color: var(--accent-color); text-decoration: underline; text-underline-offset: 2px; }
-
-/* ---------- lineage map ---------- */
-
-/*
- * One grid for every card, so the gaps between columns line up down the whole
- * map and the wires can run in them. The left padding is the first of those
- * gaps. Row gaps are wide enough to hold a lane above and below each row.
- */
-.mk-map {
-  --mk-gap: 1.25rem;
-  position: relative;
-  margin-top: 1.5rem;
-  padding-left: var(--mk-gap);
-}
-.mk-map__grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 1.75rem var(--mk-gap);
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
-}
-@media (max-width: 480px) {
-  .mk-map { --mk-gap: 0.9rem; }
-  .mk-map__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.mk-map__here { grid-column: 1 / -1; display: flex; justify-content: center; }
-.mk-map__here .mk-card { width: min(100%, 15rem); }
-.mk-map__label { grid-column: 1 / -1; align-self: end; margin-top: 0.5rem; color: var(--text-muted); }
-
-.mk-map__wires { position: absolute; inset: 0; z-index: 0; overflow: visible; pointer-events: none; }
-.mk-wire path {
-  fill: none;
-  stroke: var(--text-muted);
-  stroke-width: 1;
-  stroke-dasharray: 2 5;
-  stroke-linecap: round;
-  opacity: 0.55;
-  transition: opacity 160ms ease-out, stroke 160ms ease-out;
-}
-.mk-wire circle { fill: var(--text-muted); opacity: 0.55; transition: opacity 160ms ease-out, fill 160ms ease-out; }
-.mk-wire--main path { stroke-dasharray: 4 4; opacity: 1; }
-.mk-wire--main circle { opacity: 1; }
-.mk-map.is-pointing .mk-wire path,
-.mk-map.is-pointing .mk-wire circle { opacity: 0.14; }
-.mk-map.is-pointing .mk-wire.is-lit path { stroke: var(--accent-color); stroke-width: 1.75; stroke-dasharray: none; opacity: 1; }
-.mk-map.is-pointing .mk-wire.is-lit circle { fill: var(--accent-color); opacity: 1; }
-@media (prefers-reduced-motion: reduce) {
-  .mk-wire path, .mk-wire circle { transition: none; }
-}
 
 /* ---------- links between entries ---------- */
 
@@ -280,63 +231,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .mk-ref__tip { transform: none; }
-}
-
-/* previous and next, as under a notebook post */
-.mk-trail { margin-top: 3rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1.5rem; }
-.mk-trail__link { max-width: 45%; color: var(--text-main); text-decoration: none; transition: opacity 160ms ease-out; }
-.mk-trail__link:hover { opacity: 0.7; }
-.mk-trail__link--next { margin-left: auto; text-align: right; }
-.mk-trail__dir { display: block; margin-bottom: 0.25rem; font-size: 0.875rem; color: var(--text-muted); }
-
-.mk-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 7.5rem;
-  padding: 0.75rem;
-  border: 2px solid var(--border-color);
-  border-radius: var(--border-radius, 0);
-  background: var(--bg-card);
-  color: var(--text-main);
-  text-decoration: none;
-  transition: opacity 160ms ease-out, border-color 160ms ease-out;
-}
-.mk-card__img {
-  display: block;
-  aspect-ratio: 16 / 9;
-  margin: -0.75rem -0.75rem 0.7rem;
-  border-bottom: 2px solid var(--border-color);
-  background-size: cover;
-  background-position: center;
-}
-.mk-card__kind {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent-color);
-}
-.mk-card__title {
-  margin-top: 0.35rem;
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  line-height: 1.2;
-  text-wrap: balance;
-}
-.mk-card__made { margin-top: auto; padding-top: 0.6rem; font-size: 0.78rem; color: var(--text-muted); }
-.mk-card--dead-end { border-style: dashed; }
-.mk-card--dead-end .mk-card__title { text-decoration: line-through; text-decoration-thickness: 1px; }
-.mk-card.is-here { outline: 2px solid var(--accent-color); outline-offset: 3px; }
-.mk-card.is-lit { border-color: var(--accent-color); }
-.mk-card.is-dim { opacity: 0.32; }
-a.mk-card:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }
-@media (hover: hover) {
-  a.mk-card:hover { border-color: var(--accent-color); }
-  a.mk-card:hover .mk-card__title { text-decoration: underline; text-underline-offset: 0.2em; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mk-card { transition: none; }
 }
 
 /* ---------- hub ---------- */

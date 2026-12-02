@@ -1,15 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LineageMap } from "@/components/making/LineageMap";
-// proto:lineage-eyeball
-import { EyeballProto } from "@/proto/lineage-nerves/eyeball/EyeballProto";
-import { protoGraph } from "@/proto/lineage-nerves/eyeball/graph";
-// /proto:lineage-eyeball
+import { LineageDial } from "@/components/making/lineage/LineageDial";
 import { MAKING_MDX } from "@/components/making/mdx";
 import { EyeSurface } from "@/components/read/eye/EyeSurface";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
-import { KIND_LABEL, MAKING_PATH, getLineage, getLineageEdges, getMakingEntries, getMakingEntry, getMakingNode, getTrail, making } from "@/lib/content/making";
+import { KIND_LABEL, MAKING_PATH, getLineage, getMakingEntries, getMakingEntry, getMakingGraph, getTrail, making } from "@/lib/content/making";
 import { JsonLd } from "@/components/seo/DocPage";
 import { IDENTITY, PERSON_ID } from "@/lib/identity";
 import { sectionsOf } from "@/lib/content/read/rail";
@@ -48,9 +44,8 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
   if (!entry) notFound();
 
   const fm = entry.frontmatter;
-  const here = getMakingNode(entry.slug);
   const groups = getLineage(entry.slug);
-  const edges = getLineageEdges(entry.slug);
+  const graph = getMakingGraph();
   const linked = groups.reduce((n, g) => n + g.nodes.length, 0);
   const { next } = getTrail(entry.slug);
   const body = await renderMdx(entry.body, MAKING_MDX as unknown as MdxComponentScope);
@@ -126,20 +121,12 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
         </section>
       ) : null}
 
-      {here && groups.length ? (
-        <section className="mk-section mk-wide" aria-labelledby="mk-lineage-h">
-          <h2 id="mk-lineage-h" className="mk-label">
-            Lineage
-          </h2>
-          {/* proto:lineage-eyeball — dev-only picker for the lineage map; revert when a direction is picked */}
-          {process.env.NODE_ENV !== "production" ? (
-            <EyeballProto {...protoGraph()} here={entry.slug} today={<LineageMap groups={groups} here={here} edges={edges} />} />
-          ) : (
-            <LineageMap groups={groups} here={here} edges={edges} />
-          )}
-          {/* /proto:lineage-eyeball */}
-        </section>
-      ) : null}
+      <section className="mk-section mk-wide" aria-labelledby="mk-lineage-h">
+        <h2 id="mk-lineage-h" className="mk-label">
+          Lineage
+        </h2>
+        <LineageDial nodes={graph.nodes} edges={graph.edges} here={entry.slug} />
+      </section>
     </>
   );
 

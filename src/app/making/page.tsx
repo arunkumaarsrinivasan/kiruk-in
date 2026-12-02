@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LineageMap } from "@/components/making/LineageMap";
-// proto:lineage-eyeball
-import { EyeballProto } from "@/proto/lineage-nerves/eyeball/EyeballProto";
-import { protoGraph } from "@/proto/lineage-nerves/eyeball/graph";
-// /proto:lineage-eyeball
+import { LineageDial } from "@/components/making/lineage/LineageDial";
 import { MakingSurface } from "@/components/making/MakingSurface";
 import { JsonLd } from "@/components/seo/DocPage";
-import { MAKING_PATH, getKindGroups, getMakingGraph } from "@/lib/content/making";
+import { MAKING_PATH, getMakingGraph } from "@/lib/content/making";
 import { PERSON_ID } from "@/lib/identity";
 import { readRail } from "@/lib/content/read/rail";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
@@ -26,7 +22,6 @@ export const metadata: Metadata = {
 
 export default function MakingHubPage() {
   const { nodes, edges } = getMakingGraph();
-  const groups = getKindGroups();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -63,20 +58,14 @@ export default function MakingHubPage() {
           obeys and what was thrown away to reach it.
         </p>
         <p className="mk-hub__count">
-          {nodes.length} entries, {edges.length} links. Point at a card to see what it touches.
+          {nodes.length} entries, {edges.length} links. At the end of the page, keep scrolling to turn the dial; the entry at three o'clock shows its links.
         </p>
         <Link href={`${MAKING_PATH}/loader-eye`} className="mk-hub__start">
           Start with the eye
         </Link>
       </header>
       <div className="mk-wide">
-        {/* proto:lineage-eyeball — dev-only picker for the lineage map; revert when a direction is picked */}
-        {process.env.NODE_ENV !== "production" ? (
-          <EyeballProto {...protoGraph()} today={<LineageMap groups={groups} edges={edges} />} />
-        ) : (
-          <LineageMap groups={groups} edges={edges} />
-        )}
-        {/* /proto:lineage-eyeball */}
+        <LineageDial nodes={nodes} edges={edges} />
       </div>
       <p className="mt-12">
         <Link href="/notebook" className="mk-back">

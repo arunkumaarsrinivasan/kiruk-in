@@ -145,11 +145,12 @@ Outcome wanted: the site's best work stops being private plan docs and becomes a
 | 2026-11-28 | **Lineage as nerves.** New brief: the map becomes a drawing of the eye and its nerves. Anatomy mapping written under "Lineage as nerves"; three directions (Fundus, Pathway, Neuron) built on `/proto/lineage-nerves` with real data, entry and hub, desktop and phone, 1970 and 2013 | Arun asked for options to choose from; the map is treated as a figure, so the eye-as-page-content rule is not broken | pending user |
 | 2026-11-30 | **Lineage as a pupil.** Round 1 (anatomy: Fundus, Pathway, Neuron) rejected: "its about the pupil style connection with each one". Rebuilt `/proto/lineage-nerves` as one half-circle dial with the pupil on the cut edge, links bundled inside, the focused entry's links fanned through the pupil, two orderings (kind, time) and all ten eras | Arun's references and brief | pending user |
 | 2026-11-30 | **Round 3: watch dial.** Readout box and separate trail removed (trail now on the dial's flat edge); wider pupil with the picture; watch furniture; three directions (Orbits, Bezel, Registers) plus round 2 as baseline; a 60/200-entry scale test | Arun's round-2 notes | pending user |
+| 2026-12-03 | **The lineage dial shipped.** Turning (round 8) replaces the card map on all making pages and the hub; prototypes and the old map deleted | Arun: "cool lets apply this in the codebase" | user, 2026-12-03 |
 
 ## Built (batch 1, 2026-11-10)
 
 - `src/lib/content/making/index.ts`: the `making` collection, typed edges (`from`, `uses`, `obeys`, `through`, `cut`), graph, lineage groups. An edge to a missing slug throws.
-- `src/components/making/`: `LineageMap.tsx` (cards + wires, entry and hub modes), `mdx.tsx` (Figure, Pair, Gens, Verdict, Spec, Eras, GridStudy, Cap), `SvgMarks.tsx` (the May 2026 SVG eyes, live), `fonts.ts`.
+- `src/components/making/`: `LineageMap.tsx` (cards + wires, entry and hub modes; replaced 2026-12-03 by `lineage/LineageDial.tsx`), `mdx.tsx` (Figure, Pair, Gens, Verdict, Spec, Eras, GridStudy, Cap), `SvgMarks.tsx` (the May 2026 SVG eyes, live), `fonts.ts`.
 - `src/app/making/`: `layout.tsx` (noindex), `page.tsx` (hub), `[slug]/page.tsx`, `making.css` (archive skin + the 1970 listing).
 - `content/making/`: `loader-eye`, `1970-phosphor`, `svg-eye-mark`, `glsl-eye`, `real-eye-photo`, `procedural-eye`, `grid-measure`, `page-is-the-light`, `blink-cut`, `worker-host`, `one-person`, `whole-face`, `no-words`, `calm`, `opening-rounds`, `loader-words`, `1970-as-ascii`. 17 entries, 25 edges.
 - `public/making/loader-eye/`: `grid-yours`, `grid-ours` (from `ref/yours-vs-ours.png`), `r6-corner`, `align-sheet` (unused so far), `full-bleed`, `cut-1970-1981`, `gen2-glsl-1970`, `gen2-glsl-2003` (the GLSL posters, from commit 6c1136a). `public/making/1970-phosphor/align-1970`.
@@ -302,6 +303,16 @@ Arun: the page's eye should react and realign with the dial and show "you are he
 - **Turn to choose, point to trace.** Only turning (the wheel at the end, a click on a tick, arrow keys) changes the focus. Pointing at a title no longer moves the focus: it traces that one link (the rest dim) and lights its name.
 - **Direction.** Each link ends in an arrowhead at the entry that was made from the other: what fed this entry arrives at it, and where it leads leaves it. Relation tags say the same in words ("came from", "led to"…). This page has its own index, a small triangle outside the track, besides "you are here" on its title.
 - **Only what means something.** The hairline-per-link marks are gone. Links are drawn for the focus only, spread up to 16 px apart. Kind names are larger, set in ink and lit with their bracket when the focus is of that kind. The long ticks between kinds are heavier, as the dividers they are.
+
+## The lineage dial (shipped 2026-12-03)
+
+**Decision (Arun, 2026-12-03):** Turning, as it stood after round 8, replaces the card map on every making entry and on the hub. Arun: "cool lets apply this in the codebase".
+
+- **Where it lives:** `src/components/making/lineage/` — `LineageDial.tsx` (the dial, end-of-page hold, wheel turning, rims), `parts.tsx` (size, track and kind names, marks, pupil, titles on rays, pointing intent), `order.ts` (entries by kind then date, relation words), `lineage-dial.css` (era tokens only). Both pages pass the whole graph from `getMakingGraph()`; an entry page passes its own slug as `here`.
+- **What it does:** scrolled to the end of a making page, the dial is held at the centre of the page's eye, and the wheel turns it. The entry at three o'clock is in focus: pupil, level title, its links drawn with arrowheads, and the page's rims turn to it (`eye:rim-focus`, handled in `components/read/eye/EyeRead.tsx`). Pointing at a title traces one link; clicking the ring or the arrow keys turn it. On a phone the dial is drawn without titles, and the full list is in the page for screen readers.
+- **Unchanged:** `agent.md` twins, JSON-LD (`mentions` still lists the entry's linked pages), inline hover previews on links between entries, the "Linked to N entries" jump (it now lands on the dial on every entry).
+- **Removed:** `LineageMap.tsx` and its card and wire styles, the previous / next trail styles, the `proto:lineage-eyeball` fences, `/proto/lineage-nerves` and everything under `src/proto/lineage-nerves`.
+- **Rejected on the way (kept here, not in the code):** eye anatomy (Fundus, Pathway, Neuron; round 1), the half-circle pupil dial (round 2), Bezel and Registers (round 3), Fibres (round 4), the Orbits dial in a box and as a globe (round 5), Concentric with titles on a plate (round 6), turning the dial mid-page (round 7), always-on faint links and per-link hairlines (round 8).
 
 ## Close & retro
 

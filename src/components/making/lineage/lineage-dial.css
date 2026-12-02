@@ -1,0 +1,151 @@
+/* The lineage dial (LineageDial.tsx). Era tokens only; the knobs live on .ld. */
+
+.ld {
+  --ld-ink: var(--text-main);
+  --ld-quiet: var(--text-muted);
+  --ld-lit: var(--accent-color);
+  --ld-bg: var(--bg-main);
+  --ld-hair: 0.8;
+  --ld-glow: none;
+  position: relative;
+  margin: 1.5rem 0 0;
+  color: var(--ld-ink);
+  -webkit-font-smoothing: antialiased;
+}
+[data-era-surface='1970'] .ld { --ld-glow: drop-shadow(0 0 2.5px var(--accent-color)); }
+[data-era-surface='1981'] .ld { --ld-hair: 1; }
+[data-era-surface='2013'] .ld { --ld-hair: 0.6; }
+/* 2026's accent is the page's white: lit is full ink there */
+[data-era-surface='2026'] .ld { --ld-hair: 0.7; --ld-lit: var(--text-main); }
+
+.ld-pin { position: relative; }
+.ld-stage { position: relative; width: 100%; isolation: isolate; outline: none; cursor: default; user-select: none; -webkit-user-select: none; }
+.ld-stage:focus-visible { box-shadow: inset 0 0 0 1px var(--ld-quiet); }
+.ld-svg { position: absolute; inset: 0; display: block; overflow: visible; pointer-events: none; }
+
+/* furniture */
+.ld-track { fill: none; stroke: var(--ld-ink); stroke-width: var(--ld-hair); opacity: 0.55; }
+.ld-crystal { fill: none; stroke: var(--ld-quiet); stroke-width: var(--ld-hair); opacity: 0.6; }
+.ld-iris { stroke: var(--ld-quiet); stroke-width: 0.6; opacity: 0.5; }
+.ld-iris--major { stroke: var(--ld-ink); opacity: 0.7; }
+.ld-bracket { fill: none; stroke: var(--ld-ink); stroke-width: 1.2; opacity: 0.6; }
+.ld-bracket.is-lit { stroke: var(--ld-lit); opacity: 1; }
+.ld-group { fill: var(--ld-ink); font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.85; }
+.ld-group.is-lit { fill: var(--ld-lit); opacity: 1; filter: var(--ld-glow); }
+.ld-tick__line { stroke: var(--ld-ink); stroke-width: var(--ld-hair); opacity: 0.6; }
+.ld-tick__line--major { stroke-width: 2.4; opacity: 0.9; }
+.ld-tick.is-lit .ld-tick__line, .ld-tick.is-focus .ld-tick__line { stroke: var(--ld-lit); opacity: 1; stroke-width: 1.6; }
+.ld-mark--fill { fill: var(--ld-ink); stroke: var(--ld-bg); stroke-width: 1; }
+.ld-mark--ring { fill: var(--ld-bg); stroke: var(--ld-ink); stroke-width: 1.2; }
+.ld-mark--cross { fill: none; stroke: var(--ld-ink); stroke-width: 1.3; }
+.ld.has-focus .ld-tick:not(.is-lit):not(.is-focus) .ld-mark { opacity: 0.4; }
+.ld-tick.is-lit .ld-mark--fill, .ld-tick.is-focus .ld-mark--fill { fill: var(--ld-lit); }
+.ld-tick.is-lit .ld-mark--ring, .ld-tick.is-lit .ld-mark--cross, .ld-tick.is-focus .ld-mark--ring, .ld-tick.is-focus .ld-mark--cross { stroke: var(--ld-lit); }
+.ld-here { fill: var(--ld-ink); stroke: var(--ld-bg); stroke-width: 1; }
+
+/* the reading line */
+.ld-pip { stroke: var(--ld-lit); stroke-width: 2.4; stroke-linecap: round; filter: var(--ld-glow); }
+.ld-line { stroke: var(--ld-lit); stroke-width: 0.8; stroke-dasharray: 2 5; opacity: 0.55; }
+.ld-cue { fill: var(--ld-lit); font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; animation: ld-cue 2.4s ease-in-out infinite; }
+@keyframes ld-cue { 50% { opacity: 0.4; } }
+
+/* links: one style per relation, an arrowhead at the entry made from the other */
+.ld-link { fill: none; stroke: var(--ld-lit); stroke-width: 1.4; stroke-linejoin: round; filter: var(--ld-glow); transition: opacity 160ms ease-out; }
+.ld-rel--uses .ld-link { stroke-dasharray: 5 3; }
+.ld-rel--obeys .ld-link { stroke-dasharray: 1.2 2.6; }
+.ld-rel--through .ld-link { stroke-dasharray: 8 3 1.2 3; }
+.ld-rel--cut .ld-link { stroke-dasharray: 2 5; }
+.ld-arrow { fill: var(--ld-lit); }
+.ld-jewel { fill: var(--ld-bg); stroke: var(--ld-lit); stroke-width: 1.2; }
+.ld-pulse {
+  fill: none;
+  stroke: var(--ld-lit);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.035 1.1;
+  stroke-dashoffset: 0.035;
+  filter: var(--ld-glow);
+  animation: ld-run 1700ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes ld-run {
+  from { stroke-dashoffset: 0.035; }
+  75%, to { stroke-dashoffset: -1.065; }
+}
+/* pointing at a title traces its one connection */
+.ld-links.is-peeking .ld-lit:not(.is-peek) .ld-link { opacity: 0.25; }
+.ld-links.is-peeking .ld-lit:not(.is-peek) .ld-pulse { display: none; }
+.ld-links .ld-lit.is-peek .ld-link { stroke-width: 2.4; }
+
+/* pupil */
+.ld-pupil {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid var(--ld-ink);
+  background: var(--ld-bg);
+  color: var(--ld-ink);
+  text-decoration: none;
+}
+.ld-pupil__img { position: absolute; inset: 0 0 30% 0; background-size: cover; background-position: center 45%; }
+[data-era-surface='1970'] .ld-pupil__img { filter: grayscale(1) sepia(1) hue-rotate(60deg) saturate(3) brightness(0.85); }
+.ld-pupil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 34%, var(--ld-bg) 64%); pointer-events: none; }
+.ld-pupil__text {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 13%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 74%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.ld-pupil__kick { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ld-lit); }
+.ld-pupil__title { margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.2; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ld-pupil__sub { margin-top: 3px; font-size: 10.5px; line-height: 1.35; color: var(--ld-quiet); font-variant-numeric: tabular-nums; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+a.ld-pupil:focus-visible { outline: 2px solid var(--ld-quiet); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  a.ld-pupil:hover .ld-pupil__title { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+.ld--phone .ld-pupil__title { font-size: 13px; }
+.ld--phone .ld-pupil__sub { font-size: 10px; }
+
+/* titles along their rays */
+.ld-label-at { position: absolute; width: 0; height: 0; transform-origin: 0 0; }
+.ld-label {
+  position: absolute;
+  top: 0;
+  display: block;
+  padding: 2px 3px;
+  transform: translateY(-50%);
+  color: var(--ld-ink);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: opacity 160ms ease-out, color 160ms ease-out;
+  touch-action: manipulation;
+}
+.ld-label--r { left: 0; }
+.ld-label--l { right: 0; text-align: right; }
+.ld-label__in { display: inline-flex; flex-direction: column; max-width: 100%; line-height: 1.15; }
+.ld-label--l .ld-label__in { align-items: flex-end; }
+.ld-label__title { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.25; }
+.ld-label__meta { font-size: 9.5px; color: var(--ld-quiet); font-variant-numeric: tabular-nums; }
+.ld.has-focus .ld-label:not(.is-lit):not(.is-focus) { opacity: 0.42; }
+.ld-label.is-lit .ld-label__title, .ld-label.is-focus .ld-label__title { color: var(--ld-lit); }
+.ld-label.is-focus { background: color-mix(in srgb, var(--ld-bg) 86%, transparent); }
+.ld-label.is-focus .ld-label__title { font-weight: 700; }
+.ld-label.is-lit .ld-label__meta, .ld-label.is-here .ld-label__meta { color: var(--ld-lit); text-transform: uppercase; letter-spacing: 0.12em; font-size: 8.5px; }
+.ld-label.is-hidden:not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
+a.ld-label:focus-visible { outline: 2px solid var(--ld-quiet); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+  a.ld-label:hover .ld-label__title { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-pulse { display: none; }
+  .ld-cue { animation: none; }
+  .ld-link, .ld-label { transition: none; }
+}
