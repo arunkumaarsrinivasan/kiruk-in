@@ -490,7 +490,12 @@ function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
   return { playing, index, total, block: on && playing ? block : null, sound, setSound, voice, play, stop, go, blocks, takes, take, setTake, effects, placed, fire, live, speed, setSpeed, fired, last };
 }
 
-/** Round 4: how a lesson flows. page: one calm column. steps: one section at a time, a blink between. (A third, stage, was tried and removed: Arun kept these two.) */
+/**
+ * Round 4: how a lesson flows. page: one calm column. steps: one section in
+ * focus; the sections above and below stay on the page, out of focus by how
+ * far they are from it, and moving on is a focus pull (round 5). (A third,
+ * stage, was tried and removed: Arun kept these two.)
+ */
 export type Flow = "page" | "steps";
 
 export function Globe({ doc, all, hrefOf, mode, island = "tab", flow = "page" }: VariantProps & { mode: Mode; island?: "tab" | "seam"; flow?: Flow }) {
@@ -615,20 +620,67 @@ export function Globe({ doc, all, hrefOf, mode, island = "tab", flow = "page" }:
       b.setAttribute("data-sec", String(sec));
     }
   }, [layout, doc.key]);
+  // steps: depth of field. The section in focus is sharp; every other block is out of focus by how far it is from that
+  // section (four steps of blur, a quarter of a screen each), and re-measured as the page scrolls.
   useEffect(() => {
     if (flow !== "steps") return;
-    document.querySelectorAll("[data-rr-body] > div > [data-sec]").forEach((b) => b.toggleAttribute("data-sec-on", b.getAttribute("data-sec") === String(step)));
+    const head = document.querySelector<HTMLElement>(".rr-head");
+    const root = document.querySelector("[data-rr-body] > div");
+    if (!root) return;
+    const blocks = [...(head ? [head] : []), ...Array.from(root.children)] as HTMLElement[];
+    const secOf = (b: HTMLElement) => (b === head ? -1 : Number(b.getAttribute("data-sec") ?? -1));
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const mine = blocks.filter((b) => secOf(b) === step);
+      if (!mine.length) return;
+      const top = mine[0].getBoundingClientRect().top;
+      const bottom = mine[mine.length - 1].getBoundingClientRect().bottom;
+      const unit = window.innerHeight * 0.24;
+      for (const b of blocks) {
+        let depth = 0;
+        if (secOf(b) !== step) {
+          const r = b.getBoundingClientRect();
+          const gap = r.bottom <= top ? top - r.bottom : r.top >= bottom ? r.top - bottom : 0;
+          depth = Math.min(4, 1 + Math.floor(gap / unit));
+        }
+        if (b.dataset.depth !== String(depth)) b.dataset.depth = String(depth);
+      }
+    };
+    const soon = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", soon, { passive: true });
+    window.addEventListener("resize", soon);
+    return () => {
+      window.removeEventListener("scroll", soon);
+      window.removeEventListener("resize", soon);
+      if (raf) cancelAnimationFrame(raf);
+      blocks.forEach((b) => b.removeAttribute("data-depth"));
+    };
   }, [flow, step, layout]);
-  useEffect(
-    () => () => document.querySelectorAll("[data-sec-on]").forEach((b) => b.removeAttribute("data-sec-on")),
-    [flow],
-  );
-  // steps: the eye blinks between sections, as it does at the end of a sentence
+
+  // steps: moving on is a focus pull. The section arriving comes into focus block by block, top to bottom;
+  // the one leaving simply falls out of focus behind it.
   const stepWas = useRef(step);
   useEffect(() => {
     if (flow !== "steps" || stepWas.current === step) return;
+    const down = step > stepWas.current;
     stepWas.current = step;
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) window.dispatchEvent(new Event("kiruk:blink"));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const head = document.querySelector<HTMLElement>(".rr-head");
+    const arriving = (step === -1 && head ? [head] : Array.from(document.querySelectorAll<HTMLElement>(`[data-rr-body] > div > [data-sec="${step}"]`))).slice(0, 6);
+    const order = down ? arriving : [...arriving].reverse();
+    order.forEach((b, i) => {
+      b.style.setProperty("--pull-i", String(i));
+      b.removeAttribute("data-pull");
+      // restart the animation on a block that is still arriving
+      void b.offsetWidth;
+      b.setAttribute("data-pull", down ? "down" : "up");
+    });
+    const t = window.setTimeout(() => order.forEach((b) => b.removeAttribute("data-pull")), 1400);
+    return () => window.clearTimeout(t);
   }, [flow, step]);
 
   const isle = lessonOn ? (

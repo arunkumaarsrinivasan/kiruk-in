@@ -76,6 +76,12 @@ Pretext measures a paragraph once (`prepareWithSegments`) and breaks lines by ar
 - Live phrases are a faint trace (34%) everywhere and full strength only in the block the eye is on. Twenty full-strength underlines read as noise.
 - A figure never cuts its text: it grows rows until the whole paragraph is set (`fit()` in `flow.tsx`). The stage is narrower than the column.
 
+## Steps: depth, not hiding
+
+- In Steps the sections above and below stay on the page, out of focus by distance (four steps, a quarter screen each). Never hide them: he asked for "top and bottom text shown with text blur".
+- Moving between sections is a focus pull (the arriving section sharpens block by block), never a lid blink on every section: that is reserved for cues that say "blink".
+- Rewriting an existing page as a lesson: keep its facts, add none, keep the original page untouched until he approves the rewrite.
+
 ## Narration
 
 ```

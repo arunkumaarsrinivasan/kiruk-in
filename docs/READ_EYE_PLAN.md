@@ -187,6 +187,14 @@ Three flows behind the picker (`?v=1..3`; the control's form moved to `?ctl=seam
 
 Checked, 1970: all three at 1440; Steps and Page at 375 (no sideways scroll); Listen in Stage plays the stage figure from the score. Not checked: other eras, how Steps' blink feels over a long page.
 
+## Round 5 (2026-12-02): the loader eye as a lesson; Steps with depth
+
+Arun: "narrate the loader eye page with the new format and let's keep the steps, and top and bottom text shown with text blur or some way, and I need better transition for this".
+
+- **"Inside the loader eye"** (`?p=loader`, `lessons/inside-the-loader-eye.mdx`): the loader-eye page rewritten for the format. Seven sections, each with one figure (the eras strip, the four-eyes timeline, a pupil paragraph, the grid study, the 1970 eye reading, a cut set inside the lids) and a score of 35 cues written with the sentences. Every fact is the real page's; nothing new. Draft, in the prototype only; `content/making/loader-eye.mdx` is untouched. The pretext figures now take their own paragraph (`<Pupil text="…" />`).
+- **Steps, depth of field.** The section being read is in focus. The text above and below stays on the page, softer and fainter by distance: four steps of blur and fade, a quarter of a screen each, re-measured as the page scrolls. Hovering an out-of-focus block brings it halfway back. In Steps the depth does the receding; the fixation dim is not added on top.
+- **The transition is a focus pull**, not a lid blink: the arriving section sharpens block by block (blur 6 px to clear, a 10 px settle, 70 ms apart, in the direction of travel); the leaving one falls out of focus behind it. Section starts sit closer (16vh, was 40vh).
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -230,3 +238,4 @@ Checked, 1970: all three at 1440; Steps and Page at 375 (no sideways scroll); Li
 | 2026-12-02 | Round 3c: label even, progress on the tab's outline, effect phrase above it, control hides during blinks | Arun: "half bold and half normal … not settling in the bottom" | pending user |
 | 2026-12-02 | Round 4: Page / Steps / Stage flows; shared fixes (no dimming at rest, quiet live phrases, numbered sections, figures fit their text) | Arun: "Yes, design pass" | pending user |
 | 2026-12-02 | Stage removed; Page and Steps kept | Arun: "keep the page and stage way to show. remove the stage." Read as Page + Steps (the only reading that keeps one and removes the other) | user, 2026-12-02 |
+| 2026-12-02 | Round 5: "Inside the loader eye" lesson (draft, prototype only); Steps keeps the text above and below, blurred by distance; focus pull replaces the blink between sections | Arun's brief | pending user |

@@ -115,5 +115,50 @@ const reads: Cue[] = [
   { on: "lit word", do: "light" },
 ];
 
+/** "Inside the loader eye": the loader-eye page rewritten for the format (lessons/inside-the-loader-eye.mdx). */
+const loader: Cue[] = [
+  { on: "the eye blinks", do: "blink" },
+  { on: "has changed", do: "eras" },
+  { on: "the light", do: "eras" },
+  { on: "the grain", do: "eras" },
+  { on: "picture is drawn", do: "eras" },
+  { on: "screen changes", do: "eras" },
+
+  { on: "followed the cursor", do: [["jump", 4]] },
+  { on: "two dimensions", do: "flat" },
+  { on: "3D scene", do: "depth" },
+  { on: "my own eye", do: "tight" },
+
+  { on: "is the screen", do: "light" },
+  { on: "183 millimetres", do: "screen" },
+  { on: "from the face", do: [["screen", "far"]] },
+  { on: "lights the skin", do: [["screen", "lit"]] },
+  { on: "mirror image", do: [["screen", "mirror"]] },
+  { on: "follows the page", do: [["aperture", 0.7, 500]] },
+  { on: "white page closes it", do: [["page", "white"], ["aperture", 0.36, 160], ["fig", "pupil", "bright"]] },
+  { on: "opens it wide", do: [["page", "dark"], ["aperture", 0.9, 1600], ["fig", "pupil", "dark"]] },
+  { on: "reopens slowly", do: [["aperture", 1, 1900], ["fig", "pupil", "play"]] },
+
+  { on: "this eye", do: "tight" },
+  { on: "millimetre grid", do: "grid" },
+  { on: "about 3 millimetres", do: [["measure", 3, "l", "inner corner"]] },
+  { on: "about 1.9", do: [["measure", 1.9, "r", "outer corner"]] },
+  { on: "only 0.9", do: [["measure", 0.9, "l2", "the render"]] },
+
+  { on: "busy one is worse", do: "busy" },
+  { on: "does not glide", do: "jump" },
+  { on: "slightly short", do: "short" },
+  { on: "quite still", do: "drift" },
+  { on: "corrective flicks", do: [["flick"], ["fig", "stops", "play"]] },
+
+  { on: "is a blink", do: [["blink"], ["fig", "lids", "blink"]] },
+  { on: "switched off", do: "tubeoff" },
+  { on: "for the swap", do: "swap" },
+  { on: "warmed up", do: "warm" },
+
+  { on: "one layer at a time", do: "solo" },
+  { on: "said yes", do: "blink" },
+];
+
 /** By the prototype's page key (?p=). */
-export const SCORES: Record<string, Cue[]> = { eye, reads };
+export const SCORES: Record<string, Cue[]> = { eye, reads, loader };

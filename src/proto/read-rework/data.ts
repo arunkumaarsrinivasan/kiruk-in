@@ -44,6 +44,14 @@ export const LESSONS: Record<string, { file: string; title: string; lede: string
     minutes: 3,
     after: "/making/loader-eye",
   },
+  // the loader-eye page rewritten for the format (Arun, 2026-12-02); its facts are the real page's, nothing new
+  loader: {
+    file: "inside-the-loader-eye.mdx",
+    title: "Inside the loader eye",
+    lede: "One eye, drawn live in the browser and lit only by the screen in front of it. It took four tries in six months, and it changes era by blinking.",
+    minutes: 4,
+    after: "/making/loader-eye",
+  },
 };
 const lessonHref = (key: string) => `/proto/read-rework?p=${key}`;
 

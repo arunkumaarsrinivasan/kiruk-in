@@ -169,7 +169,8 @@ interface Stop {
  * letters to the left and about fourteen to the right still legible, the
  * rest a blur. The pointer is the stop in both.
  */
-export function ReadingFig({ id, mode, text = READ_TEXT }: { id: string; mode: "stops" | "window"; text?: string }) {
+export function ReadingFig({ id, mode, text: given }: { id: string; mode: "stops" | "window"; text?: string }) {
+  const text = given ?? READ_TEXT;
   const [ref, type] = useType(text);
   const lines = useMemo(() => (type ? flow(type.prepared, type.lh, 40, () => [[0, type.w]]) : []), [type]);
   const [fix, setFix] = useState<{ line: number; ch: number } | null>(mode === "window" ? { line: 0, ch: 9 } : null);
@@ -270,7 +271,8 @@ const PUPIL_TEXT =
   "Light comes in through the pupil, the dark opening at the centre of the iris. Two muscles set its width. One closes it in bright light, within a fraction of a second. The other opens it in the dark, and takes its time. A wide pupil lets in more light but softens the edges of the picture, as a wide aperture does on a camera. A narrow one sharpens them. So a bright page is read through a small, sharp opening, and a dark page through a wide, soft one. Every screen you have looked at has been setting this for you, and you have never once felt it move.";
 
 /** About 2 mm across in bright light, about 8 in the dark. The paragraph is set again around it on every frame. */
-export function PupilFig({ id, text = PUPIL_TEXT }: { id: string; text?: string }) {
+export function PupilFig({ id, text: given }: { id: string; text?: string }) {
+  const text = given ?? PUPIL_TEXT;
   const [ref, type] = useType(text);
   // 0 dark (wide open) … 1 bright (closed down)
   const [light, to] = useTween(0);
@@ -358,7 +360,8 @@ const LIDS_TEXT =
   "A blink is the lid wiping the eye clean. It can take a third of a second from start to finish, and for part of that the eye sees nothing at all. The brain hides the gap. It holds the last picture across the dark, and when the lid lifts, the world is exactly where you left it.";
 
 /** The paragraph lives between two lids. A blink closes them and the words have nowhere to be. */
-export function LidsFig({ id, text = LIDS_TEXT }: { id: string; text?: string }) {
+export function LidsFig({ id, text: given }: { id: string; text?: string }) {
+  const text = given ?? LIDS_TEXT;
   const [ref, type] = useType(text);
   const [open, to] = useTween(1);
   const timer = useRef(0);
@@ -419,8 +422,13 @@ export function LidsFig({ id, text = LIDS_TEXT }: { id: string; text?: string })
   );
 }
 
-/* What a lesson's MDX can use, beside the making-of components (data.ts puts them in the scope). */
-export const Stops = () => <ReadingFig id="stops" mode="stops" />;
-export const Window = () => <ReadingFig id="window" mode="window" />;
-export const Pupil = () => <PupilFig id="pupil" />;
-export const Lids = () => <LidsFig id="lids" />
+/*
+ * What a lesson's MDX can use, beside the making-of components (data.ts puts
+ * them in the scope). Each takes its own paragraph: <Pupil text="…" />. The id
+ * is what the score's ["fig", id, command] calls; one of each kind a page.
+ */
+type FigProps = { id?: string; text?: string };
+export const Stops = ({ id = "stops", text }: FigProps) => <ReadingFig id={id} mode="stops" text={text} />;
+export const Window = ({ id = "window", text }: FigProps) => <ReadingFig id={id} mode="window" text={text} />;
+export const Pupil = ({ id = "pupil", text }: FigProps) => <PupilFig id={id} text={text} />;
+export const Lids = ({ id = "lids", text }: FigProps) => <LidsFig id={id} text={text} />

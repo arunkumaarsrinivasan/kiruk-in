@@ -73,8 +73,8 @@
 
 /* ---------- fixation: the eye is on one block; the rest recedes ---------- */
 
-[data-rr-mode="fixation"] .rr-body > div > *,
-[data-rr-mode="lesson"] .rr-body > div > * { opacity: 0.5; transition: opacity 200ms ease-out; }
+[data-rr-mode="fixation"]:not([data-flow="steps"]) .rr-body > div > *,
+[data-rr-mode="lesson"]:not([data-flow="steps"]) .rr-body > div > * { opacity: 0.5; transition: opacity 200ms ease-out; }
 [data-rr-mode] .rr-body > div > [data-rr-focus] { opacity: 1; }
 
 /* ---------- lesson: the lit word is where the eye is ---------- */
@@ -148,15 +148,40 @@
 }
 [data-gen="3"] .rr-body .mk-cap { color: color-mix(in oklch, var(--text-main) 72%, transparent); }
 
-/* steps: one section at a time; the rest of the page is behind the lids */
-[data-flow="steps"] .rr-body > div > * { transition: opacity 320ms ease-out, filter 320ms ease-out; }
-[data-flow="steps"] .rr-body > div > [data-sec]:not([data-sec-on]) { opacity: 0.05 !important; filter: blur(3px); pointer-events: none; }
-[data-flow="steps"]:not([data-step="-1"]) .rr-head { opacity: 0.05; filter: blur(3px); transition: opacity 320ms ease-out, filter 320ms ease-out; }
-[data-flow="steps"] .rr-body > div > [data-sec="-1"] { scroll-margin-top: 30vh; }
+/* steps: depth of field. The section being read is in focus; the text above and below stays on the page,
+   softer and fainter the further it is. A depth is set on each block by Globe.tsx as the page scrolls. */
+[data-flow="steps"] .rr-head,
+[data-flow="steps"] .rr-body > div > * { transition: opacity 520ms cubic-bezier(0.23, 1, 0.32, 1), filter 520ms cubic-bezier(0.23, 1, 0.32, 1); }
+[data-flow="steps"] [data-depth="1"] { opacity: 0.55 !important; filter: blur(1.4px); }
+[data-flow="steps"] [data-depth="2"] { opacity: 0.36 !important; filter: blur(2.8px); }
+[data-flow="steps"] [data-depth="3"] { opacity: 0.22 !important; filter: blur(4.2px); }
+[data-flow="steps"] [data-depth="4"] { opacity: 0.12 !important; filter: blur(5.6px); }
+/* out of focus is not out of reach: hover brings a block halfway back, so the reader can see what is there */
+@media (hover: hover) and (pointer: fine) {
+  [data-flow="steps"] [data-depth]:not([data-depth="0"]):hover { opacity: 0.8 !important; filter: blur(0.6px); }
+}
+/* in steps the depth does the receding: the fixation dim is not added on top */
+[data-flow="steps"][data-rr-mode] .rr-body > div > [data-depth="0"]:not([data-rr-focus]) { opacity: 1; }
+
+/* the focus pull: the arriving section sharpens from soft to clear, block after block, with a small settle */
+[data-flow="steps"] [data-pull] { animation: rr-pull 760ms cubic-bezier(0.23, 1, 0.32, 1) both; animation-delay: calc(var(--pull-i, 0) * 70ms); }
+[data-flow="steps"] [data-pull="up"] { animation-name: rr-pull-up; }
+@keyframes rr-pull {
+  0% { filter: blur(6px); opacity: 0.3; transform: translateY(10px); }
+  60% { filter: blur(0.4px); opacity: 1; }
+  100% { filter: none; opacity: 1; transform: none; }
+}
+@keyframes rr-pull-up {
+  0% { filter: blur(6px); opacity: 0.3; transform: translateY(-10px); }
+  60% { filter: blur(0.4px); opacity: 1; }
+  100% { filter: none; opacity: 1; transform: none; }
+}
 html:has([data-flow="steps"]) { scroll-snap-type: y proximity; }
 [data-flow="steps"] .rr-body h2 { scroll-snap-align: start; scroll-margin-top: calc(var(--rr-nav) + 3rem); }
-[data-flow="steps"] .rr-body h2 { margin-top: 40vh; }
+[data-flow="steps"] .rr-body h2 { margin-top: 16vh; }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-flow="steps"] .rr-body > div > * { transition: none; }
+  [data-flow="steps"] .rr-body > div > *,
+  [data-flow="steps"] .rr-head { transition: none; }
+  [data-flow="steps"] [data-pull] { animation: none; }
 }
