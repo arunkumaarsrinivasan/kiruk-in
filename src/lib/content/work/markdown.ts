@@ -128,6 +128,13 @@ export function buildWorkMarkdown(id: string, { plain = true }: { plain?: boolea
   if (show?.media.length && plain) {
     out.push("## Pictures", show.media.map((m) => `![${m.alt}](${SITE_URL}${m.src})\n\n${m.caption}`).join("\n\n"));
   }
+  // A private gallery is named after the project it belongs to. This says it exists and nothing about what is in it.
+  if (kase?.vaults.some((v) => v.set === p.id)) {
+    out.push(
+      "## Locked gallery",
+      `The real screens of this project are in a private gallery, shared one person at a time. Ask for access on its page: ${SITE_URL}/access/${p.id}`,
+    );
+  }
   if (show) out.push("## On the 1970 tube", `In the site's 1970 era this work plays as a small moving picture. ${show.plays}`);
 
   const links = Object.entries(p.links ?? {}).filter(([, href]) => typeof href === "string" && href) as [string, string][];

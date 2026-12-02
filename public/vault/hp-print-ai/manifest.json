@@ -1,0 +1,19 @@
+{
+  "v": 1,
+  "set": "hp-print-ai",
+  "count": 34,
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000
+  },
+  "meta": "f4399d00a21a19bc6fda3a80a3d8bf1e.bin",
+  "grants": [
+    {
+      "id": "fddeef7f3e167730",
+      "salt": "qINIsKT6WmjcnJ3v569/kQ==",
+      "iv": "7Ky31Bs/k9fZzkMz",
+      "wrapped": "nJuysWRg8TX8hCYDFclGLJrM/rxpzekZGjZ0DohADyN5ACHLdG8IXyacFm/xXOHz"
+    }
+  ]
+}

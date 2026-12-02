@@ -1043,6 +1043,10 @@ function fillTab(flow: Flow, tab: TabId, v: ViewState, P: Pal, u: Unit, kase: Wo
       flow.gap();
       flow.p("Internal screens are under HP's NDA, so nothing here is a capture.", P.dim);
     }
+    if (kase.vaults.length) {
+      flow.gap();
+      flow.p("A locked set of the real screens is shared one person at a time. Ask for it on this work's reading page.", P.dim);
+    }
     flow.gap();
     kase.links.forEach((link, i) => {
       flow.add(1, (s, c, r) => {

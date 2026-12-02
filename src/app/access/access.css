@@ -1,0 +1,229 @@
+/* The pages an email link lands on: the viewing room and the review page.
+   Neutral and quiet in every era, so the pictures and the one decision are
+   all there is. They set the variables the vault box reads. */
+
+.va {
+  --text-main: #161616;
+  --text-muted: #626262;
+  --bg-main: #ffffff;
+  --border-color: #e2e0dc;
+  --font-heading: system-ui, -apple-system, "Segoe UI", sans-serif;
+  min-height: 100dvh;
+  padding: clamp(20px, 4vw, 48px) max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left));
+  background: #faf9f7;
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+/* the eras glow their headings through body[data-era] rules; none of that here */
+.va,
+.va * {
+  letter-spacing: normal;
+  text-shadow: none !important;
+}
+.va__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.va__inner--narrow {
+  max-width: 560px;
+}
+.va__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: clamp(20px, 3vw, 32px);
+  font-size: 14px;
+}
+.va__home,
+.va__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--border-color);
+  text-underline-offset: 4px;
+}
+.va__home {
+  font-weight: 600;
+  text-decoration: none;
+}
+.va__home:focus-visible,
+.va__link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .va__link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.va .wv {
+  background: #fff;
+}
+.va .ws-eyebrow {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ── the review page ────────────────────────────────────── */
+
+.vr {
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: #fff;
+}
+.vr__title {
+  margin: 8px 0 0;
+  font-size: clamp(22px, 5vw, 28px);
+  font-weight: 650;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.vr__who {
+  display: grid;
+  gap: 4px;
+  margin: 18px 0 0;
+}
+.vr__who dt {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.vr__who dd {
+  margin: 0 0 10px;
+  font-size: 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.vr__fieldset {
+  margin: 20px 0 0;
+  padding: 0;
+  border: 0;
+}
+.vr__legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.vr__choices {
+  display: flex;
+  gap: 8px;
+}
+.vr__choice {
+  position: relative;
+  flex: 1;
+}
+.vr__choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.vr__choice span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.vr__choice input:checked + span {
+  border-color: var(--text-main);
+  background: var(--text-main);
+  color: #fff;
+}
+.vr__choice input:focus-visible + span {
+  outline: 2px solid var(--text-main);
+  outline-offset: 2px;
+}
+.vr__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.vr__btn {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--text-main);
+  border-radius: 12px;
+  background: var(--text-main);
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.16s ease;
+}
+.vr__btn--quiet {
+  flex: 0 1 auto;
+  border-color: var(--border-color);
+  background: transparent;
+  color: inherit;
+}
+.vr__btn:active {
+  transform: scale(0.97);
+}
+.vr__btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.vr__btn:focus-visible {
+  outline: 2px solid var(--text-main);
+  outline-offset: 3px;
+}
+.vr__ask {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.vr__error {
+  margin: 12px 0 0;
+  color: #c4320a;
+  font-size: 14px;
+}
+.vr__done {
+  margin: 14px 0 0;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.vr__small {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.vr__small code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #f1efeb;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vr__btn,
+  .vr__choice span {
+    transition: none;
+  }
+}
