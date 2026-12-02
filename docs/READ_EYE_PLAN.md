@@ -238,6 +238,21 @@ Applied to every Read page (rail pages, notebook essays and the eye pages), scop
 
 Left for later: the /making hub's cards, era-change transitions on every paragraph (research §5 #15), old-style figures in 1991.
 
+### Rim notes, built (2026-12-02): rim notes, link previews on the rim, "Seen from"
+
+On `/making/page-is-the-light` (two notes, two glosses, a link in the text), and for every page on the eye:
+
+- `<Note>` (numbered) and `<Gloss>` (a few words beside a paragraph), written inline in the MDX (`Note.tsx`). Notes on the right, glosses on the left, each at its line's height. Read: at rest at 72%, full on hover/focus of the mark. Scroll: full while the line is on the reading line. Listen: skipped (`data-rr-skip`, in the lesson and in `narrate.py`), so word timings do not move.
+- Links to other Read pages show their preview on the right at the link's height instead of the floating box. On phones a first tap shows it under the paragraph, a second follows.
+- "Seen from" at the foot of eye pages: each making entry whose words link here, with its sentence (`seen.ts`); also in `agent.md`.
+- Rim names give way under a note; overlapping notes stack.
+- Agent markdown: notes become footnotes, glosses bold run-ins.
+- **Open, on a picker beside the lid control** (dev, or `?pick`): mark as digits or an accent dot.
+
+Arun, looking at both placements: "when it's out of the eyeball we need to blur or hide that or we need better solution for this. anyhow both looks confusing". Changed the same day: notes, glosses and previews now live **inside the eyeball**, beside the text; the part of one that passes the rim fades out, the way the rim names fade under the lids, so a note is whole on the reading line and softens toward the lids. Where the eyeball has no room beside the text (narrower than about 1668 px), notes unfold under their paragraph on a press and glosses become labels above it, as on phones. The "on the rim" and "by the text" options are gone.
+
+Checked: 1970 and 2013 at 1760, 1440 and 375 (1920 cropped in the pane); Scroll mode strength; phone tap for notes and links; agent markdown; word count of a paragraph with notes unchanged. Not checked: JS switched off in a browser (the server HTML and the CSS fallback are in place), Listen with a recorded take on a page with notes (none has one yet), wider than 1440.
+
 ## Reading redesign (2026-12-03)
 
 Arun: mdxcn's figures are "ascii and not clear with the intention"; look at tcosta.com/fragments for how an article explains; keep the design we have (the picture with the old-school border); redesign the content style and type.
@@ -289,6 +304,8 @@ Second pass the same day (his screenshots of the loader-eye page: the boxed ASCI
 | 2026-12-02 | Phonon and the mild voices kept; Spencer narrates the whole loader-eye page | Arun: "use the phonon model, use that previous one" | user, 2026-12-02 |
 | 2026-12-02 | Spencer picked for the whole page | Mildest description in the set ("slow, patient"); a one-line change to narrate another | self |
 | 2026-12-02 | Word times for Phonon takes are exact per sentence and estimated inside it | Phonon returns no timings | self |
+| 2026-12-02 | Rim notes built with two open options (rim or by the text; digit or dot) on a picker; glosses go on the left rim, notes on the right | Research §4; brief from the readability session | pending user |
+| 2026-12-02 | Notes live inside the eyeball and fade past its edge; no room beside the text → unfold under the paragraph; rim/by-the-text option removed | Arun: "when it's out of the eyeball we need to blur or hide that … both looks confusing" | pending user |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |
 | 2026-12-02 | Spencer is Read's voice | Arun: "keep spencer" | user, 2026-12-02 |
 | 2026-12-02 | Phase 4 built in the Lesson view: a score of 54 word cues on the loader-eye page, figures that play themselves, live phrases a click sets off | Arun: "not just like a dictation app … the design that speaks for its words … animated with that effects" | pending user |

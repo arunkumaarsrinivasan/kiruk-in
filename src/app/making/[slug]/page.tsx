@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { LineageDial } from "@/components/making/lineage/LineageDial";
 import { MAKING_MDX } from "@/components/making/mdx";
 import { EyeSurface } from "@/components/read/eye/EyeSurface";
+import { Seen } from "@/components/read/eye/Seen";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
 import { KIND_LABEL, MAKING_PATH, getLineage, getMakingEntries, getMakingEntry, getMakingGraph, getTrail, making } from "@/lib/content/making";
 import { JsonLd } from "@/components/seo/DocPage";
 import { IDENTITY, PERSON_ID } from "@/lib/identity";
+import { getSeenFrom } from "@/lib/content/making/seen";
 import { sectionsOf } from "@/lib/content/read/rail";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -121,6 +123,10 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
         </section>
       ) : null}
 
+      {/* the pages whose words link here, with the sentence they do it in */}
+      <Seen from={getSeenFrom(entry.slug)} />
+
+      {/* the dial is the last thing on the page: at the end it is held in the eye and turns */}
       <section className="mk-section mk-wide" aria-labelledby="mk-lineage-h">
         <h2 id="mk-lineage-h" className="mk-label">
           Lineage

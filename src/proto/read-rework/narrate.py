@@ -55,9 +55,9 @@ def page_blocks(key, url=None):
     from bs4 import BeautifulSoup, Comment
 
     def texts(el):
-        # the words a reader sees: a link's hover card (aria-hidden) is in the page but is not read
+        # the words a reader sees: a link's hover card (aria-hidden) and a rim note (data-rr-skip) are in the page but are not read
         for node in el.find_all(string=True):
-            if isinstance(node, Comment) or node.find_parent(attrs={"aria-hidden": "true"}):
+            if isinstance(node, Comment) or node.find_parent(attrs={"aria-hidden": "true"}) or node.find_parent(attrs={"data-rr-skip": True}):
                 continue
             yield node
 

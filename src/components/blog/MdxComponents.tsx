@@ -9,6 +9,7 @@ import { Pretext } from './Pretext'
 import { InkLayer } from './InkLayer'
 import { Mark, Zig, Hit } from './Marks'
 import { FIGURES } from '@/components/figures'
+import { READ_FIGURES } from '@/components/read/figures'
 
 /**
  * MDX component scope — Era token type plus ink/figure blocks.
@@ -146,11 +147,7 @@ export const mdxComponents = {
       </span>
     )
   },
-  table: ({ children }: ElProps) => (
-    <div className="my-6 overflow-x-auto">
-      <table className="mdx-table w-full border-collapse font-mono text-sm">{children}</table>
-    </div>
-  ),
+  // a Markdown table is drawn by Read's table (READ_FIGURES.table, below): row lines, numbers set apart
   th: ({ children }: ElProps) => (
     <th className="border border-[var(--border-color)] p-2 text-left font-bold text-[var(--accent-color)]">
       {children}
@@ -162,8 +159,10 @@ export const mdxComponents = {
     </td>
   ),
 
-  // Text-drawn figures (timeline, table, steps, stat, tree…) for any post.
+  // Figures for any post: Read's own (timeline, steps, stats, tables, trees, flows; components/read/figures)
+  // over mdxcn's text-drawn set, which still supplies the rarer ones (kpi, compare, spec, callout).
   ...FIGURES,
+  ...READ_FIGURES,
 
   Figure,
   Compare,
