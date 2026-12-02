@@ -11,14 +11,17 @@ part of the sentence that has sound, by word length with a pause after
 punctuation (the same placeholder method the reference calls "estimated").
 
 Run from the worktree root:
-  .tts-venv/Scripts/python src/proto/read-rework/narrate.py
-Needs: pip install ptts numpy, and ffmpeg on PATH.
+  .tts-venv/Scripts/python src/proto/read-rework/narrate.py                      # the short sample, four voices
+  .tts-venv/Scripts/python src/proto/read-rework/narrate.py --page eye Spencer   # a whole page, one voice
+                                                                                 # (dev server on 3066 must be up)
+Needs: pip install ptts numpy beautifulsoup4, and ffmpeg on PATH.
 """
 
+import argparse
 import json
 import re
 import subprocess
-import sys
+import urllib.request
 import wave
 from pathlib import Path
 
@@ -29,7 +32,9 @@ HERE = Path(__file__).parent
 OUT = HERE.parents[2] / "public" / "proto" / "read-voices"
 # Round 2 of the takes (Arun, 2026-12-02: "mild and easy going … all feels so punchy").
 # The catalogue leans to support-desk energy; these are its unhurried voices.
-VOICES = sys.argv[1:] or ["Spencer", "Hadley", "Everly", "Bryony"]
+VOICES = ["Spencer", "Hadley", "Everly", "Bryony"]
+SPOKEN = {"p", "ul", "ol", "h2", "h3", "h4", "blockquote"}
+PROTO = "http://localhost:3066/proto/read-rework?v=4&p="
 # Phonon's one pace control: above 0 speaks slower (0.3 measured about 25% longer, and it tops out there).
 SLOWER = 0.2
 GAP = {"P": 0.5, "H2": 0.85, "H3": 0.7}  # silence after a sentence, by block: room to breathe
@@ -39,12 +44,43 @@ SOFTEN = "highshelf=f=5200:g=-4,lowpass=f=10500"
 PEAK = 0.6  # about -4.4 dBFS
 
 
-def sentences(words):
-    """Word indices grouped into sentences: a sentence ends on . ! or ?"""
+def page_blocks(key):
+    """
+    The page's blocks exactly as the lesson counts them in the browser: the
+    children of the body that hold words or a picture, numbered in order; the
+    spoken ones with their words, one text node at a time (so "word" here and
+    "word" there are the same thing). A list item ends a sentence.
+    """
+    from bs4 import BeautifulSoup, Comment
+
+    html = urllib.request.urlopen(PROTO + key, timeout=120).read().decode("utf-8")
+    body = BeautifulSoup(html, "html.parser").select_one("[data-rr-body] > div")
+    kids = [c for c in body.find_all(recursive=False) if c.get_text().strip() or c.find(["img", "svg"])]
+    out = []
+    for i, el in enumerate(kids):
+        if el.name not in SPOKEN:
+            continue
+        words, breaks = [], []
+        for node in el.find_all(string=True):
+            if isinstance(node, Comment):
+                continue
+            words += re.findall(r"\S+", str(node))
+        if el.name in ("ul", "ol"):
+            n = 0
+            for li in el.find_all("li", recursive=False):
+                n += sum(len(re.findall(r"\S+", str(t))) for t in li.find_all(string=True) if not isinstance(t, Comment))
+                breaks.append(n - 1)
+        if words:
+            out.append({"i": i, "tag": el.name.upper(), "words": words, "breaks": breaks})
+    return out
+
+
+def sentences(words, breaks=()):
+    """Word indices grouped into sentences: a sentence ends on . ! or ?, or where a list item does."""
     out, cur = [], []
     for i, w in enumerate(words):
         cur.append(i)
-        if re.search(r"[.!?][\"')\]]*$", w):
+        if re.search(r"[.!?][\"')\]”’]*$", w) or i in breaks:
             out.append(cur)
             cur = []
     if cur:
@@ -80,18 +116,24 @@ def spread(words, start, end):
 
 
 def main():
-    blocks = json.loads((HERE / "voices-sample.json").read_text(encoding="utf-8"))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("voices", nargs="*", default=None)
+    ap.add_argument("--page", help="narrate a whole prototype page (its ?p= key) instead of the short sample")
+    args = ap.parse_args()
+    voices = args.voices or VOICES
+    blocks = page_blocks(args.page) if args.page else json.loads((HERE / "voices-sample.json").read_text(encoding="utf-8"))
+    print(f"{len(blocks)} spoken blocks, {sum(len(b['words']) for b in blocks)} words")
     OUT.mkdir(parents=True, exist_ok=True)
     ptts.set_num_threads(4)
     tts = ptts.TTS(lang="en", quant="q8", conditions={"duration_delta": SLOWER})
     sr = tts.sample_rate
     index = []
 
-    for voice in VOICES:
+    for voice in voices:
         pcm_all, timings, t = [], [], 0.0
         for b in blocks:
             words = b["words"]
-            for group in sentences(words):
+            for group in sentences(words, b.get("breaks", ())):
                 text = " ".join(words[i] for i in group)
                 pcm = np.asarray(tts.synth(text, voice=voice, seed=11), dtype=np.float32)
                 a, z = sounding(pcm, sr)
@@ -116,7 +158,7 @@ def main():
             f.writeframes((np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes())
         mp3 = OUT / f"{slug}.mp3"
         subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", SOFTEN, "-ar", "44100", "-ac", "1", "-b:a", "96k", str(mp3)],
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", SOFTEN, "-ar", "44100", "-ac", "1", "-b:a", "56k" if args.page else "96k", str(mp3)],
             check=True,
         )
         wav.unlink()
@@ -125,14 +167,15 @@ def main():
             encoding="utf-8",
         )
         desc = next((v["description"] for v in ptts.catalog_voices() if v["name"] == voice), "")
-        index.append({"voice": voice, "slug": slug, "seconds": round(t, 1), "description": desc})
+        index.append({"voice": voice, "slug": slug, "seconds": round(t, 1), "description": desc, "whole": bool(args.page)})
         print(f"{voice}: {t:.1f}s, {len(timings)} words")
 
-    keep = {f"{v['slug']}{ext}" for v in index for ext in (".mp3", ".json")} | {"index.json"}
-    for f in OUT.iterdir():
-        if f.name not in keep:
-            f.unlink()  # takes from an earlier round
-    (OUT / "index.json").write_text(json.dumps({"blocks": [b["i"] for b in blocks], "voices": index}, indent=1), encoding="utf-8")
+    # voices not made in this run keep their takes; the ones made now replace their own
+    old = json.loads((OUT / "index.json").read_text(encoding="utf-8"))["voices"] if (OUT / "index.json").exists() else []
+    made = {v["slug"] for v in index}
+    merged = [next(n for n in index if n["slug"] == v["slug"]) if v["slug"] in made else v for v in old]
+    merged += [n for n in index if n["slug"] not in {v["slug"] for v in old}]
+    (OUT / "index.json").write_text(json.dumps({"voices": merged}, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

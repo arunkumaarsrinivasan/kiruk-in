@@ -159,6 +159,8 @@ interface Take {
   slug: string;
   seconds: number;
   description: string;
+  /** Narrates the whole page, not only its first blocks. */
+  whole?: boolean;
 }
 interface TakeWord {
   block: number;
@@ -167,7 +169,7 @@ interface TakeWord {
   end: number;
 }
 
-/** Generated takes exist for one page so far (narrate.py): the first blocks of the loader eye, in four Phonon voices. */
+/** Generated takes exist for one page so far (narrate.py): the loader eye, whole in one voice, its first blocks in the others. */
 const TAKES_FOR = "eye";
 const TAKES_AT = "/proto/read-voices";
 
@@ -196,7 +198,7 @@ function useLesson(on: boolean, pageKey: string, layout: string) {
       .then((d) => {
         if (live && d) {
           setTakes(d);
-          setTake(d.voices[0]?.slug ?? null);
+          setTake((d.voices.find((v: Take) => v.whole) ?? d.voices[0])?.slug ?? null);
         }
       })
       .catch(() => undefined);
@@ -525,6 +527,7 @@ function LessonBar({ lesson, focus }: { lesson: ReturnType<typeof useLesson>; fo
               }}
             >
               {v.voice}
+              {v.whole ? <small> · whole page</small> : null}
             </button>
           ))}
           <button

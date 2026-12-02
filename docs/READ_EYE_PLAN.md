@@ -108,7 +108,10 @@ Next step, waiting on Arun: generate one paragraph in three or four Kokoro voice
 
   Smallest and closest to what runs now: the Pocket TTS fine-tune (same family Phonon is built on, same per-sentence script).
 
-Next: Arun picks a voice by ear, then the script narrates one whole page.
+- **Decision (2026-12-02):** stay with Phonon and the mild round-2 voices ("use the phonon model, use that previous one"); no Indian-English model for now.
+- **Whole page:** `narrate.py --page eye Spencer` reads the page's blocks from the prototype's server HTML (the same blocks and words the lesson counts in the browser; checked equal to the sample), breaks sentences at list items too, and narrates them all. Spencer narrates the whole loader-eye page; Hadley, Everly and Bryony keep their three-block samples for comparison. Pictures are skipped in the audio; the lesson pauses on each for a moment and picks the take up again at the next spoken block.
+
+Next: Arun listens to the whole page; then the same for two more pages, and phase 4 (figures that answer a spoken word).
 
 ## Rules this must keep
 
@@ -135,5 +138,7 @@ Next: Arun picks a voice by ear, then the script narrates one whole page.
 | 2026-12-02 | Default engine changed from ElevenLabs to a small open model run locally (Kokoro) | Arun: "check for tiny sized TTS that are OSS and easier to use and have better way to convey" | pending user (listening test) |
 | 2026-12-02 | Engine is Phonon 31m, not Kokoro; four sample takes generated and playable in Lesson | Arun: "cool lets use phonon" | user, 2026-12-02 |
 | 2026-12-02 | Takes redone milder: unhurried voices, slower pace, longer pauses, softer master | Arun: "mild and easy going … all feels so punchy" | pending user (listening) |
+| 2026-12-02 | Phonon and the mild voices kept; Spencer narrates the whole loader-eye page | Arun: "use the phonon model, use that previous one" | user, 2026-12-02 |
+| 2026-12-02 | Spencer picked for the whole page | Mildest description in the set ("slow, patient"); a one-line change to narrate another | self |
 | 2026-12-02 | Word times for Phonon takes are exact per sentence and estimated inside it | Phonon returns no timings | self |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |

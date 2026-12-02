@@ -1,15 +1,11 @@
 {
- "blocks": [
-  0,
-  3,
-  4
- ],
  "voices": [
   {
    "voice": "Spencer",
    "slug": "spencer",
-   "seconds": 37.5,
-   "description": "Light and airy, sitting a touch higher, with crisp consonants and a slow, patient delivery."
+   "seconds": 619.2,
+   "description": "Light and airy, sitting a touch higher, with crisp consonants and a slow, patient delivery.",
+   "whole": true
   },
   {
    "voice": "Hadley",
