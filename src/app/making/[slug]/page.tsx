@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineageMap } from "@/components/making/LineageMap";
-import { MakingSurface } from "@/components/making/MakingSurface";
 import { MAKING_MDX } from "@/components/making/mdx";
-import { EYE_PAGES, EyeSurface } from "@/components/read/eye/EyeSurface";
+import { EyeSurface } from "@/components/read/eye/EyeSurface";
 import { Seen } from "@/components/read/eye/Seen";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
 import { KIND_LABEL, MAKING_PATH, getLineage, getLineageEdges, getMakingEntries, getMakingEntry, getMakingNode, getTrail, making } from "@/lib/content/making";
 import { JsonLd } from "@/components/seo/DocPage";
 import { IDENTITY, PERSON_ID } from "@/lib/identity";
 import { getSeenFrom } from "@/lib/content/making/seen";
-import { readRail, sectionsOf } from "@/lib/content/read/rail";
+import { sectionsOf } from "@/lib/content/read/rail";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
 type Params = Promise<{ slug: string }>;
@@ -75,7 +74,7 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
   const head = (
     <>
       <p className="mk-label mk-crumb mb-3">
-        <Link href="/notebook">Read</Link> / <Link href={MAKING_PATH}>Making</Link> / {KIND_LABEL[fm.kind]}
+        <Link href={MAKING_PATH}>Making</Link> · {KIND_LABEL[fm.kind]}
       </p>
       <h1
         className="era-blog-title mb-4 text-4xl leading-[1.08] md:text-6xl"
@@ -98,8 +97,8 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
         ) : null}
       </div>
       <p
-        className="era-lede border-l pl-4 text-lg leading-relaxed text-pretty md:text-xl"
-        style={{ borderColor: "var(--text-main)", color: "var(--text-muted)" }}
+        className="era-lede text-lg leading-relaxed text-pretty md:text-xl"
+        style={{ color: "var(--text-muted)" }}
       >
         {fm.tldr}
       </p>
@@ -125,8 +124,8 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
         </section>
       ) : null}
 
-      {/* the pages whose words link here, on the pages read inside the eye so far */}
-      {EYE_PAGES.has(entry.slug) ? <Seen from={getSeenFrom(entry.slug)} /> : null}
+      {/* the pages whose words link here, with the sentence they do it in */}
+      <Seen from={getSeenFrom(entry.slug)} />
 
       {here && groups.length ? (
         <section className="mk-section mk-wide" aria-labelledby="mk-lineage-h">
@@ -158,9 +157,8 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
     </>
   );
 
-  // the pages read inside the eye so far (components/read/eye); the rest keep the rail
-  if (EYE_PAGES.has(entry.slug))
-    return (
+  // every making-of entry is read inside the eye (components/read/eye); an entry pinned to an era wears it there too
+  return (
       <EyeSurface
         era={fm.era}
         trail={[{ label: "Read", href: "/notebook" }, { label: "Making", href: MAKING_PATH }, { label: fm.title }]}
@@ -180,16 +178,5 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
       >
         {body}
       </EyeSurface>
-    );
-
-  return (
-    <MakingSurface era={fm.era} blueprint="making-entry" title={fm.title} rail={readRail({ shelf: "making", href: making.route(entry.slug), sections: sectionsOf(entry.body) })}>
-      <JsonLd data={[jsonLd]} />
-      <header className="mb-10">{head}</header>
-
-      {body}
-
-      {end}
-    </MakingSurface>
   );
 }

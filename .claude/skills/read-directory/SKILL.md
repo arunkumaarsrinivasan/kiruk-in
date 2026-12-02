@@ -22,13 +22,26 @@ Read is everything on kiruk.in written to be read. It is a small library: **shel
 
 ## The layout
 
-- **Inside the eye (rolling out since 2026-12-02).** Pages listed in `EYE_PAGES` (`src/components/read/eye/EyeSurface.tsx`) are read inside the eye instead of the rail: rims on both sides, the lid control (Read / Scroll / Listen, Page / Steps). Rules for that layout and for lessons: skill `read-lesson`. Everything below still holds for the rest.
+- **Every Read page is read inside the eye (since 2026-12-02)**: making-of entries, practice and skill pages through `EyeSurface` (`src/components/read/eye/`), notebook essays through `EyeRead` in `bare` mode (the essay keeps its own head, body and foot; `NotebookReaderBody eye` marks its sheet as the body). Rims on both sides, the lid control (Read / Scroll / Listen, Page / Steps). Exceptions that keep the rail: spread or fit-to-height essays (pages side by side), and the work cases at `/work/<id>/read` (not this skill's to change). Rules for the eye and for lessons: skill `read-lesson`. The rail notes below describe those exceptions and the Read home.
 
 - **Rail** (`ReadShell`): Read and the shelves with counts; then "On this page", the page's `##` headings numbered 01…, ids from `github-slugger` so they match `rehype-slug`; then the other pages on this shelf. On phones only the shelves stay.
 - **Column**: prose at a 46rem measure; pictures, figures, maps and the lineage take the full column (`.read-article > …` in `read.css`).
 - **Read home = the wheel** (`src/components/read/wheel/`, since 2026-11-28; `ReadHome.tsx` is the retired layout). One card file of every page, two distances behind "Wheel · Step in" (Step in by default, the reader's choice remembered). Step in: the rim passes a fixed mark at three o'clock with the names along it; one ring in, the shelves and their kinds lettered on the circle; the card at the mark as a round disc, summary and Open it left-aligned under it. Wheel: the whole file drawn by `WheelArt` from `look.json`, the round card in the middle, summary left-aligned at the side. Scroll turns it, typing searches, `?q=` and `#shelf` arrive. No rail, no visible title.
 - **Changing the wheel's look**: in `/lab/wheel` (seeded generator, Save writes `look.json`), not by prompting variants. The user's standing asks for the wheel: rounded pictures and words set on circles; summaries left-aligned; page names on the rim stay along their radius.
 - **Hierarchy is five type sizes**: kicker/label/fact (small caps, accent or muted), row title, shelf title, lead title, page title. Numbers and labels take the accent; summaries are muted; titles take the text colour.
+
+## Reading type (2026-12-02; numbers in `docs/READ_MDX_RESEARCH.md`)
+
+The blog's MDX elements carry `mdx-*` classes (`mdx-p`, `mdx-list`, `mdx-li`, `mdx-h3`, `mdx-quote`, `mdx-a`, `mdx-code`, `mdx-pre`, `mdx-img`, `mdx-table`); their reading look is set in `read.css` under `:is(.read-main, .read-article)`, so the blog elsewhere keeps its own. Never put an inline `style` on those elements again: it outranks the reading rules.
+
+- **Measure in em, per era, about 68 characters** (`--read-measure` on the surface; 1970's mono 63). Measured from each face's real average letter width, not guessed: 29em default, 1970 38em, 1991 26.5em, 1995 31em, 1997/2003 33.5em, 2026 29.5em. A new era or face gets measured the same way before it ships.
+- **Body** `--read-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem)` (17 px phone, 20 px wide); `--read-leading` 1.6 (1970 1.7, 1991 1.55); 1em between paragraphs; `text-wrap: pretty`; hyphens on phones except 1970.
+- **Lists are body text**: same size, colour and leading, with markers (muted). **h3** differs from body by face, size and weight.
+- **1970 glow belongs to display type**: body, lists, captions and tables carry a 2 px trace only (the green is ~15:1 already; the glow only blurs).
+- **Labels floor at 12 px** (13 px in 1970).
+- **Labels are words, not codes** (2026-12-03): inside the eye no capitals, tracking, slashes or section numbers; the right rim numbers sections. h2 is the text colour, not the accent (an accent heading reads as a link). The lede has no rule beside it. Figure titles are sentence case.
+- **Pictures keep their era's frame**: `.mk-frame`, `.mdx-img` and the essay `era-photo` are a print laid on the page (2 px era border, 0.25rem mat, card fill). Arun asked for the old-school border back on 2026-12-03; the no-box rule is for text blocks, not pictures.
+- **Still boxes to remove**: `.mk-card` and `.mk-hub__start` on the /making hub, and the floating `.mk-ref__tip` (moving to the rims).
 
 ## The rules (each one was learned by getting it wrong)
 
@@ -38,12 +51,31 @@ Read is everything on kiruk.in written to be read. It is a small library: **shel
 4. **The pointer is the work tube's pixel arrow** (`ARROW` in `control-room/pixel-icons.ts`), drawn in era colours by `ReadCursor` and set as the real CSS cursor: text colour at rest, accent over links. Not the site's dot cursor. Surfaces outside the notebook carry `data-own-cursor` so the dot stands down.
 5. **Linkage is the point.** Never drop links between pages when restyling: the lineage map with routed wires, hover previews on links to other entries, previous/next, the rail. *Why:* "Why did we left the linkage."
 6. **Pictures are clickable through the title.** The title link stretches over its tile (`.read-hit::after`); never wrap a whole card in one `<a>`.
-7. **Calm.** Nothing animates unless the reader caused it. mdxcn's scroll-in fades are switched off at the source (`graph-motion.ts`, `CALM`).
+7. **Calm.** Nothing animates unless the reader caused it. mdxcn's scroll-in fades are switched off at the source (`graph-motion.ts`, `CALM`). The one movement allowed: inside the eye a Read figure is drawn once when the reader scrolls it to the eye's middle (`components/read/figures/figures.ts`), never with reduced motion, never for a figure already above the middle on arrival.
 8. **Show one screen before rolling out a look.** Build the smallest real screen, get a yes, then apply it everywhere.
 
-## Figures (mdxcn)
+## Figures
 
-Text-drawn figures from mdxcn.dev, copied as source into `src/registry/default/` (not a package; edit freely, mark edits `kiruk.in`). Themed by `mdxcn.css` from era tokens; wrapped in `src/components/figures` with `frame="rule"` (dashed rules, never a box); registered in the blog's `mdxComponents`, so every post, making entry, practice page and skill page can use them without imports.
+**On Read pages (making, practice, skills) the figures are Read's own**: `src/components/read/figures`, spread into `MAKING_MDX` over mdxcn's. Same tags, same Markdown inside, so content never changes; drawn in the era's body face with real lines, large numbers and sentence-case titles. mdxcn's text-drawn look (mono, dashed rules, `[ BRACKET ]` titles, box-drawing glyphs) was rejected for reading on 2026-12-03: "ascii and not clear with the intention". Reference for the grammar: tcosta.com/fragments (a label, a large measured number, one line of what it means; figures answer the sentence before them).
+
+Outside Read (blog posts in `mdxComponents`, the work cases) mdxcn's figures stay as they were: source in `src/registry/default/`, themed by `mdxcn.css`, wrapped in `src/components/figures` with `frame="rule"`. Read's figures reuse its Markdown parsers (`graph-frame`).
+
+Figure titles are sentence case (`title="One cut"`), never capitals. Write the figure for the sentence before it: what to look at, and the number that proves it.
+
+| Use | Tag | Write inside |
+|---|---|---|
+| Stages that hand on to each other | `Flow` | `- Bloom: only what is brighter than the page`; a nested list = what a stage also feeds; **bold** = the stage that matters |
+| A sequence in time | `GraphTimeline` | `- date: label — note`; **bold** = now |
+| A few numbers | `GraphStat` | `- 334 commits` (value first); **bold** = accent |
+| A procedure | `Steps` | ordered list, title line, indented body |
+| A hierarchy | `GraphTree` | `nodes={[…]}` or nested list |
+| Rows of facts | a plain Markdown table | drawn by Read's table: row lines, numbers set apart, links kept; three or more columns become named blocks on a phone |
+| Label and value | `Spec` | `rows="Cornea \| 7.8 mm radius; …"` |
+
+- **Never draw a diagram with box characters** (`──►`, `├`, `└`) in a code block. Write it as a `Flow`. A code block is only for real code or literal screen text, and is a tinted plate in the era's mono.
+- **Numbers are set apart** in tables, spec sheets and flow notes (`markNumbers`): a value with its unit or range ("0.73 to 1.15 s") in the text colour and semibold. Body prose is left alone.
+- **Captions name, then explain**: `**The alignment overlay.** The thin curves are…`. Never "FIG 1." or other codes.
+- **Every picture opens larger** on a click (figures.ts `useZoom`): the largest size next/image has, its caption under it.
 
 | Use | Tag | Write inside |
 |---|---|---|

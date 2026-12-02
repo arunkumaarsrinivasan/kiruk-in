@@ -207,6 +207,17 @@ Arun: "cool. apply this in the codebase and add draggable for the left and right
 
 Checked, 1970: the four pages at 1440 and 375 px; a real drag on the left rim; voice found where a take exists, browser voice where not; other making pages still on the rail. Not checked: the other eras, and how it sounds.
 
+## Roll-out, all of Read (2026-12-02)
+
+Arun, seeing an essay still on the rail: "why did we not apply that in this and other pages", then "Yes, all Read pages".
+
+- Every making-of entry, practice page and skill page is read inside the eye (`EyeSurface`; the `EYE_PAGES` list is gone). Notebook essays too, through `EyeRead` in `bare` mode: the essay keeps its own head, body and foot, `NotebookReaderBody`/`NotebookShell` mark its sheet as the body (`data-rr-body`, `rr-body`), and its own contents ticker is hidden because the right rim is the contents.
+- Pages without lineage get the next page on their shelf on the right rim.
+- Still on the rail: spread or fit-to-height essays (none today) and the work cases `/work/<id>/read` (out of bounds for this work).
+- The essay photo frame (`Sketch`, `.era-photo`) lost its box like the other pictures.
+
+Checked: an essay (1970, 2013, phone), a practice page, a skill page, a making page; no console errors, no sideways scroll on the phone.
+
 ## Next: the reading layer (research 2026-12-02, `docs/READ_MDX_RESEARCH.md`)
 
 Arun: "we need to make use of this MDX the best way possible … current design and the readability need to improve … I saw mdxcn but we need to show a better way with customisation that resonates with my ideology … research how we can improve the design and make better design on that next".
@@ -214,12 +225,20 @@ Arun: "we need to make use of this MDX the best way possible … current design 
 The idea the research lands on: **the column is where the eye fixates; the rims are its periphery.** Notes, definitions, link previews and sources live on the rims at the height of their line; on phones they unfold under their paragraph on tap. mdxcn stays for data figures only.
 
 Proposed order (each a round with options, one screen before roll-out):
-1. **Readability fixes** (research §5, "Do first"): measure per era in em; list items in text colour with markers; a real h3; glow only on display type in 1970; fluid body size; remove the boxes still left (image frames, boxed code, fully ruled tables, cards, link tips).
+1. **Readability fixes** (done 2026-12-02, every Read page; see below) (research §5, "Do first"): measure per era in em; list items in text colour with markers; a real h3; glow only on display type in 1970; fluid body size; remove the boxes still left (image frames, boxed code, fully ruled tables, cards, link tips).
 2. **Rim notes**: `Note` (numbered), `Gloss` (margin summary), `Source`, `Seen` (link preview + backlinks) on the rims.
 3. **Words that explain**: `Term` (definition on the rim), `Aside` (label in the gutter, no box), `Pull`, `Opener`.
 4. **Figures that answer the text**: `Look` (numbered spots tied to phrases), `Blink` (before/after by blinking), `Dial` (a live number), `Code` with rim notes, `Hold` (a figure held inside its section).
 
-### Step 2 built (2026-12-02): rim notes, link previews on the rim, "Seen from"
+### Readability, done (2026-12-02)
+
+Arun: "start rim note in separate session and start this readability in this chat". Rim notes are in their own session (branch `read-rim-notes`).
+
+Applied to every Read page (rail pages, notebook essays and the eye pages), scoped so the blog elsewhere keeps its look: the measure per era in em, set from each face's measured letter width (2013 went from 81 to 67–71 characters a line, 1970 on the eye page from 56 to about 63); one fluid body size; 1em paragraph gap; lists as body text with markers; a real h3; quotes in text colour; thin half-strength link underlines; the 1970 glow off body text; no frames on pictures, tinted inline code, tables with row lines only, generations and SVG marks without boxes, the draft note without its fill; labels at 12 px (13 in 1970); the eye column widened to 48rem so the measure decides. A link's hidden hover card made one table scroll both ways; it is hidden inside tables until previews move to the rims.
+
+Left for later: the /making hub's cards, era-change transitions on every paragraph (research §5 #15), old-style figures in 1991.
+
+### Rim notes, built (2026-12-02): rim notes, link previews on the rim, "Seen from"
 
 On `/making/page-is-the-light` (two notes, two glosses, a link in the text), and for every page on the eye:
 
@@ -233,6 +252,29 @@ On `/making/page-is-the-light` (two notes, two glosses, a link in the text), and
 Arun, looking at both placements: "when it's out of the eyeball we need to blur or hide that or we need better solution for this. anyhow both looks confusing". Changed the same day: notes, glosses and previews now live **inside the eyeball**, beside the text; the part of one that passes the rim fades out, the way the rim names fade under the lids, so a note is whole on the reading line and softens toward the lids. Where the eyeball has no room beside the text (narrower than about 1668 px), notes unfold under their paragraph on a press and glosses become labels above it, as on phones. The "on the rim" and "by the text" options are gone.
 
 Checked: 1970 and 2013 at 1760, 1440 and 375 (1920 cropped in the pane); Scroll mode strength; phone tap for notes and links; agent markdown; word count of a paragraph with notes unchanged. Not checked: JS switched off in a browser (the server HTML and the CSS fallback are in place), Listen with a recorded take on a page with notes (none has one yet), wider than 1440.
+
+## Reading redesign (2026-12-03)
+
+Arun: mdxcn's figures are "ascii and not clear with the intention"; look at tcosta.com/fragments for how an article explains; keep the design we have (the picture with the old-school border); redesign the content style and type.
+
+From Fragments: body in a plain face at a reading size, one column, figures that each answer the sentence before them (a label, a large measured number, a line of what it means), lines drawn rather than typed, captions as "name, then meaning", nothing framed. From emil-package-my-work's figure rules: strip the wrapper not the content, make the demo big, legends without boxes, real numbers from source.
+
+Built:
+- `src/components/read/figures`: timeline (one drawn line, a dot per moment, the live one in the accent), steps (the number set large in the heading face), stats (the number large, what it counts beneath), table (row lines, numbers aligned), tree (each level hanging from the one above). Same tags and Markdown as mdxcn, so no content rewrites; sentence-case titles in the seven pages that use them.
+- Inside the eye each figure is drawn once when the reader brings it to the eye's middle: the line runs dot to dot, rows arrive in turn, numbers count up in an aria-hidden copy (the lesson engine holds ranges in the real text). Not with reduced motion.
+- Type: no section numbers or rules above h2 (the rim numbers them), h2 in the text colour, kickers and labels in sentence case, the crumb is "Making · Pattern", the lede is a soft subtitle with no rule, end sections headed like sections.
+- Pictures get the era frame back (2 px border, mat, card fill).
+- The lineage map at the end stays inside the column instead of spilling onto the left rim.
+
+Not changed: blog posts and work cases keep mdxcn; the /making hub cards; `LineageMap.tsx`.
+
+Second pass the same day (his screenshots of the loader-eye page: the boxed ASCII diagram, the ruled table, the framed pictures, the spec sheet; "better design and detailing on all those components"):
+- The pipeline diagram drawn in box characters is a `Flow` figure: stages top to bottom with drawn arrows, branches hanging from their node, and a point of light that runs through the chain once when it is drawn.
+- Each line of a code block had the inline-code box (the blog's `code` could not tell); a code block is now a tinted plate.
+- Plain Markdown tables on Read pages are drawn by Read's table: row lines, measured numbers set apart, links kept, and on a phone a row of three or more columns becomes a block with each cell named.
+- Spec sheets: quiet rows, the term column as wide as its longest term, numbers set apart; stacked on a phone.
+- Pictures: a hairline where the picture meets the mat, captions aligned to the picture, the frame lights in the accent on hover, and every picture opens larger with its caption.
+- 1970's captions lose "FIG 1." for a named first sentence.
 
 ## Rules this must keep
 
@@ -282,3 +324,5 @@ Checked: 1970 and 2013 at 1760, 1440 and 375 (1920 cropped in the pane); Scroll 
 | 2026-12-02 | Round 5: "Inside the loader eye" lesson (draft, prototype only); Steps keeps the text above and below, blurred by distance; focus pull replaces the blink between sections | Arun's brief | pending user |
 | 2026-12-02 | Roll-out batch 1: four making pages on the eye (real code in `src/components/read/eye/`); rims draggable; the lesson is `/making/inside-the-loader-eye`, the real loader-eye page kept | Arun: "apply this in the codebase and add draggable"; making first, keep both | user, 2026-12-02 |
 | 2026-12-02 | Default on real pages: Read + Page (the prototype defaulted to Listen) | A real page opens still; nothing plays or moves until asked | self |
+| 2026-12-02 | Readability fixes on every Read page (measure per era, body size, lists, h3, glow, boxes, label floor) | Arun: "start this readability in this chat" | user, 2026-12-02 |
+| 2026-12-02 | Every Read page on the eye (making, practice, skills, notebook essays); work cases and spread essays keep the rail | Arun: "Yes, all Read pages" | user, 2026-12-02 |

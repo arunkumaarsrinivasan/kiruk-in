@@ -24,8 +24,9 @@ export type Mark = "digit" | "dot";
 
 /**
  * The narrowest window whose eyeball has room for notes beside the text: the
- * rim (radius min(w/2 − 290, 620)) less its 2 rem fade, less half the 42 rem
- * column and a 1.5 rem gap, leaves at least 9.5 rem. The same number is the
+ * rim (radius min(w/2 − 290, 620)) less its 2.5 rem fade, less half the
+ * text's measure (about 42 rem at the reading size) and a 1.5 rem gap, leaves
+ * about 9.5 rem. The same number is the
  * media query in notes.css, so the server's page and the script agree.
  */
 export const BESIDE_MIN = "(min-width: 104.25rem)";
@@ -63,7 +64,7 @@ export function useRimNotes({ narrow, how, geo, layout }: { narrow: boolean; how
     gl.dataset.rnJs = "";
     const notes = Array.from(body.querySelectorAll<HTMLElement>(".rn-body"));
     const glosses = Array.from(body.querySelectorAll<HTMLElement>(".rg"));
-    const tips = Array.from(body.querySelectorAll<HTMLElement>(".mk-ref__tip")).filter((t) => !t.closest(".rn-body"));
+    const tips = Array.from(body.querySelectorAll<HTMLElement>(".mk-ref__tip")).filter((t) => !t.closest(".rn-body, table"));
     setHas(notes.length + glosses.length + tips.length > 0);
     if (!beside || !geo) {
       for (const el of [...notes, ...glosses, ...tips]) for (const k of ["--rn-push", "--mx", "--my", "--mr"]) el.style.removeProperty(k);
@@ -75,7 +76,8 @@ export function useRimNotes({ narrow, how, geo, layout }: { narrow: boolean; how
     const rem = REM();
     const gap = 1.5 * rem;
     const fade = 2.5 * rem; // the mask in notes.css starts 2.25 rem inside the rim
-    const col = body.getBoundingClientRect();
+    // the text's own measure (per era, in em), not the wider column it sits in
+    const col = (body.querySelector(":scope > div > p") ?? body).getBoundingClientRect();
     const { cx, R, cy } = geo;
     // as wide as the eyeball allows beside the text at its widest, so a note on the reading line is whole
     const wN = Math.max(8 * rem, Math.min(15 * rem, cx + R - fade - (col.right + gap)));

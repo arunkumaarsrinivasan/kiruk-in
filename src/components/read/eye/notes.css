@@ -169,8 +169,8 @@ body { counter-reset: rn; }
 /* a rim name a note is sitting over gives way to it */
 .gl-arc li[data-yield],
 .gl-mark[data-yield] { opacity: 0.06 !important; pointer-events: none; }
-/* a link inside a note says enough where it is: no second preview beside the first */
-.rn-body .mk-ref__tip { display: none !important; }
+/* a link inside a note says enough where it is: no second preview beside the first; nor inside a table */
+:is(.rn-body, table) .mk-ref__tip { display: none !important; }
 .gl-arc li { transition: opacity 180ms ease-out; }
 
 /* ---------- phones, and an eyeball with no room beside the text: a press unfolds it under its paragraph ---------- */

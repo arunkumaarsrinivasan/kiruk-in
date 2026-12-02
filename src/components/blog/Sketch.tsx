@@ -31,7 +31,7 @@ function FramedImage({
   fitHeight?: boolean
 }) {
   return (
-    <span className={fitHeight ? "era-photo-frame block" : "block border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-1"}>
+    <span className={fitHeight ? "era-photo-frame block" : "mdx-img block border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-1"}>
       <Image
         src={src}
         alt={alt}

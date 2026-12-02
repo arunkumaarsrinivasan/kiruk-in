@@ -24,6 +24,7 @@ import * as fx from "./fx";
 import { Island, type Flow, type How } from "./Island";
 import { NotesPick, useRimNotes, type Mark } from "./rimNotes";
 import { SCORES } from "./scores";
+import { useFigures, useZoom } from "@/components/read/figures/figures";
 import { lidBottom, midLine, navBottom, two, useSpy } from "./util";
 import "./eye.css";
 import "./fx.css";
@@ -511,9 +512,17 @@ export interface EyeReadProps {
   linked: EyeLinked[];
   next?: { title: string; href: string };
   /** The page's own head (title, meta, lede), its body, and what follows the body. */
-  head: React.ReactNode;
+  head?: React.ReactNode;
   children: React.ReactNode;
   end?: React.ReactNode;
+  /** A class on the element that holds the body's blocks (a skill page reads as `read-skill`). */
+  bodyClass?: string;
+  /**
+   * The page brings its whole article (a notebook essay: its own head, body and foot). The
+   * element whose children are the readable blocks must carry `data-rr-body` and the class
+   * `rr-body`, with the blocks in its first `div` child, as the eye's own body does.
+   */
+  bare?: boolean;
 }
 
 const STORE = { how: "rr-how", flow: "rr-flow", mark: "rn-mark" };
@@ -634,7 +643,7 @@ function useRimDrag(setBrowse: React.Dispatch<React.SetStateAction<{ l: number; 
   return { down, move, up, onClickCapture };
 }
 
-export function EyeRead({ pageKey, here, title, pages, sections, linked, next, head, children, end }: EyeReadProps) {
+export function EyeRead({ pageKey, here, title, pages, sections, linked, next, head, children, end, bodyClass, bare }: EyeReadProps) {
   const ids = sections.map((s) => s.id);
   const spy = useSpy(ids, midLine);
   const dims = useDims();
@@ -669,6 +678,8 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   const focus = useFixation(view !== "globe", lesson.block, layout);
   const [browse, setBrowse] = useState({ l: 0, r: 0 });
   const rimDrag = useRimDrag(setBrowse);
+  useFigures(pageKey);
+  useZoom();
 
   const setHow = useCallback(
     (h: How) => {
@@ -969,15 +980,19 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       ) : null}
       {dims && narrow ? <PhoneRim pages={pages} here={here} title={title} sections={sections} spy={spy} /> : null}
 
-      <article className="gl-col">
-        <header className="rr-head">{head}</header>
-        <div className="read-article rr-body" data-rr-body>
-          <div>{children}</div>
-        </div>
-        <footer className="rr-end" data-rr-end>
-          {end}
-        </footer>
-      </article>
+      {bare ? (
+        <div className="gl-col">{children}</div>
+      ) : (
+        <article className="gl-col">
+          <header className="rr-head">{head}</header>
+          <div className="read-article rr-body" data-rr-body>
+            <div className={bodyClass}>{children}</div>
+          </div>
+          <footer className="rr-end" data-rr-end>
+            {end}
+          </footer>
+        </article>
+      )}
 
       {isle}
       {pick && hasNotes ? <NotesPick mark={mark} setMark={setMark} /> : null}

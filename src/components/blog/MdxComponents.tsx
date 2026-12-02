@@ -42,17 +42,14 @@ export const mdxComponents = {
   h3: ({ className, children, ...props }: React.ComponentPropsWithoutRef<'h3'>) => (
     <h3
       {...props}
-      className={cn('mt-6 mb-2 text-xl text-balance', className)}
-      style={{ color: 'var(--text-main)', lineHeight: 1.2 }}
+      className={cn('mdx-h3 mt-6 mb-2 text-xl text-balance', className)}
+      style={{ color: 'var(--text-main)' }}
     >
       {children}
     </h3>
   ),
   p: ({ children, className }: ElProps) => (
-    <p
-      className={cn('my-4 text-lg md:text-xl', className)}
-      style={{ color: 'var(--text-main)', lineHeight: 1.6 }}
-    >
+    <p className={cn('mdx-p my-4 text-lg md:text-xl', className)} style={{ color: 'var(--text-main)' }}>
       {children}
     </p>
   ),
@@ -63,21 +60,16 @@ export const mdxComponents = {
     <em className="italic">{children}</em>
   ),
   ul: ({ children, className }: ElProps) => (
-    <ul className={cn('my-4 list-none', className)}>{children}</ul>
+    <ul className={cn('mdx-list my-4 list-none', className)}>{children}</ul>
   ),
   ol: ({ children }: ElProps) => (
-    <ol className="my-4 ml-6 list-decimal space-y-2">{children}</ol>
+    <ol className="mdx-list my-4 ml-6 list-decimal space-y-2">{children}</ol>
   ),
   li: ({ children }: ElProps) => (
-    <li style={{ color: 'var(--text-muted)', lineHeight: 1.4 }}>
-      {children}
-    </li>
+    <li className="mdx-li text-[var(--text-muted)] leading-[1.4]">{children}</li>
   ),
   blockquote: ({ children }: ElProps) => (
-    <blockquote
-      className="my-6 border-l pl-4 italic"
-      style={{ borderColor: 'var(--border-color)', color: 'var(--text-muted)' }}
-    >
+    <blockquote className="mdx-quote my-6 border-l border-[var(--border-color)] pl-4 italic text-[var(--text-muted)]">
       {children}
     </blockquote>
   ),
@@ -90,10 +82,7 @@ export const mdxComponents = {
         </code>
       )
     return (
-      <code
-        className="border px-1 py-0.5 font-mono text-sm"
-        style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-color)' }}
-      >
+      <code className="mdx-code border border-[var(--border-color)] bg-[var(--bg-card)] px-1 py-0.5 font-mono text-sm">
         {children}
       </code>
     )
@@ -102,7 +91,7 @@ export const mdxComponents = {
     <pre
       {...rest}
       className={cn(
-        'my-6 overflow-x-auto border-2 border-[var(--border-color)] p-4 font-mono text-sm',
+        'mdx-pre my-6 overflow-x-auto border-2 border-[var(--border-color)] p-4 font-mono text-sm',
         className,
       )}
       style={style}
@@ -117,7 +106,7 @@ export const mdxComponents = {
       )
     }
     const external = Boolean(href && /^https?:\/\//.test(href))
-    const className = 'underline underline-offset-2 transition-opacity hover:opacity-80'
+    const className = 'mdx-a underline underline-offset-2 transition-opacity hover:opacity-80'
     const style = { color: 'var(--accent-color)' }
     if (external) {
       return (
@@ -139,7 +128,7 @@ export const mdxComponents = {
     if (!src) return null
     return (
       <span className="my-6 block">
-        <span className="block border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-1">
+        <span className="mdx-img block border-2 border-[var(--border-color)] bg-[var(--bg-card)] p-1">
           <Image
             src={src}
             alt={alt || ''}
@@ -159,19 +148,16 @@ export const mdxComponents = {
   },
   table: ({ children }: ElProps) => (
     <div className="my-6 overflow-x-auto">
-      <table className="w-full border-collapse font-mono text-sm">{children}</table>
+      <table className="mdx-table w-full border-collapse font-mono text-sm">{children}</table>
     </div>
   ),
   th: ({ children }: ElProps) => (
-    <th
-      className="border p-2 text-left font-bold"
-      style={{ borderColor: 'var(--border-color)', color: 'var(--accent-color)' }}
-    >
+    <th className="border border-[var(--border-color)] p-2 text-left font-bold text-[var(--accent-color)]">
       {children}
     </th>
   ),
   td: ({ children }: ElProps) => (
-    <td className="border p-2" style={{ borderColor: 'var(--border-color)' }}>
+    <td className="border border-[var(--border-color)] p-2">
       {children}
     </td>
   ),

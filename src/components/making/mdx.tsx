@@ -13,6 +13,7 @@ import { MAKING_PATH, getMakingNode } from "@/lib/content/making";
 import { SvgMarks } from "./SvgMarks";
 import { Lids, Pupil, Stops, Window } from "@/components/read/eye/flow";
 import { Gloss, Note } from "@/components/read/eye/Note";
+import { READ_FIGURES, markNumbers } from "@/components/read/figures";
 
 const BlogA = mdxComponents.a;
 
@@ -97,7 +98,7 @@ function Spec({ rows }: { rows: string }) {
       {list.map(([k, v]) => (
         <div key={k} style={{ display: "contents" }}>
           <dt>{k}</dt>
-          <dd>{v}</dd>
+          <dd>{markNumbers(v)}</dd>
         </div>
       ))}
     </dl>
@@ -169,6 +170,8 @@ function Cap({ children }: { children: ReactNode }) {
 
 export const MAKING_MDX = {
   ...mdxComponents,
+  // Read's own figures in place of mdxcn's text-drawn ones (components/read/figures)
+  ...READ_FIGURES,
   a: A,
   Figure,
   Pair,

@@ -50,7 +50,7 @@
 .read-kicker,
 .read-label {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.16em;
@@ -379,9 +379,8 @@
 .read-draft {
   margin: 1.25rem 0 0;
   max-width: 46rem;
-  padding: 0.6rem 0.9rem;
+  padding: 0.1rem 0 0.1rem 0.9rem;
   border-left: 2px solid var(--read-accent);
-  background: color-mix(in oklch, var(--read-accent) 10%, transparent);
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--text-main);
@@ -443,3 +442,190 @@
 [data-read-cursor] input[type="search"],
 [data-read-cursor] input[type="text"],
 [data-read-cursor] textarea { cursor: text; }
+
+/* ---------- reading type (docs/READ_MDX_RESEARCH.md §3 and §5, 2026-12-02) ----------
+ * Every Read body is inside .read-main (the rail's pages, notebook essays included) or
+ * .read-article (making, work in words, and the eye pages).
+ * The blog's MDX elements carry mdx-* class names; their look for reading is set here,
+ * so the blog's elements elsewhere keep theirs.
+ */
+
+/* The measure is set in em per era, not one width for all: the same 46rem gave 56 characters
+   a line in 1970's mono and 81 in 2013's Helvetica. Each value below is about 68 characters,
+   from the face's measured average letter width (2026-12-02); 1970's mono aims lower, at 63. */
+.era-blog-surface { --read-measure: 29em; --read-leading: 1.6; --read-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem); }
+.era-blog-surface[data-era-surface="1970"] { --read-measure: 38em; --read-leading: 1.7; }
+.era-blog-surface[data-era-surface="1991"] { --read-measure: 26.5em; --read-leading: 1.55; }
+.era-blog-surface[data-era-surface="1995"] { --read-measure: 31em; }
+.era-blog-surface[data-era-surface="1997"],
+.era-blog-surface[data-era-surface="2003"] { --read-measure: 33.5em; }
+.era-blog-surface[data-era-surface="2026"] { --read-measure: 29.5em; }
+
+/* body: one fluid size (17 px on a phone, 20 px from about 1150 px), a 1em paragraph gap, no one-word last lines */
+:is(.read-main, .read-article) .mdx-p {
+  max-width: var(--read-measure);
+  margin-block: 1em;
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  text-wrap: pretty;
+}
+
+/* lists are body text: the same size, colour and leading, with markers */
+:is(.read-main, .read-article) .mdx-list {
+  max-width: var(--read-measure);
+  margin-block: 1em;
+  padding-left: 1.25em;
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  list-style: disc;
+}
+:is(.read-main, .read-article) ol.mdx-list { list-style: decimal; margin-left: 0; }
+:is(.read-main, .read-article) .mdx-list > li + li { margin-top: 0.4em; }
+:is(.read-main, .read-article) .mdx-li { color: var(--text-main); line-height: inherit; text-wrap: pretty; }
+:is(.read-main, .read-article) .mdx-li::marker { color: var(--text-muted); }
+:is(.read-main, .read-article) .mdx-li > .mdx-p { margin-block: 0.4em; font-size: inherit; }
+
+/* h3 differs from body by face, size and weight, and belongs to what follows it */
+:is(.read-main, .read-article) .mdx-h3 {
+  max-width: var(--read-measure);
+  margin: 2.2em 0 0.45em;
+  font-family: var(--font-heading);
+  font-size: calc(1.375rem * var(--read-display, 1));
+  font-weight: 600;
+  line-height: 1.2;
+}
+[data-era-surface="1970"] :is(.read-main, .read-article) .mdx-h3 { font-weight: 400; letter-spacing: 0.01em; }
+
+/* a quote is content, not a footnote: text colour, one hairline; italic only where the face has a real italic */
+:is(.read-main, .read-article) .mdx-quote {
+  max-width: var(--read-measure);
+  border-left-color: color-mix(in oklch, var(--text-main) 22%, transparent);
+  color: var(--text-main);
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  text-wrap: pretty;
+}
+[data-era-surface="1970"] :is(.read-main, .read-article) .mdx-quote { font-style: normal; }
+
+/* links: thin, offset, half-strength until the pointer is on them (lesson cues keep the dotted line) */
+:is(.read-main, .read-article) .mdx-a { text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in oklch, currentColor 45%, transparent); }
+:is(.read-main, .read-article) .mdx-a:hover { text-decoration-color: currentColor; opacity: 1; }
+
+/* no boxes around text (read-directory rule 2): code is tinted, not framed; tables keep only their row lines.
+   Pictures keep their era's frame: a print on the page, the way each era framed a picture (2026-12-03). */
+:is(.read-main, .read-article) .mdx-code { border: 0; padding: 0 0.2em; background: color-mix(in oklch, var(--text-main) 9%, transparent); }
+:is(.read-main, .read-article) .mdx-pre { border: 0; border-left: 1px solid color-mix(in oklch, var(--text-main) 22%, transparent); }
+:is(.read-main, .read-article) .mdx-table th,
+:is(.read-main, .read-article) .mdx-table td { border-width: 0 0 1px; border-color: color-mix(in oklch, var(--text-main) 16%, transparent); padding-inline: 0 1rem; }
+:is(.read-main, .read-article) .mdx-table th { border-bottom-color: color-mix(in oklch, var(--text-main) 40%, transparent); }
+/* a link's hover card inside a table cell made the table scroll both ways; link previews are moving to the rims */
+:is(.read-main, .read-article) .mdx-table .mk-ref__tip { display: none; }
+
+/* 1970: the green is already about 15:1 on black; the glow belongs to display type. On body text it only blurs. */
+[data-era-surface="1970"] :is(.read-main, .read-article) :is(.mdx-p, .mdx-li, .mdx-quote, .mk-cap, figcaption, .mdx-table, .mk-spec) { text-shadow: 0 0 2px rgba(0, 255, 65, 0.18); }
+/* light text on a dark page reads heavy with subpixel smoothing */
+.era-blog-surface:is([data-era-surface="1970"], [data-era-surface="1997"], [data-era-surface="2009"]) :is(.read-main, .read-article) { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* the smallest text a reader must read is 12 px; 13 px in 1970, whose caps sit in a mono face with glow */
+[data-era-surface="1970"] :is(.read-kicker, .read-label, .mk-label) { font-size: 0.8125rem; }
+
+/* a phone's narrow measure needs hyphens to keep the edge even; not in mono, where breaks show */
+@media (max-width: 40rem) {
+  :is(.read-main, .read-article) .mdx-p { hyphens: auto; }
+  [data-era-surface="1970"] :is(.read-main, .read-article) .mdx-p { hyphens: manual; }
+}
+
+/* ---------- the reading redesign (2026-12-03, docs/READ_EYE_PLAN.md "Reading redesign") ----------
+ * Labels are words, not codes: no capitals, tracking, slashes or section numbers inside the eye.
+ * The page's own figures are components/read/figures; mdxcn's text-drawn ones stay outside Read.
+ */
+[data-rr] :is(.read-kicker, .rr-head .mk-label, .rr-body .mk-label, .mk-gen .mk-label) {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+[data-rr] .rr-head .mk-crumb a { color: var(--text-main); }
+/* the lede is the page's subtitle: larger, softer, no rule beside it */
+[data-rr] .rr-head :is(.era-lede, .read-page-lede) {
+  max-width: 34em;
+  margin-top: 1.25rem;
+  border: 0;
+  padding-left: 0;
+  font-size: clamp(1.2rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.45;
+  color: color-mix(in oklch, var(--text-main) 68%, transparent) !important;
+  text-wrap: pretty;
+}
+/* the end of a page: its parts are headed like sections, with no second rule under the first */
+[data-rr] .rr-end .mk-section { margin-top: 2.5rem; padding-top: 0; border-top: 0; }
+[data-rr] .rr-end .mk-section > .mk-label:not(.mk-map *) {
+  font-family: var(--font-heading);
+  font-size: calc(1.375rem * var(--read-display, 1));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--text-main);
+}
+[data-rr] .mk-sources li { border-bottom-color: color-mix(in oklch, var(--text-main) 14%, transparent); }
+/* the four generations: the name leads, the date is a quiet line above it */
+[data-rr] .mk-gen { border-top-color: color-mix(in oklch, var(--text-main) 14%, transparent); }
+/* inside the eye nothing reaches past the column onto the rims: the lineage map at the end included */
+[data-rr] .rr-end .mk-wide { width: auto; margin-inline: 0; }
+
+/* ---------- code, and pictures you can open (2026-12-03, second pass) ---------- */
+
+/* a code block is a tinted plate in the era's mono; its lines are not inline code (each line was boxed) */
+:is(.read-main, .read-article) .mdx-pre {
+  max-width: min(46rem, 100%);
+  margin-block: 2em;
+  padding: 1em 1.25em;
+  border: 0 !important;
+  border-radius: var(--border-radius, 0);
+  background: color-mix(in oklch, var(--text-main) 6%, transparent) !important;
+  font-size: 0.875em;
+  line-height: 1.65;
+}
+:is(.read-main, .read-article) .mdx-pre .mdx-code { border: 0; padding: 0; background: none; font-size: inherit; }
+
+/* a picture is a print in its era's mount: border, mat, and a hairline where the picture meets the mat */
+[data-rr] :is(.mk-frame, .mdx-img) img { outline: 1px solid color-mix(in oklch, var(--text-main) 14%, transparent); outline-offset: -1px; }
+[data-rr] .mk-fig figcaption { padding-inline-start: calc(2px + 0.25rem); }
+[data-rr] .mk-fig figcaption strong { font-weight: 600; }
+/* every picture opens larger (figures.ts); the pointer says so, in the era's arrow */
+[data-rr] :is(.mk-frame, .mdx-img, .era-photo) img { cursor: var(--read-cursor-on, pointer) 0 0, zoom-in; }
+@media (hover: hover) and (pointer: fine) {
+  [data-rr] .mk-frame { transition: border-color 160ms ease-out; }
+  [data-rr] .mk-frame:hover { border-color: var(--read-accent, var(--accent-color)); }
+}
+
+/* the open picture: the page drops back, the picture fills what it can, its caption under it */
+.rf-zoom {
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: clamp(0.75rem, 3vw, 2.5rem);
+  border: 0;
+  background: transparent;
+  color: #e8e8e8;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  cursor: zoom-out;
+}
+.rf-zoom[open] { display: flex; }
+.rf-zoom::backdrop { background: rgb(0 0 0 / 0.86); }
+.rf-zoom img { display: block; flex: 0 1 auto; min-height: 0; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+.rf-zoom p { flex: none; }
+.rf-zoom p { max-width: 46rem; margin: 0; font-size: 0.9375rem; line-height: 1.5; color: rgb(232 232 232 / 0.75); text-align: center; text-wrap: pretty; }
+@media (prefers-reduced-motion: no-preference) {
+  .rf-zoom[open] { animation: rf-zoom-in 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .rf-zoom[open]::backdrop { animation: rf-fade 200ms ease-out; }
+}
+@keyframes rf-zoom-in { from { opacity: 0; transform: scale(0.97); } }
+@keyframes rf-fade { from { opacity: 0; } }
