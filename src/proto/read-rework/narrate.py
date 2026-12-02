@@ -27,9 +27,16 @@ import ptts
 
 HERE = Path(__file__).parent
 OUT = HERE.parents[2] / "public" / "proto" / "read-voices"
-VOICES = sys.argv[1:] or ["Everly", "Hugh", "Preston", "Delia"]
-GAP = {"P": 0.34, "H2": 0.7, "H3": 0.6}  # silence after a sentence, by block
-BLOCK_GAP = 0.55
+# Round 2 of the takes (Arun, 2026-12-02: "mild and easy going … all feels so punchy").
+# The catalogue leans to support-desk energy; these are its unhurried voices.
+VOICES = sys.argv[1:] or ["Spencer", "Hadley", "Everly", "Bryony"]
+# Phonon's one pace control: above 0 speaks slower (0.3 measured about 25% longer, and it tops out there).
+SLOWER = 0.2
+GAP = {"P": 0.5, "H2": 0.85, "H3": 0.7}  # silence after a sentence, by block: room to breathe
+BLOCK_GAP = 0.7
+# A soft master: no compressor, the consonant edge eased (high shelf down), level set by one linear gain.
+SOFTEN = "highshelf=f=5200:g=-4,lowpass=f=10500"
+PEAK = 0.6  # about -4.4 dBFS
 
 
 def sentences(words):
@@ -76,7 +83,7 @@ def main():
     blocks = json.loads((HERE / "voices-sample.json").read_text(encoding="utf-8"))
     OUT.mkdir(parents=True, exist_ok=True)
     ptts.set_num_threads(4)
-    tts = ptts.TTS(lang="en", quant="q8")
+    tts = ptts.TTS(lang="en", quant="q8", conditions={"duration_delta": SLOWER})
     sr = tts.sample_rate
     index = []
 
@@ -86,7 +93,7 @@ def main():
             words = b["words"]
             for group in sentences(words):
                 text = " ".join(words[i] for i in group)
-                pcm = np.asarray(tts.synth(text, voice=voice), dtype=np.float32)
+                pcm = np.asarray(tts.synth(text, voice=voice, seed=11), dtype=np.float32)
                 a, z = sounding(pcm, sr)
                 for i, (s, e) in zip(group, spread([words[i] for i in group], t + a, t + z)):
                     timings.append({"block": b["i"], "word": i, "text": words[i], "start": round(s, 3), "end": round(e, 3)})
@@ -99,28 +106,32 @@ def main():
             t += BLOCK_GAP
 
         pcm = np.concatenate(pcm_all)
-        slug = voice.lower()
+        pcm = pcm * (PEAK / max(float(np.abs(pcm).max()), 1e-6))
+        slug = voice.lower().replace(" ", "-")
         wav = OUT / f"{slug}.wav"
         with wave.open(str(wav), "wb") as f:
             f.setnchannels(1)
             f.setsampwidth(2)
             f.setframerate(sr)
             f.writeframes((np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes())
-        # same loudness target as the reference: -16 LUFS, -1 dBTP; a linear gain, so timings hold
         mp3 = OUT / f"{slug}.mp3"
         subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", "loudnorm=I=-16:TP=-1:LRA=11", "-ar", "44100", "-ac", "1", "-b:a", "72k", str(mp3)],
+            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav), "-af", SOFTEN, "-ar", "44100", "-ac", "1", "-b:a", "96k", str(mp3)],
             check=True,
         )
         wav.unlink()
         (OUT / f"{slug}.json").write_text(
-            json.dumps({"voice": voice, "engine": "Phonon 31m (Gradium, Apache 2.0)", "source": "estimated-per-sentence", "duration": round(t, 3), "words": timings}, indent=1),
+            json.dumps({"voice": voice, "engine": "Phonon 31m (Gradium, Apache 2.0)", "source": "estimated-per-sentence", "slower": SLOWER, "master": SOFTEN, "duration": round(t, 3), "words": timings}, indent=1),
             encoding="utf-8",
         )
         desc = next((v["description"] for v in ptts.catalog_voices() if v["name"] == voice), "")
         index.append({"voice": voice, "slug": slug, "seconds": round(t, 1), "description": desc})
         print(f"{voice}: {t:.1f}s, {len(timings)} words")
 
+    keep = {f"{v['slug']}{ext}" for v in index for ext in (".mp3", ".json")} | {"index.json"}
+    for f in OUT.iterdir():
+        if f.name not in keep:
+            f.unlink()  # takes from an earlier round
     (OUT / "index.json").write_text(json.dumps({"blocks": [b["i"] for b in blocks], "voices": index}, indent=1), encoding="utf-8")
 
 

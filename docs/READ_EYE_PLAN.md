@@ -94,6 +94,9 @@ Next step, waiting on Arun: generate one paragraph in three or four Kokoro voice
 - **Player:** in Lesson, the bar lists the four voices and "Browser". With a voice chosen, the audio leads and the lit word is read off its clock; the take ends after the third block. Loudness is normalised to -16 LUFS as in the reference.
 - **Speaking rate:** `conditions={"duration_delta": 0.3}` slows a take; not used yet.
 
+- **Round 2 of the takes (2026-12-02).** Arun on round 1: "I want mild and easy going voice. All feels so punchy." The catalogue is written for support desks and adverts, so most of its voices push. Changed: voices to the unhurried ones (Spencer "slow, patient", Hadley "settled, even-toned", Everly "easy, relaxed", Bryony "softly relaxed"); pace slowed with `duration_delta` 0.2 (0.3 measured about 25% longer and it tops out there; `temperature` and `cfg_coef` did not change pace); pauses after sentences and headings lengthened; the master softened (no compressor, a high shelf down 4 dB above 5.2 kHz to ease consonant attack, one linear gain). Takes now run 37 to 40 s. Round 1's Hugh, Preston and Delia are removed.
+- **If it is still too punchy:** the remaining levers are outside Phonon's presets: a voice designed for calm in Gradium Studio (needs an account), another small model (Kokoro has several low-key voices), or writing the script for speech (shorter sentences, fewer stressed openers).
+
 Next: Arun picks a voice by ear, then the script narrates one whole page.
 
 ## Rules this must keep
@@ -120,5 +123,6 @@ Next: Arun picks a voice by ear, then the script narrates one whole page.
 | 2026-12-02 | Narration will be a generated voice, not a recording | Arun chose "A generated voice" | user, 2026-12-02 |
 | 2026-12-02 | Default engine changed from ElevenLabs to a small open model run locally (Kokoro) | Arun: "check for tiny sized TTS that are OSS and easier to use and have better way to convey" | pending user (listening test) |
 | 2026-12-02 | Engine is Phonon 31m, not Kokoro; four sample takes generated and playable in Lesson | Arun: "cool lets use phonon" | user, 2026-12-02 |
+| 2026-12-02 | Takes redone milder: unhurried voices, slower pace, longer pauses, softer master | Arun: "mild and easy going … all feels so punchy" | pending user (listening) |
 | 2026-12-02 | Word times for Phonon takes are exact per sentence and estimated inside it | Phonon returns no timings | self |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |

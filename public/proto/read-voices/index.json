@@ -6,28 +6,28 @@
  ],
  "voices": [
   {
+   "voice": "Spencer",
+   "slug": "spencer",
+   "seconds": 37.5,
+   "description": "Light and airy, sitting a touch higher, with crisp consonants and a slow, patient delivery."
+  },
+  {
+   "voice": "Hadley",
+   "slug": "hadley",
+   "seconds": 39.5,
+   "description": "Settled, even-toned and genuinely kind, with crisp consonants that hold up over a handset."
+  },
+  {
    "voice": "Everly",
    "slug": "everly",
-   "seconds": 33.6,
+   "seconds": 39.3,
    "description": "Rounded, soft-edged tone with gentle lift at the end of phrases and an easy, relaxed delivery."
   },
   {
-   "voice": "Hugh",
-   "slug": "hugh",
-   "seconds": 32.5,
-   "description": "Soft and close, airy in texture, with lively pitch movement and an attentive, sincere delivery."
-  },
-  {
-   "voice": "Preston",
-   "slug": "preston",
-   "seconds": 33.6,
-   "description": "Trim, focused delivery with clean edges on every consonant and a steady, low-set core that carries through phone bandwidth."
-  },
-  {
-   "voice": "Delia",
-   "slug": "delia",
-   "seconds": 32.7,
-   "description": "Low, grounded and quick to the point, with a sincerity that keeps an apology honest."
+   "voice": "Bryony",
+   "slug": "bryony",
+   "seconds": 36.9,
+   "description": "Full, rich mid-range tones, softly relaxed and spoken close to the mic, moving briskly with light pitch play."
   }
  ]
 }
