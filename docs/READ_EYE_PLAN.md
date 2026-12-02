@@ -97,6 +97,17 @@ Next step, waiting on Arun: generate one paragraph in three or four Kokoro voice
 - **Round 2 of the takes (2026-12-02).** Arun on round 1: "I want mild and easy going voice. All feels so punchy." The catalogue is written for support desks and adverts, so most of its voices push. Changed: voices to the unhurried ones (Spencer "slow, patient", Hadley "settled, even-toned", Everly "easy, relaxed", Bryony "softly relaxed"); pace slowed with `duration_delta` 0.2 (0.3 measured about 25% longer and it tops out there; `temperature` and `cfg_coef` did not change pace); pauses after sentences and headings lengthened; the master softened (no compressor, a high shelf down 4 dB above 5.2 kHz to ease consonant attack, one linear gain). Takes now run 37 to 40 s. Round 1's Hugh, Preston and Delia are removed.
 - **If it is still too punchy:** the remaining levers are outside Phonon's presets: a voice designed for calm in Gradium Studio (needs an account), another small model (Kokoro has several low-key voices), or writing the script for speech (shorter sentences, fewer stressed openers).
 
+- **Indian English (Arun asked 2026-12-02).** Phonon's catalogue has none: 37 English voices (American, British, fantasy characters), then Spanish, French, German, Portuguese; no Hindi. Routes, as their own pages state them:
+
+  | Route | Size | Licence | Catch |
+  |---|---|---|---|
+  | Pocket TTS fine-tune `prasadvittaldev/pocket-tts-indian-english-male-indictts` | ~110M, CPU, 86 MB at 4-bit | Weights MIT; trained on IIT Madras IndicTTS English (24 Indian speakers, 246 h), whose own licence needs checking before commercial use | One fixed male voice; a community model; its card admits occasional stutters and wrong rare Indian names |
+  | AI4Bharat Indic Parler-TTS | ~0.9B | Apache 2.0 | "Officially supports Indian English"; the voice is described in words (calm, slow), which suits "mild"; slow without a GPU |
+  | Bodhan AI Indic-Speak | 3.8B | Its own open model licence; gated | 44 named Indian-English speakers; needs a GPU |
+  | Clone a real Indian-English speaker (Arun's own 10 s) into a Phonon voice | 31M at run time | Phonon Apache 2.0 | Needs a Gradium account and key; the recording is uploaded to them; how much accent survives is unknown until heard |
+
+  Smallest and closest to what runs now: the Pocket TTS fine-tune (same family Phonon is built on, same per-sentence script).
+
 Next: Arun picks a voice by ear, then the script narrates one whole page.
 
 ## Rules this must keep
