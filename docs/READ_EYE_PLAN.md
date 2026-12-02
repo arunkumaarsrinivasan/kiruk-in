@@ -214,10 +214,18 @@ Arun: "we need to make use of this MDX the best way possible … current design 
 The idea the research lands on: **the column is where the eye fixates; the rims are its periphery.** Notes, definitions, link previews and sources live on the rims at the height of their line; on phones they unfold under their paragraph on tap. mdxcn stays for data figures only.
 
 Proposed order (each a round with options, one screen before roll-out):
-1. **Readability fixes** (research §5, "Do first"): measure per era in em; list items in text colour with markers; a real h3; glow only on display type in 1970; fluid body size; remove the boxes still left (image frames, boxed code, fully ruled tables, cards, link tips).
+1. **Readability fixes** (done 2026-12-02, every Read page; see below) (research §5, "Do first"): measure per era in em; list items in text colour with markers; a real h3; glow only on display type in 1970; fluid body size; remove the boxes still left (image frames, boxed code, fully ruled tables, cards, link tips).
 2. **Rim notes**: `Note` (numbered), `Gloss` (margin summary), `Source`, `Seen` (link preview + backlinks) on the rims.
 3. **Words that explain**: `Term` (definition on the rim), `Aside` (label in the gutter, no box), `Pull`, `Opener`.
 4. **Figures that answer the text**: `Look` (numbered spots tied to phrases), `Blink` (before/after by blinking), `Dial` (a live number), `Code` with rim notes, `Hold` (a figure held inside its section).
+
+### Readability, done (2026-12-02)
+
+Arun: "start rim note in separate session and start this readability in this chat". Rim notes are in their own session (branch `read-rim-notes`).
+
+Applied to every Read page (rail pages, notebook essays and the eye pages), scoped so the blog elsewhere keeps its look: the measure per era in em, set from each face's measured letter width (2013 went from 81 to 67–71 characters a line, 1970 on the eye page from 56 to about 63); one fluid body size; 1em paragraph gap; lists as body text with markers; a real h3; quotes in text colour; thin half-strength link underlines; the 1970 glow off body text; no frames on pictures, tinted inline code, tables with row lines only, generations and SVG marks without boxes, the draft note without its fill; labels at 12 px (13 in 1970); the eye column widened to 48rem so the measure decides. A link's hidden hover card made one table scroll both ways; it is hidden inside tables until previews move to the rims.
+
+Left for later: the /making hub's cards, era-change transitions on every paragraph (research §5 #15), old-style figures in 1991.
 
 ## Rules this must keep
 
@@ -265,3 +273,4 @@ Proposed order (each a round with options, one screen before roll-out):
 | 2026-12-02 | Round 5: "Inside the loader eye" lesson (draft, prototype only); Steps keeps the text above and below, blurred by distance; focus pull replaces the blink between sections | Arun's brief | pending user |
 | 2026-12-02 | Roll-out batch 1: four making pages on the eye (real code in `src/components/read/eye/`); rims draggable; the lesson is `/making/inside-the-loader-eye`, the real loader-eye page kept | Arun: "apply this in the codebase and add draggable"; making first, keep both | user, 2026-12-02 |
 | 2026-12-02 | Default on real pages: Read + Page (the prototype defaulted to Listen) | A real page opens still; nothing plays or moves until asked | self |
+| 2026-12-02 | Readability fixes on every Read page (measure per era, body size, lists, h3, glow, boxes, label floor) | Arun: "start this readability in this chat" | user, 2026-12-02 |

@@ -30,6 +30,17 @@ Read is everything on kiruk.in written to be read. It is a small library: **shel
 - **Changing the wheel's look**: in `/lab/wheel` (seeded generator, Save writes `look.json`), not by prompting variants. The user's standing asks for the wheel: rounded pictures and words set on circles; summaries left-aligned; page names on the rim stay along their radius.
 - **Hierarchy is five type sizes**: kicker/label/fact (small caps, accent or muted), row title, shelf title, lead title, page title. Numbers and labels take the accent; summaries are muted; titles take the text colour.
 
+## Reading type (2026-12-02; numbers in `docs/READ_MDX_RESEARCH.md`)
+
+The blog's MDX elements carry `mdx-*` classes (`mdx-p`, `mdx-list`, `mdx-li`, `mdx-h3`, `mdx-quote`, `mdx-a`, `mdx-code`, `mdx-pre`, `mdx-img`, `mdx-table`); their reading look is set in `read.css` under `:is(.read-main, .read-article)`, so the blog elsewhere keeps its own. Never put an inline `style` on those elements again: it outranks the reading rules.
+
+- **Measure in em, per era, about 68 characters** (`--read-measure` on the surface; 1970's mono 63). Measured from each face's real average letter width, not guessed: 29em default, 1970 38em, 1991 26.5em, 1995 31em, 1997/2003 33.5em, 2026 29.5em. A new era or face gets measured the same way before it ships.
+- **Body** `--read-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem)` (17 px phone, 20 px wide); `--read-leading` 1.6 (1970 1.7, 1991 1.55); 1em between paragraphs; `text-wrap: pretty`; hyphens on phones except 1970.
+- **Lists are body text**: same size, colour and leading, with markers (muted). **h3** differs from body by face, size and weight.
+- **1970 glow belongs to display type**: body, lists, captions and tables carry a 2 px trace only (the green is ~15:1 already; the glow only blurs).
+- **Labels floor at 12 px** (13 px in 1970).
+- **Still boxes to remove**: `.mk-card` and `.mk-hub__start` on the /making hub, and the floating `.mk-ref__tip` (moving to the rims).
+
 ## The rules (each one was learned by getting it wrong)
 
 1. **Ordinary blog style.** Reading pages use the notebook's reading surface and the blog's element set. No visual metaphors: no film strips, paper, grease pencil, scribble, printouts or bespoke terminal skins. *Why:* three look rounds were rejected for this; the user wants "the ordinary blog style with dark and light theme based on the era".

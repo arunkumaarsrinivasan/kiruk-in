@@ -19,7 +19,8 @@
 
 /* ---------- what every direction shares ---------- */
 
-[data-rr] .rr-body > div > * { max-width: 46rem; }
+/* a ceiling only: the reading type (read.css) sets the measure inside it */
+:where([data-rr] .rr-body > div) > * { max-width: 46rem; }
 
 [data-rr] a { text-underline-offset: 0.2em; text-decoration-thickness: 0.09em; }
 [data-rr] a:focus-visible,
@@ -60,7 +61,7 @@
 .rm-item[data-kind="sec"] .rm-name { font-size: 0.8rem; max-width: 12.5rem; }
 .rm-item[data-near] .rm-name { color: var(--text-main); }
 .rm-item[data-near] .rm-tick { background: var(--rr-accent); opacity: 1; }
-.rm-shelf { position: absolute; left: 0; top: 50%; transform-origin: 0 0; white-space: nowrap; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--rr-accent); translate: -50% 0; }
+.rm-shelf { position: absolute; left: 0; top: 50%; transform-origin: 0 0; white-space: nowrap; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rr-accent); translate: -50% 0; }
 @media (hover: hover) and (pointer: fine) {
   .rm-item > a:hover { color: var(--text-main); }
   .rm-item > a:hover .rm-name { color: var(--rr-accent); }
@@ -121,8 +122,9 @@
 
 
 .gl { padding: 2.5rem clamp(1.25rem, 3vw, 2.5rem) calc(var(--rr-lid) + 6rem); }
-.gl-col { min-width: 0; max-width: 42rem; margin: 0 auto; }
-.gl-col .rr-body > div > * { max-width: 42rem; }
+/* wide enough for the widest era's measure (1970's 38em); the text inside sets its own line length */
+.gl-col { min-width: 0; max-width: 48rem; margin: 0 auto; }
+:where(.gl-col .rr-body > div) > * { max-width: 48rem; }
 
 /* the eye: a band between the lids that the two rims are drawn in */
 .gl-eye {
@@ -165,7 +167,7 @@
 .gl-arc--r .gl-tick { margin-left: -7px; }
 .gl-name { display: block; max-width: min(17rem, var(--gl-room, 11rem)); overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; line-height: 1.5; }
 .gl-arc--l .gl-name { text-align: end; }
-.gl-name small { display: block; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rr-accent); }
+.gl-name small { display: block; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rr-accent); }
 .gl-n { margin-right: 0.45rem; font-variant-numeric: tabular-nums; color: var(--rr-accent); }
 .gl-arc li[data-kind="here"] .gl-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
 .gl-arc li[data-kind="here"] .gl-tick { width: 24px; height: 2px; background: var(--text-main); opacity: 1; }

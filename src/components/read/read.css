@@ -50,7 +50,7 @@
 .read-kicker,
 .read-label {
   margin: 0;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.16em;
@@ -379,9 +379,8 @@
 .read-draft {
   margin: 1.25rem 0 0;
   max-width: 46rem;
-  padding: 0.6rem 0.9rem;
+  padding: 0.1rem 0 0.1rem 0.9rem;
   border-left: 2px solid var(--read-accent);
-  background: color-mix(in oklch, var(--read-accent) 10%, transparent);
   font-size: 0.9rem;
   line-height: 1.45;
   color: var(--text-main);
@@ -443,3 +442,95 @@
 [data-read-cursor] input[type="search"],
 [data-read-cursor] input[type="text"],
 [data-read-cursor] textarea { cursor: text; }
+
+/* ---------- reading type (docs/READ_MDX_RESEARCH.md §3 and §5, 2026-12-02) ----------
+ * Every Read body is inside .read-main (the rail's pages, notebook essays included) or
+ * .read-article (making, work in words, and the eye pages).
+ * The blog's MDX elements carry mdx-* class names; their look for reading is set here,
+ * so the blog's elements elsewhere keep theirs.
+ */
+
+/* The measure is set in em per era, not one width for all: the same 46rem gave 56 characters
+   a line in 1970's mono and 81 in 2013's Helvetica. Each value below is about 68 characters,
+   from the face's measured average letter width (2026-12-02); 1970's mono aims lower, at 63. */
+.era-blog-surface { --read-measure: 29em; --read-leading: 1.6; --read-size: clamp(1.0625rem, 0.95rem + 0.45vw, 1.25rem); }
+.era-blog-surface[data-era-surface="1970"] { --read-measure: 38em; --read-leading: 1.7; }
+.era-blog-surface[data-era-surface="1991"] { --read-measure: 26.5em; --read-leading: 1.55; }
+.era-blog-surface[data-era-surface="1995"] { --read-measure: 31em; }
+.era-blog-surface[data-era-surface="1997"],
+.era-blog-surface[data-era-surface="2003"] { --read-measure: 33.5em; }
+.era-blog-surface[data-era-surface="2026"] { --read-measure: 29.5em; }
+
+/* body: one fluid size (17 px on a phone, 20 px from about 1150 px), a 1em paragraph gap, no one-word last lines */
+:is(.read-main, .read-article) .mdx-p {
+  max-width: var(--read-measure);
+  margin-block: 1em;
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  text-wrap: pretty;
+}
+
+/* lists are body text: the same size, colour and leading, with markers */
+:is(.read-main, .read-article) .mdx-list {
+  max-width: var(--read-measure);
+  margin-block: 1em;
+  padding-left: 1.25em;
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  list-style: disc;
+}
+:is(.read-main, .read-article) ol.mdx-list { list-style: decimal; margin-left: 0; }
+:is(.read-main, .read-article) .mdx-list > li + li { margin-top: 0.4em; }
+:is(.read-main, .read-article) .mdx-li { color: var(--text-main); line-height: inherit; text-wrap: pretty; }
+:is(.read-main, .read-article) .mdx-li::marker { color: var(--text-muted); }
+:is(.read-main, .read-article) .mdx-li > .mdx-p { margin-block: 0.4em; font-size: inherit; }
+
+/* h3 differs from body by face, size and weight, and belongs to what follows it */
+:is(.read-main, .read-article) .mdx-h3 {
+  max-width: var(--read-measure);
+  margin: 2.2em 0 0.45em;
+  font-family: var(--font-heading);
+  font-size: calc(1.375rem * var(--read-display, 1));
+  font-weight: 600;
+  line-height: 1.2;
+}
+[data-era-surface="1970"] :is(.read-main, .read-article) .mdx-h3 { font-weight: 400; letter-spacing: 0.01em; }
+
+/* a quote is content, not a footnote: text colour, one hairline; italic only where the face has a real italic */
+:is(.read-main, .read-article) .mdx-quote {
+  max-width: var(--read-measure);
+  border-left-color: color-mix(in oklch, var(--text-main) 22%, transparent);
+  color: var(--text-main);
+  font-size: var(--read-size);
+  line-height: var(--read-leading);
+  text-wrap: pretty;
+}
+[data-era-surface="1970"] :is(.read-main, .read-article) .mdx-quote { font-style: normal; }
+
+/* links: thin, offset, half-strength until the pointer is on them (lesson cues keep the dotted line) */
+:is(.read-main, .read-article) .mdx-a { text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: color-mix(in oklch, currentColor 45%, transparent); }
+:is(.read-main, .read-article) .mdx-a:hover { text-decoration-color: currentColor; opacity: 1; }
+
+/* no boxes (read-directory rule 2): pictures sit on the page; code is tinted, not framed; tables keep only their row lines */
+:is(.read-main, .read-article) .mdx-img { border: 0; padding: 0; background: none; }
+:is(.read-main, .read-article) .mdx-code { border: 0; padding: 0 0.2em; background: color-mix(in oklch, var(--text-main) 9%, transparent); }
+:is(.read-main, .read-article) .mdx-pre { border: 0; border-left: 1px solid color-mix(in oklch, var(--text-main) 22%, transparent); }
+:is(.read-main, .read-article) .mdx-table th,
+:is(.read-main, .read-article) .mdx-table td { border-width: 0 0 1px; border-color: color-mix(in oklch, var(--text-main) 16%, transparent); padding-inline: 0 1rem; }
+:is(.read-main, .read-article) .mdx-table th { border-bottom-color: color-mix(in oklch, var(--text-main) 40%, transparent); }
+/* a link's hover card inside a table cell made the table scroll both ways; link previews are moving to the rims */
+:is(.read-main, .read-article) .mdx-table .mk-ref__tip { display: none; }
+
+/* 1970: the green is already about 15:1 on black; the glow belongs to display type. On body text it only blurs. */
+[data-era-surface="1970"] :is(.read-main, .read-article) :is(.mdx-p, .mdx-li, .mdx-quote, .mk-cap, figcaption, .mdx-table, .mk-spec) { text-shadow: 0 0 2px rgba(0, 255, 65, 0.18); }
+/* light text on a dark page reads heavy with subpixel smoothing */
+.era-blog-surface:is([data-era-surface="1970"], [data-era-surface="1997"], [data-era-surface="2009"]) :is(.read-main, .read-article) { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* the smallest text a reader must read is 12 px; 13 px in 1970, whose caps sit in a mono face with glow */
+[data-era-surface="1970"] :is(.read-kicker, .read-label, .mk-label) { font-size: 0.8125rem; }
+
+/* a phone's narrow measure needs hyphens to keep the edge even; not in mono, where breaks show */
+@media (max-width: 40rem) {
+  :is(.read-main, .read-article) .mdx-p { hyphens: auto; }
+  [data-era-surface="1970"] :is(.read-main, .read-article) .mdx-p { hyphens: manual; }
+}

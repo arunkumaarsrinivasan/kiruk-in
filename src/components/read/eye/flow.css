@@ -31,7 +31,7 @@
 .fl[data-kind="pupil"] .fl-box { background: color-mix(in oklch, var(--text-main) calc(var(--fl-light, 0) * 13%), transparent); cursor: ew-resize; }
 .fl-pupil { fill: var(--bg-main); stroke: var(--rr-accent); stroke-width: 2; }
 .fl-scale b { min-width: 3.6em; text-align: end; font-variant-numeric: tabular-nums; color: var(--rr-accent); }
-.fl-scale { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+.fl-scale { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
 .fl-scale i { flex: 1; height: 2px; background: var(--rr-accent); transform-origin: 0 50%; box-shadow: 0 0 0 100vmax transparent; outline: 1px solid var(--rr-rule); outline-offset: 2px; }
 
 /* the lids */

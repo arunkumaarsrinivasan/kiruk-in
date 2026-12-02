@@ -155,7 +155,7 @@ pre[data-fx-reveal] { animation: fx-reveal 2800ms steps(13, end) both; }
   mask-image: radial-gradient(ellipse 60% 46% at 50% var(--fx-y, 50%), #000 30%, transparent 100%);
   animation: fx-in 420ms ease-out both;
 }
-.fx-measure i { position: absolute; top: var(--fx-y, 50%); font-style: normal; color: var(--rr-accent); font-size: 0.72rem; line-height: 1.2; }
+.fx-measure i { position: absolute; top: var(--fx-y, 50%); font-style: normal; color: var(--rr-accent); font-size: 0.75rem; line-height: 1.2; }
 .fx-measure b { font-weight: 600; white-space: nowrap; }
 .fx-centre { width: 74px; border-top: 1px dashed var(--rr-accent); animation: fx-in 300ms ease-out both; }
 .fx-centre[data-side="l"] { left: var(--fx-l); }
