@@ -45,6 +45,20 @@ export interface VaultManifest {
   /** File name of the encrypted metadata blob. */
   meta: string;
   grants: VaultGrant[];
+  /** The atlas's shape without its words, so the locked canvas can draw blank frames. */
+  skeleton?: VaultSkeleton;
+}
+
+/**
+ * Public, before unlock: how many frames each cluster holds, its kind of
+ * cell, where it sits in the overview sprite, and which clusters link. The
+ * ids are anonymous (c1, c2…) and there are no labels, notes or pictures.
+ */
+export interface VaultSkeleton {
+  colors: Record<string, string>;
+  anchors: Record<string, [number, number]>;
+  clusters: { id: string; group: string; cell: "screen" | "sketch" | "mark" | "sheet" | "phone"; n: number; sprite: [number, number, number] }[];
+  links: [string, string][];
 }
 
 export interface VaultImage {
