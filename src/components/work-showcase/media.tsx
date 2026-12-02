@@ -1,6 +1,8 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { SB_ATLAS, SB_ATLAS_CHAPTERS } from "@/data/square-bridge-atlas";
 import { SB_SKETCHES, type SketchPage } from "@/data/square-bridge-media";
+import { Atlas } from "./atlas/Atlas";
 import "./media.css";
 
 /*
@@ -10,6 +12,7 @@ import "./media.css";
  *
  *   <Part title="The problem">A paragraph or two.</Part>
  *   <Wall label="Process" of="square-bridge" note="…"> <Clip …>caption</Clip> </Wall>
+ *   <FileAtlas of="square-bridge" />   a whole design file as clusters of tiles
  */
 
 /** A titled stretch of prose between the pictures. */
@@ -60,4 +63,19 @@ export function Wall({ label = "Process", of, note, children }: { label?: string
       ) : null}
     </section>
   );
+}
+
+const ATLASES = {
+  "square-bridge": {
+    data: SB_ATLAS,
+    chapters: SB_ATLAS_CHAPTERS,
+    label: "The Square Bridge Figma file, every frame on its reference page",
+    summary: "Every frame on the file's reference page, from notebook sketches to the three products. Choose a cluster to go in.",
+  },
+} as const;
+
+/** A project's whole design file as an atlas of tiles (atlas/Atlas.tsx). */
+export function FileAtlas({ of }: { of: keyof typeof ATLASES }) {
+  const atlas = ATLASES[of];
+  return atlas ? <Atlas data={atlas.data} chapters={atlas.chapters} label={atlas.label} summary={atlas.summary} /> : null;
 }
