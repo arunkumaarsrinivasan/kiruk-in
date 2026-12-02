@@ -2,6 +2,7 @@ import "server-only";
 import { cleanNotebookMdx } from "@/lib/notebook/agent-markdown";
 import { SITE_URL } from "@/lib/site";
 import { KIND_LABEL, getLineage, making, type MakingEntry } from "./index";
+import { getSeenFrom } from "./seen";
 
 /**
  * A making-of entry as plain markdown, for answer engines and for pasting into
@@ -16,6 +17,15 @@ const abs = (href: string) => (href.startsWith("/") ? `${SITE_URL}${href}` : hre
 /** Turn the making-of's own MDX blocks into markdown; the notebook cleaner does the rest. */
 function blocksToMarkdown(body: string): string {
   let s = body.replace(/\r\n/g, "\n");
+
+  // a rim note becomes a footnote; a gloss, a bold run-in at the start of its paragraph
+  const notes: string[] = [];
+  s = s.replace(/<Note>([\s\S]*?)<\/Note>/g, (_m, inner: string) => {
+    notes.push(inner.replace(/\s+/g, " ").trim());
+    return `[^${notes.length}]`;
+  });
+  s = s.replace(/<Gloss>([\s\S]*?)<\/Gloss>\s*/g, (_m, inner: string) => `**${inner.trim().replace(/[.:]?$/, ".")}** `);
+  if (notes.length) s += `\n\n${notes.map((n, i) => `[^${i + 1}]: ${n}`).join("\n\n")}\n`;
 
   s = s.replace(/<Figure\b([^>]*)>([\s\S]*?)<\/Figure>/g, (_m, attrs: string, inner: string) => {
     const src = attr(attrs, "src");
@@ -69,6 +79,11 @@ export function buildMakingMarkdown(entry: MakingEntry): string {
     for (const g of groups) {
       lines.push(`### ${g.label}`, "", ...g.nodes.map((n) => `- [${n.title}](${SITE_URL}${n.href}) (${n.kindLabel}, ${n.made}): ${n.tldr}`), "");
     }
+  }
+
+  const seen = getSeenFrom(entry.slug);
+  if (seen.length) {
+    lines.push("## Seen from", "", ...seen.map((n) => `- [${n.title}](${SITE_URL}${n.href}): "${n.sentence}"`), "");
   }
 
   if (fm.sources.length) {

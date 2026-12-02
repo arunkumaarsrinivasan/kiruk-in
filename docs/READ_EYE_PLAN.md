@@ -219,6 +219,19 @@ Proposed order (each a round with options, one screen before roll-out):
 3. **Words that explain**: `Term` (definition on the rim), `Aside` (label in the gutter, no box), `Pull`, `Opener`.
 4. **Figures that answer the text**: `Look` (numbered spots tied to phrases), `Blink` (before/after by blinking), `Dial` (a live number), `Code` with rim notes, `Hold` (a figure held inside its section).
 
+### Step 2 built (2026-12-02): rim notes, link previews on the rim, "Seen from"
+
+On `/making/page-is-the-light` (two notes, two glosses, a link in the text), and for every page on the eye:
+
+- `<Note>` (numbered) and `<Gloss>` (a few words beside a paragraph), written inline in the MDX (`Note.tsx`). Notes on the right, glosses on the left, each at its line's height. Read: at rest at 72%, full on hover/focus of the mark. Scroll: full while the line is on the reading line. Listen: skipped (`data-rr-skip`, in the lesson and in `narrate.py`), so word timings do not move.
+- Links to other Read pages show their preview on the right at the link's height instead of the floating box. On phones a first tap shows it under the paragraph, a second follows.
+- "Seen from" at the foot of eye pages: each making entry whose words link here, with its sentence (`seen.ts`); also in `agent.md`.
+- Rim names give way under a note; overlapping notes stack; a note never crosses the circle.
+- Agent markdown: notes become footnotes, glosses bold run-ins.
+- **Open, on a picker beside the lid control** (dev, or `?pick`): notes "on the rim" (following the curve, outside the circle) or "by the text" (2 rem from the column, crossing the rim at 1440); mark as digits or an accent dot.
+
+Checked: 1970 and 2013 at 1440 and 375; Scroll mode strength; phone tap for notes and links; agent markdown; word count of a paragraph with notes unchanged. Not checked: JS switched off in a browser (the server HTML and the CSS fallback are in place), Listen with a recorded take on a page with notes (none has one yet), wider than 1440.
+
 ## Rules this must keep
 
 - Calm: nothing moves unless the reader caused it. Narration never starts by itself. Reduced motion: no dimming transitions, no smooth scroll, the lit word still moves.
@@ -247,6 +260,7 @@ Proposed order (each a round with options, one screen before roll-out):
 | 2026-12-02 | Phonon and the mild voices kept; Spencer narrates the whole loader-eye page | Arun: "use the phonon model, use that previous one" | user, 2026-12-02 |
 | 2026-12-02 | Spencer picked for the whole page | Mildest description in the set ("slow, patient"); a one-line change to narrate another | self |
 | 2026-12-02 | Word times for Phonon takes are exact per sentence and estimated inside it | Phonon returns no timings | self |
+| 2026-12-02 | Rim notes built with two open options (rim or by the text; digit or dot) on a picker; glosses go on the left rim, notes on the right | Research §4; brief from the readability session | pending user |
 | 2026-12-02 | The lesson speaks with the browser's speech synthesis, or paces silently at ~175 words a minute | No recording exists yet; this is to judge the lit word, the scroll and the rims, not the voice | self |
 | 2026-12-02 | Spencer is Read's voice | Arun: "keep spencer" | user, 2026-12-02 |
 | 2026-12-02 | Phase 4 built in the Lesson view: a score of 54 word cues on the loader-eye page, figures that play themselves, live phrases a click sets off | Arun: "not just like a dictation app … the design that speaks for its words … animated with that effects" | pending user |

@@ -5,10 +5,12 @@ import { LineageMap } from "@/components/making/LineageMap";
 import { MakingSurface } from "@/components/making/MakingSurface";
 import { MAKING_MDX } from "@/components/making/mdx";
 import { EYE_PAGES, EyeSurface } from "@/components/read/eye/EyeSurface";
+import { Seen } from "@/components/read/eye/Seen";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
 import { KIND_LABEL, MAKING_PATH, getLineage, getLineageEdges, getMakingEntries, getMakingEntry, getMakingNode, getTrail, making } from "@/lib/content/making";
 import { JsonLd } from "@/components/seo/DocPage";
 import { IDENTITY, PERSON_ID } from "@/lib/identity";
+import { getSeenFrom } from "@/lib/content/making/seen";
 import { readRail, sectionsOf } from "@/lib/content/read/rail";
 import { SHARE_IMAGE, SITE_URL } from "@/lib/site";
 
@@ -122,6 +124,9 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
           </ul>
         </section>
       ) : null}
+
+      {/* the pages whose words link here, on the pages read inside the eye so far */}
+      {EYE_PAGES.has(entry.slug) ? <Seen from={getSeenFrom(entry.slug)} /> : null}
 
       {here && groups.length ? (
         <section className="mk-section mk-wide" aria-labelledby="mk-lineage-h">
