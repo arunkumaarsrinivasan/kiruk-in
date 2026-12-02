@@ -16,6 +16,16 @@ Nothing is stored for any of this. Each step is a token signed with `VAULT_SECRE
 
 A password is the second way in, for someone Arun gives one to directly (`vault:grant`). The visitor presses "I have a password".
 
+### What it looks like
+
+Every step is the same small node graph on the atlas's pale, dotted ground, so the vault reads like the Square Bridge atlas it sits beside:
+
+- **Locked:** a **You** node (the request form) wired to an **Arun** node, wired to the file itself. The file is the set's atlas drawn as blank frames in its real shape: the right number of frames per cluster, the real links, no names and no pictures. After asking, the wire to Arun marches and his mark pulses.
+- **Review (Arun):** the person who asked, wired to **You** (7 / 30 / 90 days, Approve, Decline), wired to the file drawn with its real screens, so he sees what they would see. Approving turns both wires solid.
+- **Open:** the atlas to explore (Canvas) or the grouped pictures (List).
+
+The board stacks top to bottom when the vault's own width is under 860 px (a phone, or a reading column).
+
 ## Where things live
 
 | What | Where | In git |
@@ -136,7 +146,7 @@ Unlocked: the pictures in three groups, each opening in a large view with its cr
 
 ## What is public
 
-Anyone can download `manifest.json` and the `.bin` files. The manifest holds the set id, the item count, the KDF settings, the metadata blob's name and one wrapped key per grant. File names, sizes and the number of grants are visible. Titles, captions, picture dimensions and the pictures are not.
+Anyone can download `manifest.json` and the `.bin` files. The manifest holds the set id, the item count, the KDF settings, the metadata blob's name, one wrapped key per grant, and the atlas's `skeleton`: per cluster an anonymous id (c1, c2…), its group, cell kind, frame count and sprite place, plus the links between clusters. That is the shape the locked board draws. It has no labels, notes or pictures. File names, sizes and the number of grants are visible. Titles, captions, picture dimensions and the pictures are not.
 
 The 1970 tube and `agent.md` say that a locked set exists and where to ask. Link previews and the tube's pictures tab use public material only.
 
@@ -149,6 +159,8 @@ The 1970 tube and `agent.md` say that a locked set exists and where to ask. Link
 - **Unlocking is not revocable.** Someone who opened the gallery can screenshot or save what they saw. A tab that is already unlocked stays unlocked until it is closed, even after a revoke.
 - **Revoke stops future opens on the current deploy, nothing more.** The revoked person's wrapped key is still in any older copy of the manifest: a previous deployment's URL, a cached copy, git history if the manifest was committed. With that copy and their password they can still decrypt blobs sealed under the same key. A real cut-off is `vault:reseal`, deployed.
 - **Reseal does not reach back either.** Old blobs that were public stay decryptable by anyone who held a password then. Reseal protects what is published from now on.
+- **The review link shows the set.** `/api/vault/review-key` gives the content key to whoever holds a valid request token, so the review page can draw the real screens. Only Arun's inbox gets that token, and it can already approve the request.
+- **Local tests use the live secret.** The dev server signs with `work-private\.vault-secret`, the same secret `vault:env` printed for the host. A link approved on localhost opens the live site too. Revoke test links with `vault:revoke -- --link <id>`.
 - **No log.** Nothing records who opened the gallery or when. Requests are rate-limited by Arcjet when it is configured; password attempts are not limited.
 - **Shared computers.** The key sits in the tab's `sessionStorage` until Lock or the tab closes.
 

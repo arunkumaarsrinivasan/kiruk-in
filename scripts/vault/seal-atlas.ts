@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import type { VaultAtlasIndex } from "../../src/lib/vault/format";
+import type { VaultAtlasIndex, VaultSkeleton } from "../../src/lib/vault/format";
 
 /**
  * A set may hold an atlas: the same work drawn as clusters of tiles
@@ -36,4 +36,19 @@ export function sealAtlas(dir: string, put: (plain: Buffer) => string): { index:
   for (const path of walk(dir).sort()) files[relative(dir, path).split(sep).join("/")] = put(readFileSync(path));
   const index: VaultAtlasIndex = { ...described, files };
   return { index: put(Buffer.from(JSON.stringify(index), "utf8")), files: Object.keys(files).length };
+}
+
+/**
+ * The atlas's public shape: frame counts, cell kinds, sprite places and links,
+ * with every cluster renamed c1, c2… and no labels, notes or files.
+ */
+export function skeletonOf(dir: string): VaultSkeleton {
+  const { data } = JSON.parse(readFileSync(join(dir, "atlas.json"), "utf8")) as Omit<VaultAtlasIndex, "files">;
+  const anon = new Map(data.clusters.map((c, i) => [c.id, `c${i + 1}`]));
+  return {
+    colors: data.colors,
+    anchors: data.anchors,
+    clusters: data.clusters.map((c) => ({ id: anon.get(c.id)!, group: c.group, cell: c.cell, n: c.tiles.length, sprite: c.sprite })),
+    links: data.links.filter(([a, b]) => anon.has(a) && anon.has(b)).map(([a, b]) => [anon.get(a)!, anon.get(b)!]),
+  };
 }
