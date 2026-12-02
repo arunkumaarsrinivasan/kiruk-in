@@ -238,6 +238,19 @@ Shared by every direction: the flat edge of the half dial is the bottom of the p
 
 Round 2 is kept in the picker as the baseline.
 
+## Lineage as a whole eyeball (round 4, 2026-12-02)
+
+Arun, looking at an entry page inside the Read rework's eye layout: "instead of semi circle now we can have full eye ball shape and enhance the view and design from here". The Read rework branch (`claude/read-rework-678b73`) was merged into this branch with his OK so the map can be judged on the real eye page.
+
+The prototype now runs in place on `/making` and every `/making/<slug>` page, dev only, behind a picker at the top (fenced `proto:lineage-eyeball` in `src/app/making/page.tsx` and `src/app/making/[slug]/page.tsx`; production still renders `LineageMap`). The dial is a full circle sized to what is seen between the lids, with a round pupil that holds the focused entry's picture and words. Entries run clockwise from twelve, grouped by kind.
+
+- **Today**: the current card map, unchanged, for comparison.
+- **Orbits**: still dial; every link drops to its own ring and runs along it the short way round; lanes packed so no two share a stretch; fisheye when crowded.
+- **Bezel**: the whole ring turns past an index at twelve (drag, arrows, crown buttons, sideways scroll); one watch hand per link, shaped by link type; at more than 48 entries the ring becomes a tape and off-dial links show as a count.
+- **Fibres**: the iris itself, with faint radial stroma; links are bundled strands through each kind's hub near the pupil; pointing at an entry lifts its strands out and the pupil opens by how many it has.
+
+`?dial=1..4` picks the direction and `?n=60|200` adds made-up entries for the scale test.
+
 ## Close & retro
 
 - Done-criteria: —

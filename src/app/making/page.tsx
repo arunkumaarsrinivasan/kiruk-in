@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LineageMap } from "@/components/making/LineageMap";
+// proto:lineage-eyeball
+import { EyeballProto } from "@/proto/lineage-nerves/eyeball/EyeballProto";
+import { protoGraph } from "@/proto/lineage-nerves/eyeball/graph";
+// /proto:lineage-eyeball
 import { MakingSurface } from "@/components/making/MakingSurface";
 import { JsonLd } from "@/components/seo/DocPage";
 import { MAKING_PATH, getKindGroups, getMakingGraph } from "@/lib/content/making";
@@ -66,7 +70,13 @@ export default function MakingHubPage() {
         </Link>
       </header>
       <div className="mk-wide">
-        <LineageMap groups={groups} edges={edges} />
+        {/* proto:lineage-eyeball — dev-only picker for the lineage map; revert when a direction is picked */}
+        {process.env.NODE_ENV !== "production" ? (
+          <EyeballProto {...protoGraph()} today={<LineageMap groups={groups} edges={edges} />} />
+        ) : (
+          <LineageMap groups={groups} edges={edges} />
+        )}
+        {/* /proto:lineage-eyeball */}
       </div>
       <p className="mt-12">
         <Link href="/notebook" className="mk-back">

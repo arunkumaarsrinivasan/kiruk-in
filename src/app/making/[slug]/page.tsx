@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LineageMap } from "@/components/making/LineageMap";
+// proto:lineage-eyeball
+import { EyeballProto } from "@/proto/lineage-nerves/eyeball/EyeballProto";
+import { protoGraph } from "@/proto/lineage-nerves/eyeball/graph";
+// /proto:lineage-eyeball
 import { MAKING_MDX } from "@/components/making/mdx";
 import { EyeSurface } from "@/components/read/eye/EyeSurface";
 import { renderMdx, type MdxComponentScope } from "@/lib/content";
@@ -127,7 +131,13 @@ export default async function MakingEntryPage({ params }: { params: Params }) {
           <h2 id="mk-lineage-h" className="mk-label">
             Lineage
           </h2>
-          <LineageMap groups={groups} here={here} edges={edges} />
+          {/* proto:lineage-eyeball — dev-only picker for the lineage map; revert when a direction is picked */}
+          {process.env.NODE_ENV !== "production" ? (
+            <EyeballProto {...protoGraph()} here={entry.slug} today={<LineageMap groups={groups} here={here} edges={edges} />} />
+          ) : (
+            <LineageMap groups={groups} here={here} edges={edges} />
+          )}
+          {/* /proto:lineage-eyeball */}
         </section>
       ) : null}
 
