@@ -105,7 +105,7 @@ export interface GroupArc {
   b: number;
 }
 
-export function Chrome({ g, ticks, groups, irisLines = false }: { g: Geo; ticks: Tick[]; groups: GroupArc[]; irisLines?: boolean }) {
+export function Chrome({ g, ticks, groups, irisLines = false, bars = true, litGroup }: { g: Geo; ticks: Tick[]; groups: GroupArc[]; irisLines?: boolean; bars?: boolean; litGroup?: string }) {
   const ring: ReactNode[] = [];
   const step = g.phone ? 3 : 2;
   for (let d = 0; d < 360; d += step) {
@@ -136,10 +136,10 @@ export function Chrome({ g, ticks, groups, irisLines = false }: { g: Geo; ticks:
             const b = Math.max(gr.b + 0.6 * DEG, gr.a + 24 * DEG);
             return (
               <g key={gr.id}>
-                <path d={arc(g, g.r0 - 3, gr.a - 0.6 * DEG, gr.b + 0.6 * DEG)} className="eb-bracket" />
+                <path d={arc(g, g.r0 - 3, gr.a - 0.6 * DEG, gr.b + 0.6 * DEG)} className={`eb-bracket${gr.id === litGroup ? " is-lit" : ""}`} />
                 {/* names read upright: clockwise above the middle, anticlockwise below it */}
                 <path id={gr.id} d={lower ? arc(g, g.rText + 1, b, a) : arc(g, g.rText - 8, a, b)} fill="none" />
-                <text className="eb-group">
+                <text className={`eb-group${gr.id === litGroup ? " is-lit" : ""}`}>
                   <textPath href={`#${gr.id}`} startOffset={lower ? "100%" : "0"} textAnchor={lower ? "end" : "start"}>
                     {gr.label}
                   </textPath>
@@ -151,7 +151,7 @@ export function Chrome({ g, ticks, groups, irisLines = false }: { g: Geo; ticks:
       {ticks.map((t) => (
         <g key={t.slug} className={`eb-tick${t.lit ? " is-lit" : ""}${t.focus ? " is-focus" : ""}`}>
           <path d={radial(g, t.th, t.groupStart ? g.r0 - 4 : g.r0, g.r1 + (t.groupStart ? 4 : 0))} className={t.groupStart ? "eb-tick__line eb-tick__line--major" : "eb-tick__line"} />
-          {t.degree
+          {bars && t.degree
             ? Array.from({ length: t.degree }, (_, k) => {
                 const th = t.th + (k - (t.degree - 1) / 2) * (g.phone ? 0.6 : 0.36) * DEG;
                 return <path key={k} d={radial(g, th, g.rf + 6, g.rf + 6 + Math.min(hair, 2 + t.degree * 1.2) - (k % 2) * 1.5)} className="eb-bar" />;

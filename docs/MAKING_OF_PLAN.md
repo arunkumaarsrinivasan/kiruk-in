@@ -294,6 +294,15 @@ Arun: remove the previous/next links from under the dial, and turn the dial only
 - The dial is the last thing on the page. There is no extra scroll section. Scrolled to the end, the dial sits on the centre of the page's eye: a short page gets room below it, and a page with deep bottom padding lets the dial drop into that empty padding (measured: 486 px vs the eye's 485).
 - Only there, at the end, the wheel turns the dial instead of the page: down turns it forward, one entry per 70 px, settling on an entry 160 ms after the wheel stops. Up turns it back to this page, and past that the scroll goes back to the page. A pulsing "scroll to turn" cue sits at the reading line until the first turn. Clicking a tick from higher up the page scrolls to the end and turns to it.
 
+### Turning, round 8 (2026-12-03)
+
+Arun: the page's eye should react and realign with the dial and show "you are here" and where it leads; the dial was not directional; the kind names (principles, patterns, interfaces, dead ends) were hard to see; the links inside needed a clearer, intentional design; and the small hairlines outside and the heading lines looked like decoration.
+
+- **The rims answer.** `EyeRead` takes a small event, `eye:rim-focus` with `{ href }`: each rim that lists the page turns its name to the mark, and `{ href: null }` sends both home, as reading on already did. The dial sends it while it is held at the end of the page, so turning the dial turns the left rim to the same page, and the right rim's names for its links light.
+- **Turn to choose, point to trace.** Only turning (the wheel at the end, a click on a tick, arrow keys) changes the focus. Pointing at a title no longer moves the focus: it traces that one link (the rest dim) and lights its name.
+- **Direction.** Each link ends in an arrowhead at the entry that was made from the other: what fed this entry arrives at it, and where it leads leaves it. Relation tags say the same in words ("came from", "led to"…). This page has its own index, a small triangle outside the track, besides "you are here" on its title.
+- **Only what means something.** The hairline-per-link marks are gone. Links are drawn for the focus only, spread up to 16 px apart. Kind names are larger, set in ink and lit with their bracket when the focus is of that kind. The long ticks between kinds are heavier, as the dividers they are.
+
 ## Close & retro
 
 - Done-criteria: —

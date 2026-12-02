@@ -747,6 +747,24 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
     return out;
   }, [sections, linked, next]);
 
+  // A figure on the page can ask the rims to show a page (eye:rim-focus, { href }): each rim that
+  // lists it turns its name to the mark; { href: null } sends both rims home.
+  const bases = useRef({ l: 0, r: 0 });
+  useEffect(() => {
+    const on = (e: Event) => {
+      const href = (e as CustomEvent<{ href?: string | null }>).detail?.href;
+      if (!href) {
+        setBrowse((b) => (b.l || b.r ? { l: 0, r: 0 } : b));
+        return;
+      }
+      const l = left.find((x) => x.href === href);
+      const r = right.find((x) => x.href === href);
+      setBrowse((b) => ({ l: l ? l.s - bases.current.l : b.l, r: r ? r.s - bases.current.r : b.r }));
+    };
+    window.addEventListener("eye:rim-focus", on);
+    return () => window.removeEventListener("eye:rim-focus", on);
+  }, [left, right]);
+
   // every block knows its section (the text above the first heading is section -1, with the page's head)
   const step = spy.active;
   useEffect(() => {
@@ -855,6 +873,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   const secTo = spy.active >= 0 && spy.active + 1 < sections.length ? right[spy.active + 1].s : secAt + STEP;
   const baseR = secAt + (secTo - secAt) * (spy.active >= 0 ? spy.within : 0);
   const markR = baseR + browse.r;
+  bases.current = { l: baseL, r: baseR };
 
   // the pupil: the rims part when the eye is on something wider than the column of text
   const wide = view !== "globe" && focus ? focus.getBoundingClientRect().width > 700 || !SPOKEN.test(focus.tagName) : false;

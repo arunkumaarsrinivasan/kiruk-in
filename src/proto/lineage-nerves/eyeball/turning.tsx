@@ -22,7 +22,6 @@ import type { PEdge, PNode } from "../model";
 import { order, relSummary, relWord } from "../dial/data";
 import { useIntent } from "./concentric";
 import { Chrome, DEG, HiddenList, P, Pupil, RayLabel, clamp, f, geo, type GroupArc, type Tick } from "./kit";
-import { Threads } from "./orbits";
 
 const TAU = Math.PI * 2;
 const wrap = (d: number) => ((((d + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
@@ -200,7 +199,9 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
 
   const lineIdx = ((Math.round(k) % N) + N) % N;
   const lineSlug = ord.list[lineIdx]?.slug ?? null;
-  const focus = hover ?? lineSlug;
+  // Turning chooses the focus; pointing only traces (peeks at) one connection.
+  const focus = lineSlug;
+  const peek = hover && hover !== focus ? hover : null;
   const near = useMemo(() => {
     const s = new Set<string>();
     if (focus) for (const e of edges) if (e.from === focus || e.to === focus) s.add(e.from === focus ? e.to : e.from);
@@ -215,13 +216,20 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
     return `${sel(".gl-name")}{color:var(--accent-color)!important;opacity:1}${sel(".gl-tick")}{background:var(--accent-color);box-shadow:0 0 6px var(--accent-color)}`;
   }, [near, focus, nodes, pinned]);
 
+  // The page's eye answers: while the dial is held, its rims turn to the entry on the reading line.
+  const heldFocus = pinned ? focus : null;
+  useEffect(() => {
+    const href = heldFocus ? nodes.find((n) => n.slug === heldFocus)?.href : null;
+    window.dispatchEvent(new CustomEvent("eye:rim-focus", { detail: { href: href ?? null } }));
+  }, [heldFocus, nodes]);
+
   if (!view || !g) return <figure ref={ref} className="eb" style={{ minHeight: 560 }} />;
 
   const ths = base.map((t) => t + rot);
   const dist = (i: number) => Math.abs(wrap(ths[i]));
 
   // Orbits: every link faintly on a small map, the focus's links lit; a large map draws only the focus's.
-  const drawn = N <= 40 ? edges : edges.filter((e) => e.from === focus || e.to === focus);
+  const drawn = edges.filter((e) => e.from === focus || e.to === focus);
   const lanes = (() => {
     const items = drawn
       .map((e, i) => {
@@ -246,7 +254,7 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
   })();
   const rIn = g.rp + 26;
   const rOut = g.rf - 8;
-  const gap = lanes.T > 1 ? Math.min(N <= 40 ? 7 : 14, (rOut - rIn) / (lanes.T - 1)) : 0;
+  const gap = lanes.T > 1 ? Math.min(16, (rOut - rIn) / (lanes.T - 1)) : 0;
   const paths = drawn.map((e, j) => {
     const ta = ths[ord.index.get(e.to)!];
     const tb = ta + wrap(ths[ord.index.get(e.from)!] - ta);
@@ -258,7 +266,8 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
     return {
       e,
       key: `${e.from}>${e.to}>${e.rel}`,
-      lit: Boolean(focus && (e.from === focus || e.to === focus)),
+      lit: true,
+      peek: Boolean(peek && (e.from === peek || e.to === peek)),
       a1,
       b1,
       d: `M${f(a0[0])} ${f(a0[1])} L${f(a1[0])} ${f(a1[1])} A${f(r)} ${f(r)} 0 0 ${tb > ta ? 1 : 0} ${f(b1[0])} ${f(b1[1])} L${f(b0[0])} ${f(b0[1])}`,
@@ -292,6 +301,9 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
   };
 
   const fn = focus ? nodes.find((n) => n.slug === focus) : undefined;
+  const focusGroup = fn ? `ebt-${fn.kind}` : undefined;
+  const hereIdx = here ? ord.index.get(here) : undefined;
+  const hereTh = hereIdx !== undefined ? ths[hereIdx] : null;
   const rel = fn && here && fn.slug !== here ? relWord(edges, here, fn.slug) : undefined;
 
   /** Turn an entry to the reading line by scrolling the page the right amount. */
@@ -369,17 +381,25 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
       }}
     >
       <svg className="eb-svg" width={g.W} height={g.H} viewBox={`0 0 ${g.W} ${g.H}`} aria-hidden>
-        <Chrome g={g} ticks={ticks} groups={groupArcs} />
-        <g>
-          {paths.filter((q) => !q.lit).map((q) => (
-            <path key={q.key} d={q.d} className="eb-link" />
-          ))}
-          {paths.filter((q) => q.lit).map((q) => (
-            <g key={q.key} className={`eb-lit eb-rel--${q.e.rel}`}>
-              <path d={q.d} className="eb-link eb-link--lit" />
+        <defs>
+          {/* where a link leads: the arrow points at the entry that was made from the other */}
+          <marker id="et-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+            <path d="M0 0 L8 4 L0 8 Z" className="et-arrow" />
+          </marker>
+        </defs>
+        <Chrome g={g} ticks={ticks} groups={groupArcs} bars={false} litGroup={focusGroup} />
+        {hereTh !== null ? (
+          <path
+            d={`M${f(P(g, hereTh, g.r1 + 5)[0])} ${f(P(g, hereTh, g.r1 + 5)[1])} L${f(P(g, hereTh + 1.6 * DEG, g.r1 + 15)[0])} ${f(P(g, hereTh + 1.6 * DEG, g.r1 + 15)[1])} L${f(P(g, hereTh - 1.6 * DEG, g.r1 + 15)[0])} ${f(P(g, hereTh - 1.6 * DEG, g.r1 + 15)[1])} Z`}
+            className="et-here"
+          />
+        ) : null}
+        <g className={peek ? "et-links is-peeking" : "et-links"}>
+          {paths.map((q) => (
+            <g key={q.key} className={`eb-lit eb-rel--${q.e.rel}${q.peek ? " is-peek" : ""}`}>
+              <path d={q.d} className="eb-link eb-link--lit" markerEnd="url(#et-arrow)" />
               <path d={q.d} pathLength={1} className="eb-pulse" />
               <circle cx={q.a1[0]} cy={q.a1[1]} r={2.2} className="eb-jewel" />
-              <circle cx={q.b1[0]} cy={q.b1[1]} r={2.2} className="eb-jewel" />
             </g>
           ))}
         </g>
@@ -410,7 +430,7 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
               node={n}
               here={n.slug === here}
               lit={near.has(n.slug)}
-              focus={n.slug === focus}
+              focus={n.slug === focus || n.slug === peek}
               tag={focus && near.has(n.slug) ? relWord(edges, focus, n.slug) : undefined}
               hidden={!shown.has(i)}
               fade={shown.has(i) ? fadeOf(i) : undefined}
@@ -422,7 +442,7 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
   );
 
   return (
-    <figure ref={ref} className={`eb et${focus ? " has-focus" : ""}${hover ? " is-pointing" : ""}${g.phone ? " eb--phone" : ""}`}>
+    <figure ref={ref} className={`eb et${focus ? " has-focus" : ""}${peek ? " is-pointing" : ""}${g.phone ? " eb--phone" : ""}`}>
       {rimCss ? <style>{rimCss}</style> : null}
       {g.phone ? (
         dial
@@ -431,7 +451,6 @@ export function TurningDial({ nodes, edges, here, era }: { nodes: PNode[]; edges
           {dial}
         </div>
       )}
-      {!g.phone && pinned && focus ? <Threads stage={stage} g={g} ths={ths} ord={ord.list} lit={[focus, ...near]} /> : null}
       {g.phone ? <HiddenList nodes={ord.list} /> : null}
     </figure>
   );

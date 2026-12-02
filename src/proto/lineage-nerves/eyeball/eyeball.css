@@ -345,3 +345,16 @@ a.eb-label:focus-visible { outline: 2px solid var(--eb-quiet); outline-offset: 1
 .et-cue { fill: var(--eb-lit); font-size: 9.5px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.85; animation: et-cue 2.4s ease-in-out infinite; }
 @keyframes et-cue { 50% { opacity: 0.4; } }
 @media (prefers-reduced-motion: reduce) { .et-cue { animation: none; } }
+
+/* ---- round 8: direction, clear kinds, turn to choose / point to trace ---- */
+.et .eb-group { fill: var(--eb-ink); font-size: 10.5px; letter-spacing: 0.22em; opacity: 0.85; }
+.et .eb-group.is-lit { fill: var(--eb-lit); opacity: 1; filter: var(--eb-glow); }
+.et .eb-bracket { stroke: var(--eb-ink); stroke-width: 1.2; opacity: 0.6; }
+.et .eb-bracket.is-lit { stroke: var(--eb-lit); opacity: 1; }
+.et .eb-tick__line--major { stroke-width: 2.4; }
+.et-arrow { fill: var(--eb-lit); }
+.et-links .eb-link--lit { stroke-width: 1.4; }
+.et-links.is-peeking .eb-lit:not(.is-peek) .eb-link--lit { opacity: 0.25; }
+.et-links.is-peeking .eb-lit:not(.is-peek) .eb-pulse { display: none; }
+.et-links .eb-lit.is-peek .eb-link--lit { stroke-width: 2.4; }
+.et-here { fill: var(--eb-ink); stroke: var(--eb-bg); stroke-width: 1; }
