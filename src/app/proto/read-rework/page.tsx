@@ -7,8 +7,8 @@
  * the lesson with its three modes in one control, set below or above the
  * page. Real era tokens. `?p=` picks the page: reads (a lesson written for
  * the format), eye, essay, phosphor, calm, work, skill. `?m=` picks the mode:
- * read, scroll, listen. Round 4 (default): how a lesson flows, Page, Steps or
- * Stage; `?ctl=seam` swaps the lid control's form.
+ * read, scroll, listen. Round 4 (default): how a lesson flows, Page or Steps;
+ * `?ctl=seam` swaps the lid control's form.
  * Throwaway: nothing in production imports from src/proto/read-rework.
  */
 import { readRail } from "@/lib/content/read/rail";

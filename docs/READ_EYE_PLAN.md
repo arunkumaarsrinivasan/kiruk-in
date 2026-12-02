@@ -183,6 +183,8 @@ Three flows behind the picker (`?v=1..3`; the control's form moved to `?ctl=seam
 - **Steps**: one section at a time; the rest of the page is behind the lids (5%, blurred). Moving to the next section is a blink of the real lids. Scrolling snaps gently to section starts.
 - **Stage**: the reference's split, inside the eye. The text takes the globe's left half; the section's figure and caption stand on its right half, fixed at the reading line, and change when the section does (with a short focus-in). A section with no figure shows its number and title there. Listen and Scroll drive the stage figure; the inline copies are hidden. On a phone Stage reads as Page.
 
+**Arun kept Page and Steps; Stage is removed** (its code is in commit f6e2352 if it is wanted again).
+
 Checked, 1970: all three at 1440; Steps and Page at 375 (no sideways scroll); Listen in Stage plays the stage figure from the score. Not checked: other eras, how Steps' blink feels over a long page.
 
 ## Rules this must keep
@@ -227,3 +229,4 @@ Checked, 1970: all three at 1440; Steps and Page at 375 (no sideways scroll); Li
 | 2026-12-02 | Round 3b: rim track and cue dots removed, progress shown by names filling; mark 28 px; the control rebuilt on the lower lid (Tab / Seam) | Arun's review of round 3 | pending user |
 | 2026-12-02 | Round 3c: label even, progress on the tab's outline, effect phrase above it, control hides during blinks | Arun: "half bold and half normal … not settling in the bottom" | pending user |
 | 2026-12-02 | Round 4: Page / Steps / Stage flows; shared fixes (no dimming at rest, quiet live phrases, numbered sections, figures fit their text) | Arun: "Yes, design pass" | pending user |
+| 2026-12-02 | Stage removed; Page and Steps kept | Arun: "keep the page and stage way to show. remove the stage." Read as Page + Steps (the only reading that keeps one and removes the other) | user, 2026-12-02 |

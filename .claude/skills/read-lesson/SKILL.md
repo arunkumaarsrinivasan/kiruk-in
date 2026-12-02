@@ -11,12 +11,13 @@ A lesson is a Read page where the sentence and the thing the page does are writt
 
 | Settled (do not reopen) | Open (build as an option, ask) |
 |---|---|
-| Rim on both sides = the eyeball; no eye drawn on the page | The flow: Page, Steps or Stage (`?v=1..3`); the control's form, Tab or Seam (`?ctl=seam`) |
+| Rim on both sides = the eyeball; no eye drawn on the page | The flow: Page or Steps (`?v=1` / `?v=2`); the control's form, Tab or Seam (`?ctl=seam`) |
 | Three ways: Read, Scroll, Listen | Which effects are too loud (era swap, white page) |
 | Voice is generated: Phonon 31m, **Spencer**, mild and unhurried | Which pages become lessons, and their order |
 | An effect is the sentence, done | The phone form of the two rims |
 | Lessons are drafts until he approves the writing | Default mode on real pages |
 | The control sits on the lower lid, small, in the lid's colours | |
+| No side-by-side stage: text and figure stay in one column (Stage tried, removed 2026-12-02) | |
 | Progress is shown by text filling, never by bars or dots | |
 
 He changes his mind by looking. When something is open, build the smallest real screen with both choices and let him pick; never argue it in prose.

@@ -157,31 +157,6 @@ html:has([data-flow="steps"]) { scroll-snap-type: y proximity; }
 [data-flow="steps"] .rr-body h2 { scroll-snap-align: start; scroll-margin-top: calc(var(--rr-nav) + 3rem); }
 [data-flow="steps"] .rr-body h2 { margin-top: 40vh; }
 
-/* stage: the text on the globe's left half, the section's figure on its right */
-[data-flow="stage"] { padding-left: 0; padding-right: 0; }
-[data-flow="stage"] .gl-col { max-width: calc(var(--gl-R) * 0.9 - 24px); margin: 0 0 0 calc(var(--gl-cx) - var(--gl-R) * 0.9); }
-[data-flow="stage"] .rr-body > div > [data-fig],
-[data-flow="stage"] .rr-body > div > [data-fig] + .mk-cap { display: none; }
-[data-flow="stage"] .rr-body p { font-size: 1.05rem; }
-.gl-stage {
-  position: fixed;
-  z-index: 14;
-  left: calc(var(--gl-cx) + 24px);
-  width: calc(var(--gl-R) * 0.84 - 24px);
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-}
-.gl-stage__in { width: 100%; pointer-events: auto; animation: gl-stage-in 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
-.gl-stage__in .fl { margin: 0; }
-.gl-stage__cap { margin-top: 1rem; font-size: 0.85rem; }
-.gl-stage__cap p { margin: 0 !important; font-size: inherit !important; line-height: 1.5 !important; }
-@keyframes gl-stage-in {
-  from { opacity: 0; filter: blur(6px); transform: translateY(12px); }
-}
-.gl-stage__placard { margin: 0; font-family: var(--font-heading); font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1.15; color: var(--text-main); text-wrap: balance; }
-.gl-stage__placard span { display: block; margin-bottom: 0.75rem; font-family: var(--font-main); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; color: var(--rr-accent); }
 @media (prefers-reduced-motion: reduce) {
-  .gl-stage__in { animation: none; }
   [data-flow="steps"] .rr-body > div > * { transition: none; }
 }

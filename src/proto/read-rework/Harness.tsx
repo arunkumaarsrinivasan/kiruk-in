@@ -28,13 +28,13 @@ import "./rr.css";
  * Round 1 was the three directions; round 2 grew the one chosen, Rim, into the eye.
  * Round 3 put the lesson's three ways into one control grown out of the lower
  * lid (`?ctl=seam` for its other form). Round 4 (the default) is how a lesson
- * flows: Page, Steps or Stage.
+ * flows: Page or Steps (Stage was tried and removed).
  */
 const ROUNDS: Record<number, string[]> = {
   1: ["Now", "Rail", "Rim", "Book"],
   2: ["Rim", "Globe", "Fixation", "Lesson"],
   3: ["Tab", "Seam"],
-  4: ["Page", "Steps", "Stage"],
+  4: ["Page", "Steps"],
 };
 
 export function Harness({ initial, round, doc, all, rail }: { initial: number; round: number; doc: ProtoDoc; all: ProtoPage[]; rail: RailGroup[] }) {
@@ -144,7 +144,6 @@ export function Harness({ initial, round, doc, all, rail }: { initial: number; r
         {name === "Seam" ? <Globe {...props} mode="lesson" island="seam" /> : null}
         {name === "Page" ? <Globe {...props} mode="lesson" island={ctl} flow="page" /> : null}
         {name === "Steps" ? <Globe {...props} mode="lesson" island={ctl} flow="steps" /> : null}
-        {name === "Stage" ? <Globe {...props} mode="lesson" island={ctl} flow="stage" /> : null}
       </div>
     </ReadEraSurface>
   );
