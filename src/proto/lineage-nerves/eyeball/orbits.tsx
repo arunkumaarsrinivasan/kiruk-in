@@ -384,7 +384,7 @@ export function OrbitsDial({ nodes, edges, here, era, mode }: { nodes: PNode[]; 
  * rim right now, a thin curve from its tick on the dial out to its tick on the
  * rim. Drawn in a fixed layer and redrawn while the page moves.
  */
-function Threads({ stage, g, ths, ord, lit }: { stage: RefObject<HTMLDivElement | null>; g: Geo; ths: number[]; ord: PNode[]; lit: string[] }) {
+export function Threads({ stage, g, ths, ord, lit }: { stage: RefObject<HTMLDivElement | null>; g: Geo; ths: number[]; ord: PNode[]; lit: string[] }) {
   const [paths, setPaths] = useState<{ key: string; d: string; here: boolean }[]>([]);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);

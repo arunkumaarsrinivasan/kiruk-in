@@ -274,6 +274,18 @@ Arun picked Concentric. His notes: hard to read, no room for text, threads stick
 
 Round 5 Concentric stays in the picker for comparison.
 
+## Turning, round 7 (2026-12-03)
+
+Arun on round 6: "Concentric leads to a different way. I want it like round 5 but a better way to shape it for better interaction and visibility and intuitive design." So round 6's title columns are dropped, and Round 5's radial dial comes back with one new idea.
+
+**The dial turns as you read.** The page's eye already has a reading line, halfway between the lids, where both rims carry their mark. While the dial is held at the eye's centre, scrolling turns it. The entry that crosses the reading line at three o'clock is in focus: its title lies level and easy to read, its orbits light, its picture fills the pupil, the rim names it links to light, and a short thread reaches the rims. A pip at three o'clock and a dashed line run on to the right rim's mark, so the line reads as one line across the eye. One full turn takes N × 56 px of scroll (fewer px per entry above 24 entries, 14 at the least), and the dial glides after the scroll; with reduced motion it steps from entry to entry.
+
+- **Visibility:** titles fade with their distance from the line (like the rim names do); the focus and its links stay at full strength; titles that would crowd are left out, line-nearest first, and stay in the tab order.
+- **Interaction:** pointing at a title looks at it without turning (60 ms to settle, 280 ms grace on leave). Clicking a tick turns the dial (smooth-scrolls the page) to bring that entry to the line. The dial is a slider for the keyboard, where the arrow keys turn it one entry.
+- **Scale:** at 200 entries the dial reads like a radial poster: a sunburst of titles fading from the line, with orbits drawn only for the focus.
+
+Round 5 stays in the picker for comparison.
+
 ## Close & retro
 
 - Done-criteria: —

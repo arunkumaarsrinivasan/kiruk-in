@@ -10,11 +10,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { synth } from "../dial/data";
 import type { PEdge, PNode } from "../model";
-import { ConcentricDial } from "./concentric";
 import { OrbitsDial } from "./orbits";
+import { TurningDial } from "./turning";
 import "./eyeball.css";
 
-const NAMES = ["Today", "Round 5", "Concentric"];
+const NAMES = ["Today", "Round 5", "Turning"];
 const SIZES = [0, 60, 200];
 
 export function EyeballProto({ nodes, edges, here, today }: { nodes: PNode[]; edges: PEdge[]; here?: string; today: ReactNode }) {
@@ -64,7 +64,7 @@ export function EyeballProto({ nodes, edges, here, today }: { nodes: PNode[]; ed
 
   return (
     <div ref={root}>
-      {v === 0 ? today : v === 1 ? <OrbitsDial key={`r5-${size}`} {...p} mode="concentric" /> : <ConcentricDial key={`c-${size}`} {...p} />}
+      {v === 0 ? today : v === 1 ? <OrbitsDial key={`r5-${size}`} {...p} mode="concentric" /> : <TurningDial key={`t-${size}`} {...p} />}
       <Picker names={NAMES} current={v} onPick={setV} />
       <div className="proto-eb-controls" role="group" aria-label="Prototype data">
         <label>

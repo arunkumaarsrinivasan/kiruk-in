@@ -335,3 +335,10 @@ a.eb-label:focus-visible { outline: 2px solid var(--eb-quiet); outline-offset: 1
 .ec-pupil::after { display: none; }
 .ec-pupil .eb-pupil__img { inset: 0 0 26% 0; -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%); mask-image: linear-gradient(to bottom, #000 50%, transparent 100%); }
 .ec.eb--phone .ec-pupil .eb-pupil__img { inset: 0 0 40% 0; }
+
+/* ---- round 7: Turning ---- */
+.et-pip { stroke: var(--eb-lit); stroke-width: 2.4; stroke-linecap: round; filter: var(--eb-glow); }
+.et-line { stroke: var(--eb-lit); stroke-width: 0.8; stroke-dasharray: 2 5; opacity: 0.55; }
+.et .eb-label.is-focus .eb-label__title { font-weight: 700; }
+.et .eb-label.is-focus { background: color-mix(in srgb, var(--eb-bg) 86%, transparent); }
+.et-stage { cursor: default; }

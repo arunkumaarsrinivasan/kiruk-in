@@ -220,9 +220,11 @@ export function Pupil({ g, node, kicker, sub, here, era, dil = 1, idleTitle, idl
 }
 
 /** A title set along its ray; a real link. Hidden titles stay in the tab order and show when focused. */
-export function RayLabel({ g, th, node, here, lit, focus, tag, hidden, inward, onPoint }: {
+export function RayLabel({ g, th, node, here, lit, focus, tag, hidden, inward, fade, onPoint }: {
   g: Geo;
   th: number;
+  /** Opacity for distance from a reading line, 0..1. */
+  fade?: number;
   /** Titles run in towards the pupil instead of out from the dial. */
   inward?: boolean;
   node: PNode;
@@ -247,7 +249,7 @@ export function RayLabel({ g, th, node, here, lit, focus, tag, hidden, inward, o
   );
   const point = { onPointerEnter: () => onPoint(node.slug), onPointerLeave: () => onPoint(null) };
   return (
-    <div className="eb-label-at" style={{ left: x, top: y, transform: `rotate(${left ? deg + 180 : deg}deg)` }}>
+    <div className="eb-label-at" style={{ left: x, top: y, transform: `rotate(${left ? deg + 180 : deg}deg)`, opacity: fade }}>
       {here ? (
         <div className={cls} style={{ maxWidth: g.LBL - 4 }} aria-current="page" {...point}>
           {body}

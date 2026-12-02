@@ -74,7 +74,7 @@ function geoFor(v: View): Geo & { col: number } {
 }
 
 /** Pointing with intent: a short wait before the first focus, none between entries, a grace period on leaving. */
-function useIntent() {
+export function useIntent() {
   const [hover, setHover] = useState<string | null>(null);
   const [instant, setInstant] = useState(false);
   const enter = useRef<ReturnType<typeof setTimeout> | null>(null);
