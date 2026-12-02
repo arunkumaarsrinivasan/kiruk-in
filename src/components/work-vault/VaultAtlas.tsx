@@ -10,9 +10,10 @@ import "./vault-atlas.css";
 
 /**
  * A vault set's atlas: the same private pictures as the gallery, drawn as
- * clusters of tiles (work-showcase/atlas). Locked, it shows the title, the
- * note and a password field. The same password opens it as opens the
- * gallery, and a key the gallery already holds for this tab opens it too.
+ * clusters of tiles (work-showcase/atlas). It opens with the same access as
+ * the gallery: an approved email link (the server hands the key to a visitor
+ * holding its cookie), a key the gallery already holds for this tab, or the
+ * password. Locked, it shows the title, the note and a password field.
  * Every tile sheet is decrypted in the browser as the atlas asks for it.
  */
 
@@ -52,6 +53,19 @@ export function VaultAtlas({ set, title, children }: { set: string; title: strin
 
   const tryRemembered = useCallback(
     async (m: VaultManifest) => {
+      // approved by email: the access cookie fetches the key; a static host or a 401 falls through
+      try {
+        const r = await fetch(`/api/vault/key?set=${encodeURIComponent(m.set)}`, { cache: "no-store" });
+        if (r.ok) {
+          const a = (await r.json()) as { state?: string; key?: string };
+          if (a.state === "open" && a.key) {
+            await open(m, await importKey(Uint8Array.from(atob(a.key), (c) => c.charCodeAt(0))));
+            return true;
+          }
+        }
+      } catch {
+        // no access route here, or not approved
+      }
       const raw = recallKey(m.set);
       if (!raw) return false;
       try {
