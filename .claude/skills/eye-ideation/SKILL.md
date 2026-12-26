@@ -13,7 +13,7 @@ The eye is fixed. What an era owns is *how its technology would have seen this p
    1970 blind, knows only keys · 1981 one point, your hand · 1991 stills · 1995 grey video · 1997 your hover · 2000 your typed words · 2003 live colour · 2009 your finger · 2013 components, your body · 2026 it looks back and measures you.
    Every concept must express its era's line. If it could belong to another era, it is wrong.
 2. **Ask for references before pitching**, if the user hasn't given any. If they have none, pitch anyway and say what a reference would settle. When they share images, write down for each one what to take and what to leave (a table). *Why:* rounds without references missed three times in a row.
-3. **List the era's real artefacts**, not tropes: its display physics, its picture formats, its UI kit, its interaction verbs, its famous moments (iOS 7's Control Center frost, a GIF's interlaced passes, Touch ID enrolment filling red).
+3. **List the era's real artefacts**, not tropes, from real sources (skill `era-references`: the original UI style guides at aresluna.org/ui-style-guides and interfacelineage.com, shortlisted per era): its display physics, its picture formats, its UI kit, its interaction verbs, its famous moments (iOS 7's Control Center frost, a GIF's interlaced passes, Touch ID enrolment filling red).
 4. **Choose the mechanism**, the structural way the era draws the face. Decision tree:
 
 ```

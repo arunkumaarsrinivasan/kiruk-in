@@ -326,6 +326,18 @@ Second pass the same day (his screenshots of the loader-eye page: the boxed ASCI
 | 2026-12-02 | Default on real pages: Read + Page (the prototype defaulted to Listen) | A real page opens still; nothing plays or moves until asked | self |
 | 2026-12-02 | Readability fixes on every Read page (measure per era, body size, lists, h3, glow, boxes, label floor) | Arun: "start this readability in this chat" | user, 2026-12-02 |
 | 2026-12-02 | Every Read page on the eye (making, practice, skills, notebook essays); work cases and spread essays keep the rail | Arun: "Yes, all Read pages" | user, 2026-12-02 |
+| 2026-12-24 | Open words: in Read, a phrase becomes the thing it names under the pointer (`open/`). The essay has 20; the making-of pages and Experience have their own; a lesson's cues answer too | Arun, with gd3.kr as the reference: "when we hover the need part to make it interactive … make my read 100x better" | user, 2026-12-24 |
+| 2026-12-24 | "Read: nothing moves" is no longer the rule; it is "nothing moves until the reader points". Island line now "An article. Dotted words open." | Follows from open words | user, 2026-12-24 |
+| 2026-12-24 | Rim items' empty boxes no longer take the pointer; reading hooks follow the text when an era rebuilds it | Two existing faults found while testing: the left of the text did not answer at mid-screen, and the essay lost its lesson marks in eras other than 1970 | self |
+| 2026-12-24 | Links to other Read pages show that page's picture where the rims have no room, and a mouse follows them with one click | Two clicks for a mouse was the touch rule applied to everyone | user, 2026-12-24 |
+| 2026-12-24 | The rims and the phone's lid name the section being read for the whole of it | Arun: "find the flaws and help me make it better". They named the nearest tick, so the next section was named from half way | self |
+| 2026-12-24 | Every page ends on the next one (`PageEnd.tsx`): picture, title, summary, minutes, "All of Read". A shelf's last page leads to the next shelf | Essays ended on nothing | pending user |
+| 2026-12-24 | The control no longer opens itself on a first visit; one line above it says "Three ways to read this", or offers the place the reader left, and goes on scroll | It opened over the first paragraph | pending user |
+| 2026-12-24 | Essays in the eye: body in the era's body face (1970 was VT323), title and text on one left edge, no second margin on phones, share links in one line after the last word, no Fit chip | They kept the old sheet's layout inside the new shell | self |
+| 2026-12-24 | "Best experience in 1970" no longer shows on essays inside the eye | It apologises for the other eras above the first line. The text is Arun's and still in `NotebookArticle.tsx` (`!eraReady && wide`) | pending user |
+| 2026-12-24 | Rims step back while a full-width picture crosses the middle, and a rim name is gone before it reaches the text | Names were drawn over the desk photo and the prose | self |
+| 2026-12-24 | Progress ends with the text, not with the page | The count could not reach 100% at the last word | self |
+| 2026-12-24 | Making links use `--read-accent` | 2026's site accent is near white on a white page | self |
 
 ## Work cases inside the eye (2026-12-03)
 

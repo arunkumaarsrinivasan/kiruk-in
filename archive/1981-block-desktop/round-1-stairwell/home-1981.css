@@ -1,0 +1,411 @@
+/* 1981, the stairwell. Everything with depth is drawn on one canvas (well.ts);
+   this file places the real links over it and sets the text of the rooms. */
+
+html:has(#home-1981) [data-xerox-shell] {
+  display: none;
+}
+
+html:has(#home-1981:not([hidden] *)),
+body:has(#home-1981:not([hidden] *)) {
+  overflow: hidden;
+}
+
+.sw {
+  --ink: #18257f;
+  --paper: #cdcdc9;
+  --lit: #fbfbf8;
+  --lip: #85858a;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #c0c0c0;
+  color: var(--ink);
+  /* the picture answers the finger itself */
+  touch-action: none;
+  user-select: none;
+  /* a 1-bit arrow, its tip at the point */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h2v2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h-8v2h2v4h2v4h-2v2h-4v-2h-2v-4h-2v-2h-2v2h-2v2h-2z'/%3E%3Cpath fill='%2318257f' d='M2 4h2v2h2v2h2v2h2v2h2v2h2v2h-6v4h2v4h2v2h-2v-2h-2v-4h-2v-2h-2v2h-2z'/%3E%3C/svg%3E")
+      1 1,
+    default;
+}
+
+.sw-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.sw[data-ready] .sw-canvas {
+  opacity: 1;
+}
+
+.sw-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sw-spots ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sw-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  /* the pointing hand of the first desktops */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%2318257f' d='M10 0h4v2h2v8h4v2h4v2h4v2h2v10h-2v4h-2v2H12v-2h-2v-2H8v-2H6v-2H4v-2H2v-2H0v-6h4v2h4V2h2z'/%3E%3Cpath fill='%23fff' d='M10 2h4v14h2v-4h4v4h2v-2h2v4h2v-2h2v10h-2v4H12v-2h-2v-2H8v-2H6v-2H4v-2H2v-4h2v2h2v2h2v2h2z'/%3E%3C/svg%3E")
+      12 1,
+    pointer;
+}
+
+/* the name is print on the solid; this copy is for whoever cannot see it */
+.sw-spot > span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sw-spot:focus-visible {
+  outline: 2px dotted var(--ink);
+  outline-offset: -5px;
+}
+
+/* ── the rooms ── */
+
+.sw-room {
+  position: absolute;
+  left: max(28px, 5vw);
+  top: var(--sw-head, 78px);
+  bottom: var(--sw-foot, 66px);
+  width: min(46vw, 640px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  opacity: 0;
+  visibility: hidden;
+  cursor: auto;
+}
+
+.sw-room[data-shown] {
+  visibility: visible;
+}
+
+.sw-room[data-inside] {
+  opacity: 1;
+  transition: opacity 160ms steps(4, end);
+}
+
+.sw-room header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 0 10px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.sw-room h2 {
+  margin: 0;
+  font: 600 34px/1 var(--sw-chrome);
+  letter-spacing: 0;
+  color: var(--ink);
+}
+
+.sw-room h2 span {
+  margin-right: 6px;
+  padding: 1px 6px 2px;
+  background: var(--ink);
+  color: var(--lit);
+  font-size: 17px;
+  vertical-align: 6px;
+}
+
+/* numbers are set in the print face: the pixel face's 5 reads as an S */
+.sw-room h2 span,
+.sw-text h4 span,
+.sw-figures strong {
+  font-family: var(--sw-print);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.sw-keys {
+  display: flex;
+  gap: 6px;
+}
+
+.sw-keys button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  background: #d9d9d5;
+  box-shadow:
+    inset 2px 2px 0 var(--lit),
+    inset -2px -2px 0 var(--lip);
+  color: var(--ink);
+  font: 600 15px/1 var(--sw-chrome);
+  cursor: inherit;
+}
+
+.sw-keys button:active {
+  background: #c6c6c2;
+  box-shadow:
+    inset 2px 2px 0 var(--lip),
+    inset -2px -2px 0 var(--lit);
+}
+
+.sw-keys button:active > * {
+  transform: translate(1px, 1px);
+}
+
+.sw-keys button:focus-visible,
+.sw-text a:focus-visible {
+  outline: 2px dotted var(--ink);
+  outline-offset: 2px;
+}
+
+.sw-keys i {
+  width: 10px;
+  height: 14px;
+  background: currentColor;
+  clip-path: polygon(0 0, 20% 0, 20% 14.3%, 40% 14.3%, 40% 28.6%, 70% 28.6%, 70% 42.8%, 100% 42.8%, 100% 57.2%, 70% 57.2%, 70% 71.4%, 40% 71.4%, 40% 85.7%, 20% 85.7%, 20% 100%, 0 100%);
+}
+
+.sw-keys i[data-way="back"] {
+  rotate: 180deg;
+}
+
+.sw-text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  user-select: text;
+  padding: 2px 18px 24px 0;
+  font-size: 18px;
+  line-height: 1.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ink) transparent;
+}
+
+.sw-text p {
+  margin: 0 0 14px;
+}
+
+.sw-text .sw-lead {
+  font-size: 24px;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+
+.sw-text h4 {
+  margin: 0 0 4px;
+  font: 600 20px/1.2 var(--sw-chrome);
+  color: inherit;
+}
+
+.sw-text h4 span {
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+.sw-text .sw-by {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: #45507f;
+}
+
+.sw-text ul,
+.sw-text ol {
+  margin: 0 0 16px;
+  padding: 0 0 0 18px;
+  list-style: square;
+}
+
+.sw-text .sw-rows,
+.sw-text .sw-links {
+  padding: 0;
+  list-style: none;
+}
+
+.sw-rows > li {
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--ink);
+}
+
+.sw-rows > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.sw-figures > li {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.sw-figures strong {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.sw-quarters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 28px;
+}
+
+.sw-links > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid rgb(24 37 127 / 0.35);
+}
+
+.sw-links a {
+  padding: 7px 0;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.sw-links a:hover {
+  background: var(--ink);
+  color: var(--lit);
+}
+
+@media (width < 720px), (aspect-ratio < 0.9) {
+  .sw-room {
+    left: 18px;
+    right: 18px;
+    /* a card of its own under the figure, down to the lid */
+    top: 46%;
+    bottom: calc(var(--eye-lid-bottom, 60px) + 8px);
+    width: auto;
+    gap: 10px;
+    padding: 14px 14px 0;
+    border: 1px solid var(--ink);
+    background: var(--paper);
+    box-shadow:
+      inset 2px 2px 0 var(--lit),
+      inset -2px -2px 0 var(--lip);
+  }
+
+  .sw-room h2 {
+    font-size: 23px;
+  }
+
+  .sw-keys button {
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .sw-text {
+    font-size: 16.5px;
+    padding-right: 8px;
+  }
+
+  .sw-text .sw-lead {
+    font-size: 20px;
+  }
+
+  .sw-quarters {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* ── without WebGL2: the same tiles, flat ── */
+
+.sw[data-flat] {
+  overflow: auto;
+  padding: 90px 24px;
+}
+
+.sw[data-flat] .sw-spots > nav,
+.sw[data-flat] .sw-spots > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sw[data-flat] .sw-spot {
+  position: relative;
+  /* the picture can be lost half way through: let go of where it had put them */
+  transform: none !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 72px;
+  padding: 14px;
+  border: 1px solid var(--ink);
+  box-shadow:
+    inset 2px 2px 0 var(--lit),
+    inset -2px -2px 0 var(--lip);
+}
+
+.sw[data-flat] .sw-spot > span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+  font: 600 18px/1.25 var(--sw-chrome);
+}
+
+.sw[data-flat] .sw-unseen:is(h1) {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  margin-bottom: 18px;
+  font: 600 36px/1.1 var(--sw-chrome);
+}
+
+.sw[data-flat] .sw-room[data-shown] {
+  position: fixed;
+  inset: 80px 24px;
+  width: auto;
+  padding: 18px;
+  opacity: 1;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-room[data-inside] {
+    transition: none;
+  }
+}

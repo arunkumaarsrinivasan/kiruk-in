@@ -1,0 +1,22 @@
+diff --git a/src/components/era-shell/archetypes/xerox-bitmap/XeroxBitmapShellLayer.tsx b/src/components/era-shell/archetypes/xerox-bitmap/XeroxBitmapShellLayer.tsx
+index 7621a58..337ca34 100644
+--- a/src/components/era-shell/archetypes/xerox-bitmap/XeroxBitmapShellLayer.tsx
++++ b/src/components/era-shell/archetypes/xerox-bitmap/XeroxBitmapShellLayer.tsx
+@@ -13,7 +13,7 @@ import type { ShellLayerProps } from "../../registry";
+ export function XeroxBitmapShellLayer({ active }: ShellLayerProps) {
+   if (!active) return null;
+   return (
+-    <>
++    <div data-xerox-shell className="absolute inset-0">
+       {/* Bitmap dither — 50% gray dots on 2px grid */}
+       <div
+         className="absolute inset-0 pointer-events-none"
+@@ -45,7 +45,7 @@ export function XeroxBitmapShellLayer({ active }: ShellLayerProps) {
+             "radial-gradient(ellipse 90% 80% at 50% 50%, transparent 50%, rgba(0,0,0,0.18) 100%)",
+         }}
+       />
+-    </>
++    </div>
+   );
+ }
+ 

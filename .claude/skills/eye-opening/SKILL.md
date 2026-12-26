@@ -32,6 +32,7 @@ The live eye takes seconds to compile on a weak GPU. The opening fills that wait
 - At `eyeReady`, the live eye is held shut with gaze centred. The pupil is read after 350 ms.
 - While the tube covers it, the stage is `covered`: it draws every 0.1 s and carries the clock, so pipelines finish without competing.
 - `openLids`: a 1300 ms waking curve. The lids lift to 0.45 by 32%, catch to 0.42 until 44%, then ease fully open. Reduced motion opens at once.
+- **Only Home opens on the eye.** Every other page goes straight to its content; the rule is `opensOnEye` in `tube/boot.ts`, read by the head script and `app-loader.tsx`. *Why:* a shared case link or `/hire` cost a stranger 11 to 13 s before any content.
 - **Late path:** if the eye isn't ready by 20 s, the tube fades onto the poster. *Why:* a slow GPU's first visit builds shaders for ~10 s; 12 s was too short.
 - **The late path must stay rare.** If a film shows the worker sending `leave` instead of `ready → landing → open`, the eye's first compile has grown: check that only the era on screen's medium is compiled (eye-tsl-craft).
 - With per-era media on the weak GPU, the sequence runs `ready` ≈ 13 s, lids open ≈ 14 s, and nothing freezes afterwards. Before the split: give-up at 21.7 s, then a 5 s freeze.

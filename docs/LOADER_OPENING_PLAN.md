@@ -62,7 +62,7 @@ The user picked every improvement offered: start at first paint, the CRT optics,
 - **Alive while waiting.** A slow clock ring from the chip every 3.2 s.
 - **Reduced motion.** The circuit is simply there (no growing, pulses, band, flicker or ring), the eye fades in, and the lids open at once.
 
-**First paint.** An inline script in `app/layout.tsx` <head> runs on a first visit, outside /desk, /blogism and /studio, and only when the splash loader is enabled. It marks <html>, and one CSS rule paints the dark glass with a glow at the pupil (eyeShot's framing, repeated inline). It also hides the page's scrollbar, which a fixed overlay cannot cover. The tube clears the mark when it starts painting; a failsafe clears it at 9 s. Checked: the frame is there at 100 ms, before the app.
+**First paint.** An inline script in `app/layout.tsx` <head> runs on a first visit that lands on Home, and only when the splash loader is enabled. It marks <html>, and one CSS rule paints the dark glass with a glow at the pupil (eyeShot's framing, repeated inline). It also hides the page's scrollbar, which a fixed overlay cannot cover. The tube clears the mark when it starts painting; a failsafe clears it at 9 s. Checked: the frame is there at 100 ms, before the app.
 
 **In the loader** (`immersive-era-loading-page.tsx`):
 - The tube replaces EraIntro and the old lids code. The eye is held shut when ready; its pupil is read 350 ms later for the cursor.
@@ -178,7 +178,7 @@ Retro: TL-31 (built without previews, a third time) and TL-32 (generic copy; the
 | # | Lens | Question | Answer | Label |
 |---|---|---|---|---|
 | 1 | Why | What must a cold visitor take away? | Who Arun is (a design engineer who scribbles, then builds), what the site is (one portfolio made in ten eras of the interface), and that they are stepping into his world, the eye | user brief + About story |
-| 2 | Who | Who sees it? | Every first visit, until an era is picked (`app-loader.tsx` `readLoaderMode`) | verified |
+| 2 | Who | Who sees it? | Every first visit that lands on Home, until an era is picked (`app-loader.tsx` `readLoaderMode`); other pages open straight since 2026-12-24 | verified |
 | 3 | How long | How long must it cover? | Dev build on this laptop (iGPU): the eye was ready at 6.8 s, 8.9 s and 17 s across runs. Production on the user's RTX: unknown | verified (dev runs) · unknown → step 0 |
 | 4 | Constraint | Can the opening run JavaScript per frame while the eye builds? | No. The main thread blocks in long tasks up to 3.0 s and 3.6 s, and rAF gaps reach 0.8–1 s with no long task (the GPU process is busy) | verified (scratchpad `intro/longtask.mjs`) |
 | 5 | Constraint | Do CSS opacity/transform animations stay smooth then? | They survive main-thread blocks. If the GPU process stalls, they may still hitch | inferred · unknown → step 0 |

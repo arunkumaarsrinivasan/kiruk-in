@@ -18,7 +18,7 @@ It works because four things agree in every era, and every skill below exists to
 
 ```
 What are you touching?
-├── A new era, a redesign, "make it better / unique / wow" ........ eye-ideation (always first)
+├── A new era, a redesign, "make it better / unique / wow" ........ eye-ideation (always first), with era-references for sources
 ├── The person: lids, corners, lashes, brow, skin, framing ......... eye-anatomy
 ├── Iris, pupil, their reflexes ................................... eye-iris-pupil
 ├── Cornea reflection, the screen as light, tears, era lens, post ... eye-light-optics

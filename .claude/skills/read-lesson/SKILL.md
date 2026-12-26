@@ -14,7 +14,7 @@ A lesson is a Read page where the sentence and the thing the page does are writt
 | Rim on both sides = the eyeball; no eye drawn on the page | The flow: Page or Steps (`?v=1` / `?v=2`); the control's form, Tab or Seam (`?ctl=seam`) |
 | Three ways: Read, Scroll, Listen | Which effects are too loud (era swap, white page) |
 | Voice is generated: Phonon 31m, **Spencer**, mild and unhurried | Which pages become lessons, and their order |
-| An effect is the sentence, done | The phone form of the two rims |
+| An effect is the sentence, done | |
 | Lessons are drafts until he approves the writing | Default mode on real pages |
 | The control sits on the lower lid, small, in the lid's colours | |
 | No side-by-side stage: text and figure stay in one column (Stage tried, removed 2026-12-02) | |
@@ -26,7 +26,7 @@ He changes his mind by looking. When something is open, build the smallest real 
 
 | Way | Sound | Lit word | Effects fire when | Rest of page |
 |---|---|---|---|---|
-| Read | no | no | never | full strength, nothing moves |
+| Read | no | no | the pointer rests on a phrase (a finger taps it): see Open words | full strength, nothing moves until then |
 | Scroll | no | no | the phrase crosses the reading line going down; a figure when it arrives | recedes around the block on the line |
 | Listen | yes | yes | the voice reaches the phrase's last word | recedes around the spoken block |
 
@@ -59,6 +59,20 @@ None of these → no cue. Never add an effect because a paragraph has none.
 - A phrase that is not in the text logs `[read lesson] cue not in the text`. Zero of these before finishing.
 - A phrase inside a link is not clickable (the link wins). Move the cue to plain words if the reader should be able to set it off.
 - New effect: a function in `fx.ts` `FX`, styles in `fx.css`. It must clean up through `flag()` / `later()` / `undos`, work when set off alone by a click, and never put `filter` or `transform` on the surface (it breaks every fixed element: rims, island). Use `[data-rr-body]` or the stage overlay.
+
+## Open words (`src/components/read/eye/open/`, 2026-12-24)
+
+In Read, the reader's hand sets the page off. A phrase, when the pointer rests on it, becomes the thing it names; when the pointer leaves, it is words again.
+
+- **The test for every phrase:** is what opens the thing the words name? "1970 to 2026" fills the page with the ten eyes and the pointer turns the years. "Will interlink" sews a line between the words. If it only decorates the sentence, leave it out. Five on a long page beat twenty weak ones.
+- **Where:** `opens.ts`, by page key, in reading order. The page's score cues (`SCORES`) answer the pointer too, without being listed again. Acts are in `acts.ts` (`print`, `wall`, `lamp`, `copies`, `roll`, `walk`, `unsee`, `orbit`, `lost`, `water`, `strings`, `eras`, `mountain`, `thread`, `clock`, `frost`, `grain`, `breathe`, `ascii`, `fx`).
+- **Never touch the text.** Phrases are marked with CSS custom highlights and everything drawn sits in the `.ow` overlay. Word numbers belong to the lesson and must not shift.
+- **Light is a layer on `[data-era-surface]`**, not inside the page: the page's own stacking layer cuts blending off.
+- **At rest** an open phrase has a dotted line; a score cue has none until the pointer is near. Forty-eight dotted phrases on one page read as noise.
+- **Timing:** 80 ms to open, 110 ms to let go, and moving straight to the next phrase does not close and reopen the page.
+- **Everyone gets in:** a finger taps, and scrolling the words away shuts them. The keyboard has one stop ("20 words open on this page") and the arrow keys. Under reduced motion the acts in `MOVING` are left out and the rest only fade.
+- **A new act** returns `move`, `holds` and `stop`, and `stop` leaves nothing behind. Check: open every phrase on the page, then look for leftovers in `.ow` and `data-ow-*`.
+- **A rim item's empty box lies over the text.** Rim `li` boxes take no pointer; only their names do. Keep it so, or half the phrases stop answering.
 
 ## Figures set with pretext (`flow.tsx`)
 
@@ -114,6 +128,7 @@ The column is where the eye fixates; the rims are its peripheral vision. What a 
 
 ## The control and the rims
 
+- **Below 1380 px (`RIMS_FROM`) the rim is the upper lid** (`LidRim.tsx`): ticks hang from the lid's live line and the page fades out under it. No bar, no border, no background block. *Why:* he saw the old strip and said "this part looks separate". Dragging to a section goes there; dragging to another page only names it.
 - **Both rims drag.** A grip band runs along each; a release settles the nearest name on the mark; past the ends the rim gives a third and springs back; a press that does not move stays a click. Never make a drag open a page.
 
 - **The control** (`Island.tsx`) grows out of the lower lid's thin middle and keeps its floor on the lid's **live** line (it reads the navbar's lower-lid path, so it moves with the lid as it widens for reading and comes back). It wears the lid's colours (`--nav-surface`, `--nav-text`), 11 px caps, about 120 × 29 px closed. *Why:* he rejected a floating pill as "too normal and sloppy" and asked for it "very compact … attached fully to the bottom nav eyelid". Never float it over the page, never give it its own colour scheme, never let it grow past about 280 px open.
@@ -122,6 +137,10 @@ The column is where the eye fixates; the rims are its peripheral vision. What a 
   - An effect's phrase rises above the control for 1.8 s and fades. Never swap it into the label: the control must never change size while reading.
   - When the lid goes more than 8 px past its resting depth it is blinking: the control holds its place and hides under it, never rides it up. Read the lid from the navbar's path data afresh on every change; never cache the element.
   - Open: the three ways, speed (Listen), one line of what the way does.
+- **The control never opens itself** (2026-12-24). A first visit gets one line above it ("Three ways to read this"), a return gets "Carry on from “section”"; both go once the reader scrolls. *Why:* the panel opened over the opening paragraph.
+- **A rim names what is being read, not the nearest tick**: the section holds its name from its heading to the next one, on the desk and on the phone's lid. Check at 20% and at 85% of a section.
+- **Nothing on a rim is drawn over the text or a full-width picture**: names fade out before the column (`COLUMN` in `EyeRead.tsx`), and the rims step back while an `.era-bleed` picture crosses the middle.
+- **Every page ends on the next one** (`PageEnd.tsx`), and progress is measured to the end of the text, not of the page.
 - **Rims** (`Globe.tsx`): the read part of each rim is drawn in the accent; the name being read (this page on the left, the section on the right) fills letter by letter with a short accent edge where the reader is. The mark on each rim is 28 px. *Why:* he rejected a track with cue dots and a 64 px mark: "I don't like the progress bar part … the line … looks popped out". Show progress through the words themselves, never with bars, dots or long rules.
 
 ## Before showing him

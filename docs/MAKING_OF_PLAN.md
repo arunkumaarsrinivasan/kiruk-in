@@ -314,7 +314,21 @@ Arun: the page's eye should react and realign with the dial and show "you are he
 - **Removed:** `LineageMap.tsx` and its card and wire styles, the previous / next trail styles, the `proto:lineage-eyeball` fences, `/proto/lineage-nerves` and everything under `src/proto/lineage-nerves`.
 - **Rejected on the way (kept here, not in the code):** eye anatomy (Fundus, Pathway, Neuron; round 1), the half-circle pupil dial (round 2), Bezel and Registers (round 3), Fibres (round 4), the Orbits dial in a box and as a globe (round 5), Concentric with titles on a plate (round 6), turning the dial mid-page (round 7), always-on faint links and per-link hairlines (round 8).
 
+### 2026-12-24: How this site changed
+
+- New entry `content/making/how-the-site-changed.mdx`: the site's own history, June 2025 to December 2026, in Arun's voice. A draft until Arun has read it. Motives are left out where no record gives one (why eras, why games, why 1970).
+- Figures in `src/components/making/evolution/`: `History` (152 non-merge commits, `commits.json`, regenerate with `node scripts/evolution-commits.mjs`), `Board` (d73dc61), `EyeCursor` (7a4b2ef), `Split` (430b992), `TenEras` (own small models), `Eyes` (7a4b2ef and 93c0c24 run; c8bc74f and b4fc797 recorded), `Threads`. `Board`, `EyeCursor` and `Split` keep their own colours whatever era the reader is in, on purpose: they show an old page, like a picture does.
+- Pictures in `public/making/evolution/` are the old commits rebuilt and photographed, not mock-ups. Ten versions are in the figure. Never use one with the 2025 testimonials (placeholders) in frame; block out email addresses and postcodes (done in 971a76b and b61b3ee).
+- Corrected against git: `svg-eye-mark` was not the first eye (a mouse pointer eye, 24 Jul 2025, and a pixel eye, 20 Dec 2025, came before it).
+
 ## Close & retro
 
 - Done-criteria: —
 - Retro: —
+
+### 2026-12-24, second round: How this site changed
+
+- One scribble runs through the page (`evolution/scribble.ts`, memory only): drawn on `Board`, then pencil and squares on `Split`, then ten ways in `TenEras`, which replaced `SameWords`. The switch "December 2025, colours only / May 2026, its own page" is the turn the section is about.
+- `Threads` ("what kept coming back") is how this page links the other articles. Its rows are written in the MDX and become a dated list in agent.md (`markdown.ts`).
+- The 20 rewritten articles were brought in from `claude/zealous-wright-905040`, uncommitted. The rewrite had dropped 27 phrases that `open/opens.ts` listens for; each now points at the new wording. After rewriting any article, check its phrases there.
+- Narrow windows: the strip under the navbar is gone. `LidRim.tsx` hangs the ticks from the upper lid's live line. The side rims now start at 1380 px (`RIMS_FROM` in `util.ts`, was 1120), because between the two they ran through the text.

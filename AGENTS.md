@@ -12,3 +12,7 @@ Every public page has a share image, made in the Link Previews tool and saved as
 - Saved images are 1200×630 JPEGs (`OUTPUT` in `src/lib/link-previews/server.ts`), kept small because WhatsApp drops large previews.
 - The tool and its endpoints are `*.dev.tsx` / `*.dev.ts` files that only `next dev` compiles. Keep that extension on any file added under `src/app/link-previews/`.
 - Skill: `.claude/skills/link-previews` (restore it with `npx skills experimental_install`; it is listed in `skills-lock.json`).
+
+## Era references
+
+Anything that wears an era starts from real sources, not memory. Use the skill `.claude/skills/era-references` first: it lists what to read per era from the original UI style guides (https://aresluna.org/ui-style-guides/) and from Interface Lineage (https://interfacelineage.com/: interfaces, patterns, principles). Link and cite them; never copy their pages, files or pictures into the repo.

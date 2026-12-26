@@ -198,3 +198,65 @@ Use the same headline everywhere and link to `https://www.kiruk.in/hire`:
   - page 1 for **role + India/Bengaluru + freelance/hire** variants
   - your name appearing in AI answers to "freelance creative developer in Bengaluru" and "design technologist India Three.js"
 - Track in Search Console: filter queries containing `hire`, `freelance`, `creative developer`, `design technologist`, `design engineer`, and watch /hire's impressions.
+
+## 9. Re-measure and second pass (9 Dec 2026)
+
+Five weeks after the first pass. Same method: Firecrawl's index, location India, plus the live HTML fetched as GPTBot.
+
+### Where things stand now
+
+| Check | 4 Nov | 9 Dec |
+|---|---|---|
+| `Arun Kumaar Sreenivasan` | Not in top 10 | **#1 kiruk.in**, #10 /hire. LinkedIn #2, Behance #3, Contra #4, Peerlist #9 |
+| `site:kiruk.in` | 4 pages | **~30 pages**: home, /hire, /work, /contact, /notebook, making entries, skills, work "in words" pages |
+| Entity home `/arun-kumaar-sreenivasan` | new | **Not seen in the index yet.** Request indexing in Search Console. |
+| `freelance creative developer Bengaluru Three.js` | — | Not in top 15. #3 is a three.js forum "[For Hire]" post by another Indian developer |
+| `design engineer Bengaluru AI UX portfolio` | — | Not in top 15. Job boards, agency lists, LinkedIn |
+
+The name is won. The niche (role + place + Three.js) is not yet, and the first page there is forum posts, marketplaces and lists, not personal sites.
+
+### What was still wrong on the site
+
+1. **Work case pages were empty for AI crawlers.** `/work/spera-platform` had 138 characters of text without JavaScript, no schema, and the title had no name in it.
+2. **Read (`/notebook`) and `/making` were dials** drawn in the browser: 707 and 934 characters, and almost no links for a crawler to follow.
+3. **Essays had no article schema** and their titles lost the name: a nested layout with a plain string title drops the root `%s — Arun Kumaar Sreenivasan` template for its children.
+4. **robots.txt:** each AI bot had its own `Allow: /` group. A crawler that matches a named group ignores `*`, so those bots were allowed into `/admin` and `/api`. ChatGPT's search crawler (`OAI-SearchBot`) and Claude's and Perplexity's user fetchers weren't named.
+5. **Descriptions on home and the entity home were 186–190 characters**; search results cut them at ~155.
+6. **Sitemap dates** were all 4 Nov though Read and Making changed since.
+
+### What changed
+
+| Change | Where | Result (local, as GPTBot) |
+|---|---|---|
+| Case text (the same Markdown as `agent.md`) in the server HTML, visually hidden, plus `CreativeWork` schema with author, date, keywords and the Markdown twin | `src/app/work/[id]/page.tsx` | Spera 138 → 4,729 chars; HP Print AI 2,738 |
+| Case titles: "Spera: case study — Arun Kumaar Sreenivasan" | `src/app/work/[id]/layout.tsx` | name in every case title |
+| Hidden index of every shelf and page under the dials | `src/components/seo/IndexText.tsx`, `notebook/page.tsx`, `making/page.tsx` | Read 707 → 7,722; Making 934 → 4,530, every entry linked |
+| `BlogPosting` schema on essays (author, dates, image, word count); name in the title | `src/app/notebook/[slug]/page.tsx` | |
+| One robots group for all answer engines with the same disallows; added OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, Perplexity-User, MistralAI-User, DuckAssistBot | `src/app/robots.ts` | |
+| Home 159 chars, entity home 150 chars | `layout.tsx`, `arun-kumaar-sreenivasan/page.tsx` | |
+| Sitemap date 2026-12-09; collection names say Arun, not "Kiruk Studio" | `sitemap.ts`, `work/page.tsx`, `notebook/page.tsx` | |
+
+TypeScript passes; no console errors on a case page. Not deployed.
+
+### What you need to do (in order of payoff)
+
+**After deploying:**
+1. Search Console → URL Inspection → *Request indexing*: `/arun-kumaar-sreenivasan` first (still missing), then `/work/spera-platform`, `/work/hp-print-ai`, `/notebook`, `/making`. Resubmit the sitemap.
+2. `npm run indexnow` for Bing, which feeds ChatGPT search and Copilot.
+
+**Profiles still disagree with the site.** People-data services (what recruiters' tools and some AI answers read) currently show:
+- LinkedIn headline "kiruk.in 🕸 | Hybrid - Designer & Developer"; HP title "Product designer and development"; no Spera role.
+- Peerlist "Hybrid - Developer & Designer".
+
+Set both to the one headline and the HP title "Software Systems Engineer (UX Design Engineering)", add Spera (Feb 2026 –), and link `https://www.kiruk.in/arun-kumaar-sreenivasan`. Behance already says "Design Engineer | Product Designer | Freelance Creative Developer"; that's the closest match.
+
+**For the niche (Three.js / creative developer / design engineer, India):**
+1. **three.js forum.** A "[For Hire]" thread from another Indian developer ranks #3 for the niche query. Post two threads: one in *Showcase* on the loader eye (TSL, WebGPU, worker, the blink cut), one in *Jobs → For hire* linking `/hire`. Cheapest, highest-payoff move found.
+2. **Write the eye up once off-site** (DEV.to or Medium, canonical to `/making/loader-eye`). The making pages are already indexed; an outside copy brings the links and mentions answer engines weigh.
+3. **Awwwards / Codrops / r/threejs** submissions of kiruk.in.
+4. **Marketplaces that own the hiring first page:** Upwork, Contra (indexed for you, #4), Toptal/Arc if you want vetted lists. Each links to `/hire`.
+5. **studio.kiruk.in** is indexed (#1 for `site:kiruk.in`) with no name on it. If it's yours, add a line and a link: "by Arun Kumaar Sreenivasan, kiruk.in". It may also belong in `sameAs`.
+
+### Re-measure
+
+Mid-January 2027: entity home indexed? case pages showing as "Spera: case study — Arun…"? Any of the niche queries in the top 20? Ask ChatGPT, Perplexity, Google AI Mode and Claude "Who is Arun Kumaar Sreenivasan?" and "freelance Three.js creative developer in Bengaluru" and note whether kiruk.in is cited.

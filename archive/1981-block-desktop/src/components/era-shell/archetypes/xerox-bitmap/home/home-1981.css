@@ -1,0 +1,574 @@
+/* 1981, the desktop built of blocks. Everything solid is drawn on one canvas
+   (block-desk.ts); this file places the real links over it and sets the text
+   of the windows. Gray is the site's; blue is only ever the visitor's. */
+
+html:has(#home-1981) [data-xerox-shell] {
+  display: none;
+}
+
+html:has(#home-1981:not([hidden] *)),
+body:has(#home-1981:not([hidden] *)) {
+  overflow: hidden;
+}
+
+.bk {
+  --ink: #17181b;
+  --mid: #5b5d61;
+  --soft: #96989a;
+  --gray: #c6c7c5;
+  --lit: #f6f6f2;
+  --blue: #2536a8;
+  --dot: 4px;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  /* the Star's empty screen: gray, made of dots */
+  background-color: #c9cac8;
+  background-image: conic-gradient(#b2b4b4 25%, transparent 0), conic-gradient(#b2b4b4 25%, transparent 0);
+  background-size: calc(var(--dot) * 4) calc(var(--dot) * 2);
+  background-position:
+    0 0,
+    calc(var(--dot) * 2) var(--dot);
+  color: var(--ink);
+  /* the picture answers the finger itself */
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  /* a 1-bit arrow, its tip at the point */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M0 0h2v2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h2v2h-8v2h2v4h2v4h-2v2h-4v-2h-2v-4h-2v-2h-2v2h-2v2h-2z'/%3E%3Cpath fill='%2317181b' d='M2 4h2v2h2v2h2v2h2v2h2v2h2v2h-6v4h2v4h2v2h-2v-2h-2v-4h-2v-2h-2v2h-2z'/%3E%3C/svg%3E")
+      1 1,
+    default;
+}
+
+/* The pixel face joins f and i into what reads as an A. Asked for by id, because
+   every `font` shorthand below would turn the joining on again. */
+#home-1981 * {
+  font-variant-ligatures: none;
+}
+
+.bk-glass,
+.bk-glass canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bk-unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* the message line a Star keeps along the top of its screen */
+.bk-line {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top, 72px) + 6px);
+  translate: -50% 0;
+  max-width: min(94vw, 880px);
+  margin: 0;
+  padding: 3px 12px 4px;
+  overflow: hidden;
+  background: var(--lit);
+  border: 1px solid var(--ink);
+  font: 500 16px/1.3 var(--bk-chrome);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.bk[data-open] .bk-line {
+  visibility: hidden;
+}
+
+.bk-spots ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.bk-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+  /* solids overlap on the glass: only the one pointed at takes the click */
+  pointer-events: none;
+  /* the pointing hand of the first desktops */
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='32' shape-rendering='crispEdges'%3E%3Cpath fill='%2317181b' d='M10 0h4v2h2v8h4v2h4v2h4v2h2v10h-2v4h-2v2H12v-2h-2v-2H8v-2H6v-2H4v-2H2v-2H0v-6h4v2h4V2h2z'/%3E%3Cpath fill='%23fff' d='M10 2h4v14h2v-4h4v4h2v-2h2v4h2v-2h2v10h-2v4H12v-2h-2v-2H8v-2H6v-2H4v-2H2v-4h2v2h2v2h2v2h2z'/%3E%3C/svg%3E")
+      12 1,
+    pointer;
+}
+
+.bk-spot[data-lit] {
+  pointer-events: auto;
+}
+
+/* the name is printed on the solid; this copy is for whoever cannot see it */
+.bk-spot > span {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bk-spot:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+/* ── the rack of blocks ── */
+
+/* under the desk's near corner, where it slopes away and hides nothing */
+.bk-rack {
+  position: absolute;
+  left: 26px;
+  bottom: calc(var(--foot, 60px) + 6px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 14px 4px 5px;
+  background: var(--lit);
+  border: 1px solid var(--ink);
+  transition: translate 260ms steps(5, end);
+}
+
+.bk:not([data-done]) .bk-rack,
+.bk[data-open] .bk-rack {
+  translate: 0 160px;
+}
+
+.bk-rack > div {
+  display: flex;
+}
+
+.bk-rack [role="radio"] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: inherit;
+}
+
+.bk-rack [role="radio"] svg {
+  translate: 0 0;
+}
+
+.bk-rack [role="radio"]:hover svg {
+  translate: 0 -3px;
+}
+
+/* what is chosen is shown in the negative, as on a Star */
+.bk-rack [aria-checked="true"] {
+  background: var(--ink);
+}
+
+.bk-rack p {
+  margin: 0;
+  font: 500 15px/1.25 var(--bk-chrome);
+  white-space: nowrap;
+}
+
+.bk-line b,
+.bk-clear b {
+  font-weight: 600;
+}
+
+.bk-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .bk-mouse {
+    display: none;
+  }
+
+  .bk-touch {
+    display: inline;
+  }
+}
+
+.bk-clear {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--ink);
+  background: none;
+  color: var(--blue);
+  font: 600 15px/1 var(--bk-chrome);
+  cursor: inherit;
+}
+
+.bk-clear:hover {
+  background: var(--ink);
+  color: var(--lit);
+}
+
+.bk-rack button:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+/* ── the windows: the wall is on the canvas, the words are here ── */
+
+.bk-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  cursor: auto;
+}
+
+.bk-window[data-up] {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 140ms steps(3, end);
+}
+
+.bk-window header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding: 0 6px;
+}
+
+.bk-window header button {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  min-width: 34px;
+  padding: 0 10px 1px;
+  position: relative;
+  border: 1px solid var(--ink);
+  border-radius: 5px;
+  background: var(--lit);
+  color: var(--ink);
+  font: 600 15px/1 var(--bk-chrome);
+  cursor: inherit;
+}
+
+/* a finger needs more than the button's own height */
+.bk-window header button::after {
+  content: "";
+  position: absolute;
+  inset: -8px -3px;
+}
+
+.bk-window header button:hover {
+  background: var(--ink);
+  color: var(--lit);
+}
+
+.bk-window header button:focus-visible,
+.bk-text a:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: 2px;
+}
+
+.bk-window h2 {
+  margin: 0 auto;
+  padding: 3px 14px 4px;
+  background: var(--lit);
+  border: 1px solid var(--ink);
+  font: 600 18px/1.1 var(--bk-chrome);
+  letter-spacing: 0;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.bk-window i {
+  width: 9px;
+  height: 13px;
+  background: currentColor;
+  clip-path: polygon(0 0, 20% 0, 20% 14.3%, 40% 14.3%, 40% 28.6%, 70% 28.6%, 70% 42.8%, 100% 42.8%, 100% 57.2%, 70% 57.2%, 70% 71.4%, 40% 71.4%, 40% 85.7%, 20% 85.7%, 20% 100%, 0 100%);
+}
+
+.bk-window i[data-way="back"] {
+  rotate: 180deg;
+}
+
+.bk-text {
+  flex: 1;
+  min-height: 0;
+  margin: 2px;
+  overflow-y: auto;
+  /* back from the site's thin bar, so that the one below is drawn */
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  user-select: text;
+  padding: 24px 40px 32px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+/* the Star's own kind of scroll bar: arrows at the ends, a block between */
+.bk-text::-webkit-scrollbar {
+  width: 22px;
+}
+
+.bk-text::-webkit-scrollbar-track {
+  border-left: 1px solid var(--ink);
+  background: conic-gradient(#b2b4b4 25%, #dcdcd9 0) 0 0 / 6px 6px;
+}
+
+.bk-text::-webkit-scrollbar-thumb {
+  background: var(--lit);
+  border: 1px solid var(--ink);
+  border-right: 0;
+}
+
+.bk-text p {
+  margin: 0 0 14px;
+}
+
+.bk-text .bk-lead {
+  font-size: 25px;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.bk-text h4 {
+  margin: 0 0 4px;
+  font: 600 20px/1.2 var(--bk-chrome);
+  color: inherit;
+}
+
+.bk-text h4 span {
+  margin-right: 4px;
+  font-weight: 600;
+}
+
+/* numbers are set in the print face: the pixel face's 5 reads as an S */
+.bk-window h2 span,
+.bk-text h4 span,
+.bk-line b,
+.bk-clear b,
+.bk-spot b,
+.bk-figures strong {
+  font-family: var(--bk-print);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.bk-text .bk-by {
+  margin: 0 0 6px;
+  font-size: 15.5px;
+  color: var(--mid);
+}
+
+.bk-text ul,
+.bk-text ol {
+  margin: 0 0 16px;
+  padding: 0 0 0 18px;
+  list-style: square;
+}
+
+.bk-text .bk-rows,
+.bk-text .bk-links {
+  padding: 0;
+  list-style: none;
+}
+
+.bk-rows > li {
+  padding: 14px 0 4px;
+  border-top: 1px solid var(--ink);
+}
+
+.bk-rows > li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.bk-figures > li {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.bk-figures strong {
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.bk-quarters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 28px;
+}
+
+.bk-links > li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--soft);
+}
+
+.bk-links a {
+  padding: 7px 0;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.bk-links a:hover {
+  background: var(--ink);
+  color: var(--lit);
+}
+
+@media (width < 720px) {
+  .bk-line {
+    font-size: 14px;
+    white-space: normal;
+    width: max-content;
+    max-width: 94vw;
+  }
+
+  .bk-rack {
+    left: 50%;
+    translate: -50% 0;
+    gap: 8px;
+    padding: 4px;
+  }
+
+  .bk:not([data-done]) .bk-rack,
+  .bk[data-open] .bk-rack {
+    translate: -50% 160px;
+  }
+
+  .bk-rack [role="radio"] {
+    width: 42px;
+  }
+
+  .bk-rack p {
+    padding-right: 4px;
+    font-size: 13px;
+  }
+
+  .bk-rack p {
+    display: grid;
+  }
+
+  .bk-text {
+    padding: 18px 18px 26px;
+    font-size: 16.5px;
+  }
+
+  .bk-text .bk-lead {
+    font-size: 21px;
+  }
+
+  .bk-window h2 {
+    font-size: 16px;
+    padding-inline: 8px;
+  }
+
+  .bk-quarters {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .bk-figures > li {
+    grid-template-columns: 92px 1fr;
+  }
+
+  .bk-figures strong {
+    font-size: 29px;
+  }
+}
+
+/* ── without WebGL2: the same things, flat ── */
+
+.bk[data-flat] {
+  overflow: auto;
+  padding: calc(var(--top, 72px) + 24px) 24px 90px;
+}
+
+.bk[data-flat] .bk-glass,
+.bk[data-flat] .bk-line {
+  display: none;
+}
+
+.bk[data-flat] .bk-spots > nav,
+.bk[data-flat] .bk-spots > ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bk[data-flat] .bk-spot {
+  position: relative;
+  /* the picture can be lost half way through: let go of where it had put them */
+  transform: none !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 84px;
+  padding: 14px;
+  pointer-events: auto;
+  background: var(--lit);
+  border: 3px solid var(--ink);
+}
+
+.bk[data-flat] .bk-spot > span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+  font: 600 18px/1.25 var(--bk-chrome);
+}
+
+.bk[data-flat] .bk-unseen:is(h1) {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  margin-bottom: 18px;
+  font: 600 36px/1.1 var(--bk-chrome);
+}
+
+.bk[data-flat] .bk-window[data-shown] {
+  position: fixed;
+  inset: calc(var(--top, 72px) + 12px) 24px calc(var(--foot, 60px) + 12px) !important;
+  width: auto !important;
+  height: auto !important;
+  background: var(--lit);
+  border: 3px solid var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bk-window[data-up],
+  .bk-rack {
+    transition: none;
+  }
+}
