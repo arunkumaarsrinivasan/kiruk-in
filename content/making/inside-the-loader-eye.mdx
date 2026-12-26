@@ -4,37 +4,37 @@ kind: interface
 made: "Dec 2026"
 order: 1.5
 image: /eye/posters/1970-wide.avif
-tldr: "One eye, drawn live in the browser and lit only by the screen in front of it. It took four tries in six months, and it changes era by blinking. The loader eye as a narrated lesson."
+tldr: "One eye, drawn live in the browser, and the screen in front of it is its main light. It took four tries between May and October, and it changes era by blinking. This is the loader eye as a narrated lesson."
 lineage:
   - "from | loader-eye"
   - "uses | page-is-the-light"
   - "uses | grid-measure"
   - "uses | blink-cut"
-updated: "2026-12-02"
+updated: "2026-12-24"
 ---
 
-The site opens on an eye that fills the frame. You stand where the screen stands, and look back at the one person using it.
+This site opens on one eye, as big as your screen. You're standing where the screen stands, looking back at the person who is using it.
 
-## One eye, ten screens
+## ten screens
 
-Scroll, and the eye blinks. When it opens, the screen in front of it has changed. So has everything a screen does to a face: the light, the grain, the way the picture is drawn. It is the same person in all ten eras. Only the screen changes.
+Scroll, and the eye blinks. When it opens, the screen in front of it has changed. So the light changes, the grain changes, and the way the picture is drawn changes too. It's the same person in all ten eras. Only the screen changes.
 
 <Eras />
 
 <Cap>
 
-**The same eye in ten eras, 1970 to 2026.** These are the loader's own stills, painted before any shader has compiled.
+**The same eye in ten eras, 1970 to 2026.** These are stills taken from the loader, the ones it shows when the live eye is late.
 
 </Cap>
 
-## Four tries
+## four tries
 
-It took four eyes to get here. In May it was a mark: two rings and a pupil that followed the cursor. In September it was a painting, one shader that faked a whole eye in two dimensions. In October it became a body, a small 3D scene built over four days. By the end of October it was a person, measured against a photograph of my own eye.
+It took four eyes to get here. The first one on the loading screen was a small drawing, and its pupil followed the cursor. The second was a painting, one shader that faked a whole eye in two dimensions. The third was a small 3D scene, built over four days in October. And by the end of October we had measured it against a photo of my own eye.
 
 <GraphTimeline title="Four eyes">
 
-- May 2026: A mark — SVG and a spring
-- Sep 2026: A painting — one GLSL fragment shader, 2D
+- May to Jun 2026: A mark — SVG and a spring
+- Aug to Sep 2026: A painting — GLSL, 2D
 - 17 to 20 Oct 2026: A body — three.js TSL on WebGPU, 3D
 - **28 to 29 Oct 2026: A person — measured against my own eye, drawn from a worker**
 
@@ -42,15 +42,15 @@ It took four eyes to get here. In May it was a mark: two rings and a pupil that 
 
 <Cap>
 
-**Four eyes in six months.** Each one replaced the last; none of them was thrown away before the next could do more.
+**Four eyes, May to October.** The second one is still in the site, in case the 3D eye can't start.
 
 </Cap>
 
-## The page is the light
+## the light
 
-The eye has one light, and it is the screen. Each era's real home page sits in front of it at its true size. For 1970 that is a tube 244 by 183 millimetres, 600 millimetres from the face. It lights the skin, and its mirror image is the only bright thing in the cornea.
+The main light on the eye is the screen. We put each era's real home page in front of it, much bigger than life, so you can read it in the reflection. The real one for 1970 is a tube, 244 by 183 millimetres, about 600 millimetres from the face. That size only decides how soft the shadows are. The page lights the skin, and its mirror image is the brightest thing in the cornea.
 
-<Pupil text="The pupil reads the page. The average brightness of the screen sets its width, about a fifth of a second late. It closes fast and reopens slowly. A white page gives a small pupil and a slight squint. The dark 1970 terminal gives a wide one. Colour arrives as light, never as pigment: the iris stays dark brown, and the green on it comes from the tube, the way it would in a room." />
+<Pupil text="The pupil follows the brightness of the page, about a fifth of a second late. It closes fast and reopens slowly. A white page gives a small pupil and a slight squint. The dark 1970 terminal gives a wide one. We don't paint the era into the iris. It stays dark brown, and the green you see on it comes from the tube, the way it would if you were sitting there." />
 
 <Cap>
 
@@ -60,44 +60,44 @@ The eye has one light, and it is the screen. Each era's real home page sits in f
 
 So the pupil follows the page. A white page closes it. A dark terminal opens it wide. It closes fast and reopens slowly.
 
-## Measured on a grid
+## on a grid
 
-For three days the references were strangers' eyes. Then I replaced them with a photograph of my own, and the work changed from a convincing eye to this eye.
+For three days we worked from photos of other people's eyes. Then I gave a photo of my own, and after that the render had to match this eye.
 
-The iris is close to 11.8 millimetres across in everyone, so it gives the scale. Both pictures got a one millimetre grid. On the grid, both corners of my eye sit below the centre of the iris: the inner one by about 3 millimetres, the outer by about 1.9. The render had its inner corner only 0.9 low. That gap was the robotic feeling nobody could name.
+An iris is close to 11.8 millimetres across in most adults, so it tells you the scale of a photo. We put a one millimetre grid over both pictures. In my photo both corners of the eye sit below the centre of the iris. The inner one is lower by about 3 millimetres, the outer by about 1.9. In the render the inner corner was only 0.9 low. I'd been saying it looked too perfect, like a robotic eye. Now we had a number to fix.
 
 <GridStudy />
 
 <Cap>
 
-**The painter's grid, with a ruler the eye carries itself.** Shape is read off the grid and never judged by feel.
+**My photo and the render on the same grid.** The iris in each picture is the ruler.
 
 </Cap>
 
-## It moves like an eye
+## how it moves
 
-A still eye is a glass eye. A busy one is worse. So the eye jumps, it does not glide. A jump takes 2.2 milliseconds for each degree, plus 21, and lands slightly short. Between jumps it is never quite still: it drifts, and makes tiny corrective flicks.
+If the eye is still, it looks like glass. A busy one is worse. So it jumps and stops, it doesn't glide. A jump takes about 2.2 milliseconds for each degree, plus 21, and lands slightly short. That formula goes back to a book by Carpenter, from 1988. Between jumps the eye is never quite still. It drifts, and makes tiny corrective flicks.
 
-<Stops text="In 1970 the eye reads. Five lines, about three quarters of a second a stop, and a blink every five and a half seconds. The lids rise as it looks up, and the brow goes with them, moved by seven muscles. At rest only the eye moves." />
+<Stops text="At first the 1970 eye was reading. Five lines, about three quarters of a second a stop, and that's slower than you're reading this. Then I asked for the eye to look straight at you, like a person in front of you would. So now it does that in every era, and the reading is gone." />
 
 <Cap>
 
-**The 1970 eye, reading.** Each dot is a stop. Move across the text to place them yourself.
+**How an eye reads.** Each dot is a stop. Move across the text to place them yourself.
 
 </Cap>
 
-## Cut by a blink
+## the blink
 
-Changing era is a blink. The old picture leaves the way its machine switched off. The lids are shut for the swap. The new one arrives the way its machine warmed up.
+Changing era is a blink. The old picture leaves the way its machine switched off. The lids are shut for the swap. The new one comes in the way its machine warmed up.
 
-<Lids text="1970 collapses to a line and a dot, like a tube losing power. While the lids are shut, the screen in front of the eye is swapped. When they lift, 1981 draws itself in from the top, in black and white dots." />
+<Lids text="1970 shrinks to a line and a dot, like a tube losing power. While the lids are shut, we swap the screen in front of the eye. When they lift, 1981 draws itself in from the top, in black and white dots." />
 
 <Cap>
 
-**A cut, set inside the lids.** Press the paragraph to blink.
+**The same cut, inside the lids.** Press the paragraph to blink.
 
 </Cap>
 
-## How it was made
+## how we made it
 
-I art-directed this and reviewed every round. Most of the code was written with Claude Code. Each part was built on a bench page first, one layer at a time, and nothing moved on until I had looked at renders and said yes. The dead ends stay on record, because they explain the thing that shipped.
+I gave the direction and looked at the rounds, and most of the code was written with Claude Code. We built it on a separate lab page, one layer at a time. While we were building the body, we didn't move on until I had looked at renders and said yes. The ones that didn't work are still on this site, because they're part of how it was made.

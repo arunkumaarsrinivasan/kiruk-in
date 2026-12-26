@@ -972,7 +972,6 @@ export const portfolioData: PortfolioData = {
       },
       links: {
         live: 'https://www.spera.bot',
-        github: 'https://github.com/arunkumaarsrinivasan',
       },
       timeline: {
         startDate: '2026-02-01',

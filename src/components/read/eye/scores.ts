@@ -19,11 +19,11 @@ const eye: Cue[] = [
   { on: "through the pupil", do: "dive" },
 
   // a painting, and its ceiling
-  { on: "the only light", do: "light" },
+  { on: "lights the eye", do: "light" },
   { on: "a ceiling", do: "bump" },
   { on: "every pixel", do: "pixels" },
   { on: "Nothing had depth", do: "flat" },
-  { on: "could not defocus", do: "depth" },
+  { on: "couldn't go soft", do: "depth" },
   { on: "cast a shadow", do: "shadow" },
   { on: "slides behind", do: "slide" },
 
@@ -36,7 +36,7 @@ const eye: Cue[] = [
 
   // the real eye, and the grid
   { on: "this eye", do: "tight" },
-  { on: "looking could not", do: "grid" },
+  { on: "looking couldn't", do: "grid" },
   { on: "3 mm", do: [["measure", 3, "l", "inner corner"]] },
   { on: "about 1.9", do: [["measure", 1.9, "r", "outer corner"]] },
   { on: "0.9 mm", do: [["measure", 0.9, "l2", "the render"]] },
@@ -111,7 +111,7 @@ const insideLoader: Cue[] = [
   { on: "only 0.9", do: [["measure", 0.9, "l2", "the render"]] },
 
   { on: "busy one is worse", do: "busy" },
-  { on: "does not glide", do: "jump" },
+  { on: "doesn't glide", do: "jump" },
   { on: "slightly short", do: "short" },
   { on: "quite still", do: "drift" },
   { on: "corrective flicks", do: [["flick"], ["fig", "stops", "play"]] },

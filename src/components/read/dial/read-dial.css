@@ -30,7 +30,7 @@ html.rd-snap { scroll-snap-type: y proximity; }
 [data-era-surface='2026'] .read-dial { --rd-hair: 0.7; --rd-lit: var(--text-main); }
 
 .rd-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.rd-stops i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; scroll-margin-top: var(--nav); }
+.rd-stops i { position: absolute; left: 0; width: 1px; height: 1px; scroll-snap-align: start; } /* the root's scroll-padding already allows for the lid */
 .read-dial a, .read-dial button, .read-dial input { touch-action: manipulation; }
 .read-dial button:focus-visible, .read-dial a:focus-visible { outline: 2px solid var(--rd-lit); outline-offset: 2px; }
 
@@ -73,7 +73,7 @@ html.rd-snap { scroll-snap-type: y proximity; }
 .rd-find input::placeholder { color: var(--rd-quiet); opacity: 0.75; }
 .rd-find input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .rd-fact { margin: 0; font-size: 0.8125rem; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--rd-quiet); }
-.rd-hint { margin: 0.5rem 0 0; font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rd-quiet); opacity: 0.8; }
+.rd-hint { margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--rd-quiet); }
 
 /* the main list and its sublist */
 .rd-shelves, .rd-kinds { list-style: none; margin: 0; padding: 0; }
@@ -124,8 +124,8 @@ html.rd-snap { scroll-snap-type: y proximity; }
 .rd-bracket { fill: none; stroke: var(--rd-ink); stroke-width: 1.2; opacity: 0.6; }
 .rd-bracket.rd-kind { stroke-width: var(--rd-hair); opacity: 0.4; }
 .rd-bracket.is-lit { stroke: var(--rd-lit); opacity: 1; }
-.rd-group { fill: var(--rd-ink); font-size: 10.5px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.85; }
-.rd-group.rd-kind { font-size: 9px; font-weight: 400; letter-spacing: 0.14em; opacity: 0.6; }
+.rd-group { fill: var(--rd-ink); font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.9; }
+.rd-group.rd-kind { font-size: 10.5px; font-weight: 400; letter-spacing: 0.08em; opacity: 0.75; }
 .rd-group.is-lit { fill: var(--rd-lit); opacity: 1; filter: var(--rd-glow); }
 .rd-tick__line { stroke: var(--rd-ink); stroke-width: var(--rd-hair); opacity: 0.6; }
 .rd-tick__line--major { stroke-width: 2.4; opacity: 0.9; }
@@ -159,9 +159,10 @@ html.rd-snap { scroll-snap-type: y proximity; }
   from { stroke-dashoffset: 0.035; }
   75%, to { stroke-dashoffset: -1.065; }
 }
-.rd-links.is-peeking .rd-lit:not(.is-peek) .rd-link { opacity: 0.25; }
-.rd-links.is-peeking .rd-lit:not(.is-peek) .rd-pulse { display: none; }
-.rd-links .rd-lit.is-peek .rd-link { stroke-width: 2.4; }
+
+/* the eye turned to the page pointed at, and the line it looks along */
+.rd-gaze { transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1); }
+.rd-sight { stroke: var(--rd-lit); stroke-width: 1.6; stroke-linecap: round; filter: var(--rd-glow); }
 
 /* the pupil: the page in focus, its picture true colour */
 .rd-pupil {
@@ -175,20 +176,14 @@ html.rd-snap { scroll-snap-type: y proximity; }
   color: var(--rd-ink);
   text-decoration: none;
 }
-.rd-pupil__img { position: absolute; inset: 0 0 30% 0; background-size: cover; background-position: center 45%; transition: background-image 200ms ease-out; }
+.rd-pupil__img { position: absolute; inset: 0; border-radius: 50%; background-size: cover; background-position: center; animation: rd-in 160ms ease-out; }
+@keyframes rd-in { from { opacity: 0; } }
 .rd-pupil__img[data-poster] { opacity: 0.55; }
-.rd-pupil::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 34%, var(--rd-bg) 64%); pointer-events: none; }
-.rd-pupil__text { position: absolute; z-index: 1; left: 50%; bottom: 13%; display: flex; flex-direction: column; align-items: center; width: 74%; transform: translateX(-50%); text-align: center; }
-.rd-pupil__kick { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rd-lit); }
-.rd-pupil__title { margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.2; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.rd-pupil__sub { margin-top: 3px; font-size: 10.5px; line-height: 1.35; color: var(--rd-quiet); font-variant-numeric: tabular-nums; }
 .rd-pupil:focus-visible { outline: 2px solid var(--rd-lit); outline-offset: 3px; }
-@media (hover: hover) and (pointer: fine) {
-  .rd-pupil:hover .rd-pupil__title { text-decoration: underline; text-underline-offset: 0.2em; }
-}
-
-/* titles along their rays */
-.rd-label-at { position: absolute; width: 0; height: 0; transform-origin: 0 0; }
+/* titles along their rays; the layer turns with the dial, and takes no pointer of its own */
+.rd-titles { position: absolute; inset: 0; pointer-events: none; }
+.rd-titles .rd-label { pointer-events: auto; }
+.rd-label-at { position: absolute; width: 0; height: 0; transform-origin: 0 0; transition: opacity 160ms ease-out; }
 .rd-label {
   position: absolute;
   top: 0;
@@ -202,15 +197,15 @@ html.rd-snap { scroll-snap-type: y proximity; }
 }
 .rd-label--r { left: 0; }
 .rd-label--l { right: 0; text-align: right; }
-.rd-label__in { display: inline-flex; flex-direction: column; max-width: 100%; line-height: 1.15; }
-.rd-label--l .rd-label__in { align-items: flex-end; }
-.rd-label__title { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.25; }
-.rd-label__meta { font-size: 9.5px; color: var(--rd-quiet); font-variant-numeric: tabular-nums; }
+/* one line, always: a second one runs into the next page's name */
+.rd-label__in { display: inline-flex; align-items: baseline; gap: 0.5em; max-width: 100%; line-height: 1.15; }
+.rd-label__title { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; line-height: 1.25; }
+.rd-label__meta { flex: none; font-size: 11px; color: var(--rd-quiet); font-variant-numeric: tabular-nums; }
 .rd-label.is-lit .rd-label__title, .rd-label.is-focus .rd-label__title { color: var(--rd-lit); }
 .rd-label.is-focus { background: color-mix(in srgb, var(--rd-bg) 86%, transparent); }
 .rd-label.is-focus .rd-label__title { font-weight: 700; }
-.rd-label.is-lit .rd-label__meta { color: var(--rd-lit); text-transform: uppercase; letter-spacing: 0.12em; font-size: 8.5px; }
-.rd-label.is-hidden:not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
+.rd-label.is-lit .rd-label__meta { color: var(--rd-lit); }
+.rd-titles .rd-label.is-hidden:not(:focus-visible) { opacity: 0 !important; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) {
   .rd-label:hover .rd-label__title { text-decoration: underline; text-underline-offset: 0.2em; }
 }
@@ -237,15 +232,18 @@ html.rd-snap { scroll-snap-type: y proximity; }
 
 @media (prefers-reduced-motion: reduce) {
   .rd-pulse { display: none; }
-  .rd-link, .rd-label { transition: none; }
+  .rd-link, .rd-label, .rd-label-at, .rd-gaze { transition: none; }
+  .rd-pupil__img { animation: none; }
 }
 
 /* ---------- the globe (1120 px and wider): as Read inside the eye (components/read/eye/eye.css .gl-*) ---------- */
 
 .read-dial[data-globe] .rd-screen--globe { display: block; padding: 0; gap: 0; }
 .rd-cell--globe { position: absolute; z-index: 2; }
-.rd-top { position: absolute; z-index: 4; top: clamp(0.75rem, 2vh, 1.5rem); left: clamp(1rem, 3vw, 3rem); width: clamp(14rem, 18vw, 20rem); display: flex; flex-direction: column; gap: 0.4rem; }
+.rd-top { position: absolute; z-index: 4; top: clamp(0.75rem, 2vh, 1.5rem); right: clamp(1rem, 3vw, 3rem); width: clamp(13rem, 16vw, 18rem); display: flex; flex-direction: column; gap: 0.4rem; }
 .rd-hint--globe { position: absolute; z-index: 4; left: clamp(1rem, 3vw, 3rem); bottom: 0.5rem; margin: 0; }
+/* a low window brings the last shelf's name down to it: two short lines stay clear */
+@media (max-height: 780px) { .rd-hint--globe { max-width: 12rem; line-height: 1.35; } }
 
 .rd-rims {
   position: absolute;
@@ -267,14 +265,16 @@ html.rd-snap { scroll-snap-type: y proximity; }
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  pointer-events: auto;
   transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1), opacity 320ms ease-out;
 }
+/* only the names take the pointer: on the left rim an item's own box is left lying over the dial */
+.rd-rim li > * { pointer-events: auto; }
 .rd-rim__tick { flex: none; width: 14px; height: 1px; background: currentColor; opacity: 0.6; }
 
 /* left rim: names to the left of the rim, read toward it */
 .rd-rim--l li > button {
   all: unset;
+  pointer-events: auto;
   box-sizing: border-box;
   display: flex;
   flex-direction: row-reverse;
@@ -286,9 +286,10 @@ html.rd-snap { scroll-snap-type: y proximity; }
   white-space: nowrap;
 }
 .rd-rim--l .rd-rim__tick { margin-right: -7px; }
-.rd-rim--l .rd-rim__name { display: inline-flex; align-items: baseline; gap: 0.55rem; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; line-height: 1.5; }
-.rd-rim--l li[data-kind="shelf"] .rd-rim__name { align-items: center; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rd-ink); }
-.rd-rim__n { font-size: 0.72rem; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--rd-quiet); opacity: 0.8; }
+.rd-rim--l .rd-rim__name { display: inline-flex; align-items: baseline; gap: 0.55rem; font-size: 0.9rem; line-height: 1.5; }
+.rd-rim__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rd-rim--l li[data-kind="shelf"] .rd-rim__name { align-items: center; font-size: 0.95rem; font-weight: 700; color: var(--rd-ink); }
+.rd-rim__n { flex: none; font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--rd-quiet); opacity: 0.8; }
 .rd-rim--l li[data-on] .rd-rim__name { color: var(--rd-lit); }
 .rd-rim--l li[data-on] .rd-rim__tick { background: var(--rd-lit); opacity: 1; }
 .rd-rim--l li[data-on][data-kind="kind"] .rd-rim__tick { width: 24px; height: 2px; margin-right: -12px; }
@@ -300,24 +301,25 @@ html.rd-snap { scroll-snap-type: y proximity; }
   .rd-rim--l li > button:hover .rd-rim__name { color: var(--rd-lit); }
 }
 
-/* right rim: the page on the reading line, set on down the rim */
-.rd-rim--r li { display: flex; align-items: center; gap: 0.7rem; color: var(--rd-quiet); }
-.rd-rim--r li > * { transform: translateY(-50%); }
-.rd-rim--r li > .rd-rim__tick { transform: translateY(-50%); margin-left: -7px; }
-.rd-rim--r li[data-kind="title"] .rd-rim__tick { width: 24px; height: 2px; margin-left: -12px; background: var(--rd-lit); opacity: 1; }
-.rd-rim--r li[data-kind="kick"] .rd-rim__tick,
-.rd-rim--r li[data-kind="sum"] .rd-rim__tick,
-.rd-rim--r li[data-kind="go"] .rd-rim__tick { opacity: 0; }
-.rd-rim__body { min-width: 0; }
-.rd-rim__kick { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rd-lit); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-.rd-rim__title { margin: 0; font-family: var(--font-main); font-size: 24px; font-weight: 700; line-height: 1.15; text-wrap: balance; color: var(--rd-ink); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.rd-rim__sum { margin: 0; font-size: 15px; line-height: 1.5; color: var(--rd-quiet); text-wrap: pretty; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
-.rd-rim__meta { display: block; font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--rd-quiet); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rd-rim__sec { display: block; font-size: 0.875rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rd-rim__sec span { margin-right: 0.5rem; color: var(--rd-lit); font-variant-numeric: tabular-nums; }
-.rd-rim__go { font-size: 0.95rem; font-weight: 700; color: var(--rd-lit); text-decoration: none; }
+/* beside the right rim: the page being looked at. A float the shape of the globe sets each line's start, so the
+   words are level and their edge is the globe's. The blocks reach under the globe: only the link takes the pointer. */
+.rd-side { position: absolute; z-index: 3; right: clamp(1rem, 2.2vw, 2rem); overflow: clip; pointer-events: none; }
+.rd-side > * { margin: 0; }
+.rd-side__globe { float: left; height: 100%; }
+.rd-side__kick { position: absolute; z-index: 3; right: clamp(1rem, 2.2vw, 2rem); margin: 0; font-size: 0.8125rem; line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--rd-quiet); pointer-events: none; }
+.rd-side__title { font-family: var(--font-main); font-weight: 700; overflow-wrap: break-word; color: var(--rd-ink); }
+.rd-side__go { padding-top: 0.7rem; font-size: 1rem; font-weight: 700; line-height: 1.4; color: var(--rd-quiet); }
+.rd-side__go a { position: relative; color: var(--rd-lit); text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in oklch, currentColor 45%, transparent); text-underline-offset: 0.28em; pointer-events: auto; transition: text-decoration-color 150ms ease-out; }
+/* a finger's worth of room round the words */
+.rd-side__go a::before { content: ""; position: absolute; inset: -0.7rem -0.5rem; }
+.rd-side__fact { padding-top: 0.35rem; font-size: 0.8125rem; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--rd-quiet); }
+.rd-side__sum { padding-top: 0.9rem; font-size: 0.9375rem; line-height: 1.5; color: color-mix(in oklch, var(--rd-ink) 82%, var(--rd-bg)); }
+.rd-side[data-short] .rd-side__rest { display: none; }
+.rd-side__in { padding: 0.9rem 0 0; list-style: none; font-size: 0.8125rem; line-height: 1.45; color: var(--rd-quiet); }
+.rd-side__in li { padding-bottom: 0.3rem; }
+.rd-side__in li span { margin-right: 0.35rem; font-variant-numeric: tabular-nums; color: var(--rd-lit); }
 @media (hover: hover) and (pointer: fine) {
-  .rd-rim__go:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  .rd-side__go a:hover { text-decoration-color: currentColor; }
 }
 @media (prefers-reduced-motion: reduce) {
   .rd-rim li { transition: none; }

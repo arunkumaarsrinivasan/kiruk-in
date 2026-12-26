@@ -1,10 +1,10 @@
 ---
 title: The shader eye
 kind: interface
-made: "Sep 2026"
+made: "Aug to Sep 2026"
 order: 11
 image: /making/loader-eye/gen2-glsl-2003.webp
-tldr: "The second eye was a painting: one 850-line GLSL fragment shader that faked a whole eye in 2D on a full-screen quad. It found the idea of the page in the cornea, and then it hit its ceiling."
+tldr: "The second eye was a painting, a whole eye faked in 2D by one file of GLSL on a flat rectangle. It's the one that put the page in the cornea, and then we couldn't take it any further."
 lineage:
   - "from | svg-eye-mark"
 ---
@@ -12,30 +12,40 @@ lineage:
 <Pair>
 <Figure src="/making/loader-eye/gen2-glsl-1970.webp" alt="The shader eye in 1970, a flat green eye" w={1600} h={900}>
 
-**1970.** The same formula as on the right, in a different light.
+**1970.** It's the same code as the picture next to it, with a different screen in front of the eye.
 
 </Figure>
 <Figure src="/making/loader-eye/gen2-glsl-2003.webp" alt="The shader eye in 2003, a flat eye with a mirrored page in the cornea" w={1600} h={900}>
 
-**2003.** The site's page, mirrored, sits in the cornea. That part was new.
+**2003.** That's my name and my work in the cornea, laid out like a page from that year and mirrored.
 
 </Figure>
 </Pair>
 
-## What it was
+## what I asked for
 
-A fragment shader runs once for every pixel and answers one question: what colour is this point? This one answered it for a whole eye. Inside an almond the pixel is white. Inside a circle it is iris, with noise for fibres. A dome formula bends a painted page across the middle to stand in for a reflection.
+On 25 August I asked for one eye that covers the entire page. The first version came back as a flat mark, rings and pupils, and I said I wanted a real eye with the interface reflected in it. The next day it was closer, but still not it.
 
-There was no geometry. The lids, the lashes and the room were all the same flat plane.
+<Verdict on="the reflection and the background, Aug 2026">
 
-## What it found
+It looks like some kind of gradient. It doesn't look real.
 
-The era's screen lives in the cornea, and it is the only light. That sentence survived the rebuild unchanged, and became [a pattern of its own](/making/page-is-the-light).
+</Verdict>
 
-## Where it stopped
+## how it works
 
-- Every new detail cost every pixel, because the noise ran over the full screen each frame.
-- Lashes and lids had no depth, so they could not go out of focus or cast a shadow.
-- The iris could not slide under the cornea when the eye turned.
+A fragment shader runs once for every pixel and gives back a colour. This one, about 850 lines, checks where the pixel is. Is it inside the almond, inside the iris, on a lash, or out in the dark room? There's noise for the fibres in the iris. In the middle there's a formula for a dome, and the light bounces off that dome, so the era's page shows up there mirrored, like it would in a real eye.
 
-It stays in the site as the last fallback. If the 3D eye cannot start, this one still can.
+But there's no eyeball anywhere. The lids, the lashes and the room are all on the same flat rectangle.
+
+## what we kept
+
+The screen of the era lives in the cornea. That stayed when we built everything again, and it has [its own page](/making/page-is-the-light) now.
+
+## where it stopped
+
+- The noise ran over the full screen on every frame, so every new detail made the whole thing slower.
+- Lashes and lids had no depth, so they couldn't go out of focus or cast a shadow.
+- When the eye turned, the iris couldn't slide under the cornea.
+
+It's still in the site as the last fallback. If the 3D eye can't start, you get this one. You can also see it move next to the 3D one, in [how this site changed](/making/how-the-site-changed).

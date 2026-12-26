@@ -36,6 +36,7 @@ import { useEraTravelOptional } from "@/components/era-travel/EraTravelContext";
 import { EraNavOverlay } from "@/components/era-nav-game/EraNavOverlay";
 import { useNotebookEraOptional } from "@/components/notebook/NotebookEraContext";
 import { prefetchEraArchetype } from "@/components/era-shell/registry";
+import { prefetchEraPicker } from "@/components/era-time-machine/prefetch";
 import { useModules } from "@/contexts/ModuleContext";
 
 /** Below this width the links move into the menu and the trail hides. */
@@ -679,6 +680,8 @@ export function Navbar() {
                   type="button"
                   aria-label="All eras: open the era network"
                   title="All eras"
+                  onPointerEnter={prefetchEraPicker}
+                  onFocus={prefetchEraPicker}
                   onClick={(e) => {
                     const r = e.currentTarget.getBoundingClientRect();
                     modules.open("eras", { x: r.left + r.width / 2, y: r.top + r.height / 2 });

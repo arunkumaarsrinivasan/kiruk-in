@@ -28,95 +28,59 @@
 [data-rr] button,
 [data-rr] a { touch-action: manipulation; }
 
-.rr-end { margin-top: 4.5rem; padding-top: 2rem; border-top: 1px solid var(--rr-rule); }
+.rr-end { margin-top: 4.5rem; }
+
+/* the page to read next, where the text stops (PageEnd.tsx) */
+.rr-next { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 1.25rem 1.75rem; padding-top: 2rem; border-top: 1px solid var(--rr-rule); position: relative; }
+.rr-next p { margin: 0; }
+.rr-next__pupil { display: block; width: 9rem; height: 9rem; overflow: hidden; border: 1px solid var(--text-main); border-radius: 50%; }
+.rr-next__pupil img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1); }
+.rr-next__kick { font-size: 0.875rem; color: var(--text-muted); }
+.rr-next .rr-next__title { margin-top: 0.15rem; font-family: var(--font-heading); font-size: calc(1.75rem * var(--read-display)); line-height: 1.08; text-wrap: balance; }
+.rr-next__title a { color: var(--text-main); text-decoration: none; }
+/* the title's link is the whole of it, as every tile on Read */
+.rr-next__title a::after { content: ""; position: absolute; inset: 1rem 0 0; }
+.rr-next .rr-next__sum { margin-top: 0.5rem; max-width: 34rem; font-size: 1rem; line-height: 1.5; color: color-mix(in oklch, var(--text-main) 80%, var(--bg-main)); text-wrap: pretty; }
+.rr-next .rr-next__fact { margin-top: 0.4rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.rr-next__all { position: relative; z-index: 1; grid-column: 2; justify-self: start; font-size: 0.9375rem; }
+.rr-next__all a { display: inline-block; padding-block: 0.6rem; color: var(--rr-accent); text-decoration: underline; }
+@media (hover: hover) and (pointer: fine) {
+  .rr-next:has(.rr-next__title a:hover) .rr-next__pupil img { transform: scale(1.05); }
+  .rr-next__title a:hover { color: var(--rr-accent); text-decoration: underline; text-decoration-thickness: 2px; }
+}
+@media (max-width: 40rem) {
+  .rr-next { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .rr-next__pupil { width: 7rem; height: 7rem; }
+  .rr-next__all { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .rr-next__pupil img { transition: none; } }
 .rr-head { margin-bottom: 3rem; }
 
-/* ---------- the phone's rim, along the top under the lid ---------- */
+/* ---------- phones and narrow windows: the rim is the upper lid (LidRim.tsx) ---------- */
 
-.rm-rim {
-  position: fixed;
-  z-index: 15;
-  left: 0;
-  top: var(--rr-nav);
-  bottom: var(--rr-lid);
-  width: 24rem;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+/* no bar: ticks hang from the lid's own line, and the page fades out under the lid */
+.eye-read[data-narrow] { padding-top: 4.25rem; }
+.lr { position: fixed; z-index: 15; inset: 0 0 auto; height: calc(var(--rr-nav) + 1.25rem); pointer-events: none; }
+.lr-veil { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lr-veil path { fill: none; stroke: var(--bg-main); stroke-width: 132; filter: blur(9px); }
+.lr-grip { position: absolute; inset: 0 0 auto; height: calc(var(--lid-mid, 0.5rem) + 2.1rem); pointer-events: auto; touch-action: pan-y; }
+.lr ol { margin: 0; padding: 0; list-style: none; }
+.lr li { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lr li i { position: absolute; left: -0.5px; top: 0; width: 1px; height: 9px; background: var(--text-muted); transform-origin: 50% 0; transition: transform 160ms ease-out, background-color 160ms ease-out; }
+.lr li[data-kind="here"] i { left: -1px; width: 2px; height: 15px; background: var(--text-main); }
+.lr li[data-kind="sec"] i { height: 12px; }
+.lr li[data-done] i { background: var(--rr-accent); }
+.lr li[data-on] i { left: -1px; width: 2px; background: var(--rr-accent); transform: scaleY(1.6); }
+.lr-name { position: absolute; left: 50%; top: calc(var(--lid-mid, 0.5rem) + 1.55rem); margin: 0; width: max-content; max-width: min(34rem, 100% - 19rem); transform: translateX(-50%); font-size: 0.9rem; line-height: 1.5; text-align: center; }
+.lr-name a { display: block; overflow: hidden; padding: 0.1rem 0.5rem; white-space: nowrap; text-overflow: ellipsis; color: var(--text-main); text-decoration: none; pointer-events: auto; }
+.lr-n { margin-right: 0.5rem; font-variant-numeric: tabular-nums; color: var(--rr-accent); }
+/* on a phone the name goes below the row the logo and the menu sit in */
+@media (max-width: 40rem) {
+  .lr-name { top: calc(var(--rr-nav) - 1.1rem); max-width: calc(100% - 2rem); }
+  .lr-veil path { stroke-width: 178; }
 }
-.rm-arc { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.rm-arc circle { fill: none; stroke: var(--rr-rule); stroke-width: 1; }
-.rm-arc .rm-arc__fine { stroke-width: 6; stroke-dasharray: 1 9; opacity: 0.7; }
-.rm-mark { position: absolute; left: 118px; top: 50%; width: 40px; height: 2px; background: var(--rr-accent); transform: translateY(-50%); }
-.rm-items { position: absolute; left: 0; top: 50%; margin: 0; padding: 0; list-style: none; }
-.rm-item { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; }
-.rm-item > a,
-.rm-item > span { display: flex; align-items: center; gap: 0.75rem; transform: translateY(-50%); color: var(--text-muted); text-decoration: none; }
-.rm-tick { flex: none; width: 14px; height: 1px; margin-left: -7px; background: currentColor; opacity: 0.6; }
-.rm-name { display: block; max-width: 13rem; overflow: hidden; text-overflow: ellipsis; font-size: 0.85rem; line-height: 1.6; }
-.rm-n { margin-right: 0.45rem; font-variant-numeric: tabular-nums; color: var(--rr-accent); }
-.rm-item[data-kind="here"] .rm-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
-.rm-item[data-kind="here"] .rm-tick { width: 22px; margin-left: -11px; height: 2px; background: var(--text-main); opacity: 1; }
-.rm-item[data-kind="sec"] .rm-tick { width: 8px; margin-left: -4px; }
-.rm-item[data-kind="sec"] .rm-name { font-size: 0.8rem; max-width: 12.5rem; }
-.rm-item[data-near] .rm-name { color: var(--text-main); }
-.rm-item[data-near] .rm-tick { background: var(--rr-accent); opacity: 1; }
-.rm-shelf { position: absolute; left: 0; top: 50%; transform-origin: 0 0; white-space: nowrap; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--rr-accent); translate: -50% 0; }
-@media (hover: hover) and (pointer: fine) {
-  .rm-item > a:hover { color: var(--text-main); }
-  .rm-item > a:hover .rm-name { color: var(--rr-accent); }
-}
-
-
-
-
-/* phone and narrow windows: the rim lies along the top, under the lid */
-.eye-read[data-narrow] { padding-top: 0; }
-.eye-read[data-narrow] .rm-rim {
-  position: sticky;
-  top: var(--rr-nav);
-  bottom: auto;
-  width: auto;
-  height: 6.75rem;
-  margin: 0 calc(-1 * clamp(1.25rem, 3vw, 2.5rem)) 1.5rem;
-  background: var(--bg-main);
-  border-bottom: 1px solid var(--rr-rule);
-  touch-action: pan-y;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-/* the fade is on the rim's marks only, so the bar stays solid over the page */
-.eye-read[data-narrow] .rm-arc,
-.eye-read[data-narrow] .rm-items {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
-}
-.eye-read[data-narrow] .rm-items { left: 0; right: 0; }
-.eye-read[data-narrow] .rm-item { left: 50%; }
-.eye-read[data-narrow] .rm-mark { left: 50%; top: 12px; width: 2px; height: 26px; transform: translateX(-50%); }
-.eye-read[data-narrow] .rm-items { top: 26px; height: 3rem; }
-.eye-read[data-narrow] .rm-item > a,
-.eye-read[data-narrow] .rm-item > span { flex-direction: column; transform: translateX(-50%); }
-.eye-read[data-narrow] .rm-tick { width: 1px; height: 12px; margin: 0; }
-.eye-read[data-narrow] .rm-item[data-kind="here"] .rm-tick { width: 2px; height: 18px; margin: 0; }
-.eye-read[data-narrow] .rm-item[data-kind="sec"] .rm-tick { height: 7px; }
-.eye-read[data-narrow] .rm-name { display: none; }
-.rm-now {
-  position: absolute;
-  left: 1.25rem;
-  right: 1.25rem;
-  bottom: 0.45rem;
-  margin: 0;
-  display: grid;
-  justify-items: center;
-  text-align: center;
-  font-size: 0.95rem;
-  line-height: 1.3;
-}
-.rm-now a { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-main); text-decoration: none; padding: 0.2rem 0; }
-.rm-now small { font-size: 0.72rem; color: var(--text-muted); max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-
-
+@media (hover: hover) and (pointer: fine) { .lr-name a:hover { color: var(--rr-accent); } }
+@media (prefers-reduced-motion: reduce) { .lr li i { transition: none; } }
 
 /* ---------- the globe ---------- */
 
@@ -137,6 +101,9 @@
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent);
 }
+/* a picture as wide as the window is in front of the reader */
+.gl-eye { transition: opacity 240ms ease-out, visibility 240ms; }
+.gl-eye[data-covered] { opacity: 0; visibility: hidden; }
 .gl-arc { position: absolute; inset: 0; transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1); }
 .gl-arc svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .gl-arc--l svg { clip-path: inset(0 50% 0 0); }
@@ -154,7 +121,9 @@
 .gl-arc .gl-read { fill: none; stroke: var(--rr-accent); stroke-width: 3; stroke-linecap: round; }
 
 .gl-arc ol { margin: 0; padding: 0; list-style: none; }
-.gl-arc li { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; pointer-events: auto; }
+/* the name is moved out of its item to the rim; the item's own box is left lying over the text, so only the name takes the pointer */
+.gl-arc li { position: absolute; left: 0; top: 0; transform-origin: 0 0; white-space: nowrap; pointer-events: none; }
+.gl-arc li > * { pointer-events: auto; }
 .gl-arc li > a,
 .gl-arc li > span { display: flex; align-items: center; gap: 0.7rem; color: var(--text-muted); text-decoration: none; }
 /* left edge: the name ends at the rim; right edge: it starts there */
@@ -243,6 +212,7 @@
 @media (prefers-reduced-motion: reduce) {
   .gl-mark[data-ping] { animation: none; }
   .gl-arc,
+  .gl-eye,
   [data-rr-mode] .rr-body > div > * { transition: none; }
 }
 
@@ -306,5 +276,33 @@ html:has([data-flow="steps"]) { scroll-snap-type: y proximity; }
 html[data-rim-drag],
 html[data-rim-drag] * { cursor: grabbing !important; user-select: none; }
 
-/* a notebook essay brings its own contents ticker; inside the eye the right rim is the contents */
-.eye-read .era-toc { display: none; }
+/* ---------- a notebook essay, which brings its own head and foot (2026-12-24) ---------- */
+
+/* its contents ticker and its way to the top are the rim's to give */
+.eye-read .era-toc,
+.eye-read .era-toc-top { display: none; }
+/* share, agent.md and Substack stood in the window's corners, under the lids; they are one line after the last word */
+.eye-read .era-toc-acts { position: static; inset: auto; display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: 2.5rem; pointer-events: auto; }
+.eye-read .era-toc-acts::before { content: none; }
+.eye-read .era-toc-md-group { display: contents; }
+.eye-read .era-toc-acts .era-toc-act { position: static; min-height: 2.75rem; padding: 0; font-family: var(--font-main); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--text-muted); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.28em; }
+@media (hover: hover) and (pointer: fine) { .eye-read .era-toc-acts .era-toc-act:hover { color: var(--rr-accent); } }
+
+/* one column, one left edge: the essay's own column gives up its padding to the eye's */
+.eye-read .notebook-page { padding: 0; }
+.eye-read .gaze-col { max-width: none; padding: 0; font-family: var(--font-main); }
+/* 1970: VT323 is for titles. The text is set in the era's reading face, as on every other page of Read; the measure
+   was worked out for that face (docs/READ_MDX_RESEARCH.md) */
+.eye-read .gaze-prose { font-family: var(--font-main); }
+.eye-read .era-article-head { display: block; margin: 0 0 3rem; padding-right: 0; }
+.eye-read .era-article-head .gaze-h1 { font-size: clamp(2.5rem, 1.6rem + 2.6vw, 3.75rem); line-height: 1; }
+.eye-read .era-article-head .gaze-h1-hit { display: block; }
+.eye-read .era-article-head .era-record-meta { flex-flow: row wrap; justify-content: flex-start; align-items: baseline; gap: 0 0.5rem; width: 100%; text-align: start; margin: 1rem 0 0; padding: 0; font-family: var(--font-main); font-size: 1rem; letter-spacing: 0; text-transform: none; color: var(--text-muted); }
+.eye-read .era-article-head .era-record-meta > * + *::before { content: "· "; }
+.eye-read .era-article-head .era-lede { font-family: var(--font-main); color: color-mix(in oklch, var(--text-main) 82%, var(--bg-main)); }
+/* the title's mark hangs outside the column where there is room, so the title starts where the text does */
+.eye-read .era-article-head .gaze-h1-hit .gaze-lamp { display: none; }
+@media (min-width: 900px) {
+  .eye-read .era-article-head .gaze-h1-hit { position: relative; }
+  .eye-read .era-article-head .gaze-h1-hit .gaze-lamp { display: block; position: absolute; left: -3.35rem; }
+}

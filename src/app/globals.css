@@ -1,7 +1,9 @@
-@import "tailwindcss";
+/* class names are read from src and content only: scanning the whole repo took 17 s, and on Windows its symlinks crashed cached builds */
+@import "tailwindcss" source("..");
 @import "../styles/typography-enhancements.css";
 @import "../styles/teenage-engineering-interactions.css";
 @import "../styles/sketch-mode.css";
+@source "../../content";
 
 /*
  * Paper / Digital duality (kiruk notebook)
@@ -2337,9 +2339,10 @@ html[data-notebook-skin='paper'],
   --text-muted: #666666;
   --border-color: #000000;
   --border-width: 1px;
-  /* Nav bar removed; archetypes still read this offset — pin to 0 so their
-     content sits at the true top (the module dock floats above it). */
-  --simple-game-nav-bottom: 0px;
+  /* The upper lid's depth until Navbar.tsx publishes the same number (REST_FULL,
+     REST_COMPACT). At 0 every page painted too high and dropped 72px when the
+     navbar hydrated: a layout shift of 0.13 on every Read page. */
+  --simple-game-nav-bottom: 72px;
   --border-radius: 0px;
   --shadow-color: transparent;
   --shadow-offset-x: 0px;
@@ -3190,6 +3193,11 @@ html[data-era-picker-active] [role="button"] {
   .site-trail-up {
     transition: none;
   }
+}
+
+/* the lids on a narrow window: FULL_NAV and REST_COMPACT in Navbar.tsx */
+@media (max-width: 1099.98px) {
+  :root { --simple-game-nav-bottom: 68px; }
 }
 
 html {

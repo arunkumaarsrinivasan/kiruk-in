@@ -3,9 +3,11 @@
  * (the screen in the cornea) with the light, the lens and the one behaviour
  * that era owns. P0 only fixes the shape; P9–P11 fill it in from
  * docs/EYE_TSL_PLAN.md §7.
+ *
+ * No three.js here: the loader reads this file, so whatever it imports is in the
+ * root layout and on every page of the site (palette-colors.ts has the rest).
  */
 
-import { Color } from "three/webgpu";
 import type { ThemeConfig } from "@/data/portfolio-data";
 import { type EraVisual, getEraVisual } from "@/lib/era-visuals";
 import type { BrowMood } from "./rig/brow";
@@ -36,19 +38,6 @@ export function eraPalette(era: ThemeConfig): EraPalette {
     panel: clampHex(era.colors.primary, "#2438e0"),
     accent: clampHex(era.colors.accent || era.colors.secondary, "#b21e8f"),
     bar: clampHex(era.colors.secondary || era.colors.accent, "#e11d74"),
-  };
-}
-
-export type PaletteColors = Record<keyof EraPalette, Color>;
-
-/** Parsed once per era: five hex parses a frame was the live eye's garbage. */
-export function paletteColors(pal: EraPalette): PaletteColors {
-  return {
-    bg: new Color(pal.bg),
-    ink: new Color(pal.ink),
-    panel: new Color(pal.panel),
-    accent: new Color(pal.accent),
-    bar: new Color(pal.bar),
   };
 }
 

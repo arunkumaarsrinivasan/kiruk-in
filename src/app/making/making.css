@@ -180,15 +180,16 @@
 .mk-section { margin-top: 3.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); }
 .mk-sources { margin: 0.9rem 0 0; padding: 0; list-style: none; }
 .mk-sources li { padding: 0.5rem 0; border-bottom: 1px solid var(--border-color); }
-.mk-sources a { color: var(--accent-color); text-decoration: underline; text-underline-offset: 2px; }
+/* --read-accent: what reads as a link on the page. 2026's own accent is near-white, for its black lids. */
+.mk-sources a { color: var(--read-accent, var(--accent-color)); text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- links between entries ---------- */
 
-.mk-meta__jump { color: var(--accent-color); text-decoration: underline; text-underline-offset: 2px; }
+.mk-meta__jump { color: var(--read-accent, var(--accent-color)); text-decoration: underline; text-underline-offset: 2px; }
 
 .mk-ref {
   position: relative;
-  color: var(--accent-color);
+  color: var(--read-accent, var(--accent-color));
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;

@@ -31,7 +31,7 @@ const FLOWS: { id: Flow; label: string; says: string }[] = [
 ];
 
 const MODES: { id: How; label: string; says: string }[] = [
-  { id: "read", label: "Read", says: "An article. Nothing moves." },
+  { id: "read", label: "Read", says: "An article. Dotted words open." },
   { id: "scroll", label: "Scroll", says: "No sound. The page acts as you pass each dotted phrase." },
   { id: "listen", label: "Listen", says: "A voice reads. The page moves with it." },
 ];
@@ -56,7 +56,13 @@ export interface IslandProps {
   /** The generated voice's name, or null when this page has no take (the browser's own speech stands in). */
   voice: string | null;
   last: { n: number; on: string } | null;
+  /** Something to offer the reader as they arrive, above the control, until they start to read. */
+  offer?: { label: string; run: () => void } | null;
 }
+
+const SEEN = "rr-seen";
+/** Scrolled further than this, the reader has begun. */
+const BEGIN = 140;
 
 /**
  * Keeps an element's floor on the lower lid's line where it is thinnest, as
@@ -163,20 +169,32 @@ export function Island(p: IslandProps) {
   useOnLid(root);
   const outline = useOutline(root, p.variant === "tab");
 
-  // a first visit opens it once, so the three ways are seen; the first scroll closes it
+  // A first visit says in one line, above the control, that there are three ways; opened, the control covered the
+  // page's first words. The line goes when the reader begins, and does not come back.
+  const [fresh, setFresh] = useState(false);
+  const [begun, setBegun] = useState(false);
   useEffect(() => {
-    let seen = true;
     try {
-      seen = Boolean(window.localStorage.getItem("rr-how"));
+      setFresh(!window.localStorage.getItem("rr-how") && !window.localStorage.getItem(SEEN));
     } catch {
-      /* no storage: stay closed */
+      /* no storage: say nothing */
     }
-    if (seen) return;
-    setOpen(true);
-    const close = () => setOpen(false);
-    window.addEventListener("scroll", close, { passive: true, once: true });
-    return () => window.removeEventListener("scroll", close);
+    const from = window.scrollY;
+    if (from > BEGIN) return setBegun(true);
+    const on = () => {
+      if (window.scrollY <= BEGIN) return;
+      setBegun(true);
+      try {
+        window.localStorage.setItem(SEEN, "1");
+      } catch {
+        /* no storage */
+      }
+      window.removeEventListener("scroll", on);
+    };
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
   }, []);
+  const offer = begun || open ? null : (p.offer ?? (fresh ? { label: "Three ways to read this", run: () => setOpen(true) } : null));
 
   useEffect(() => {
     if (!open) return;
@@ -245,6 +263,12 @@ export function Island(p: IslandProps) {
         <span className="isl__whisper" key={whisper.n} aria-hidden="true">
           {whisper.on}
         </span>
+      ) : null}
+
+      {offer ? (
+        <button type="button" className="isl__offer" onClick={offer.run}>
+          {offer.label}
+        </button>
       ) : null}
 
       <div className="isl__more" id="isl-more" inert={!open}>

@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type Depth } from "@/data/about-story";
 import { useLayoutMode } from "@/contexts/LayoutModeContext";
 import { useModules } from "@/contexts/ModuleContext";
+import { prefetchEraPicker } from "@/components/era-time-machine/prefetch";
 import { useTube, useTubeConfig } from "@/components/modules/work-os/control-room/use-tube";
 import "@/components/modules/work-os/control-room/control-room.css";
 import {
@@ -110,6 +111,9 @@ export function Home1970() {
   /* ── what the status line says ── */
   let status = "Point at a record · click to open it";
   const go = goId ? LINKS.find((l) => l.id === goId) : null;
+  useEffect(() => {
+    if (goId === "eras") prefetchEraPicker();
+  }, [goId]);
   if (go) status = go.href ? `Go to ${go.label} · leaves this screen` : `${go.label} · opens over this screen`;
   else if (open) status = `${open.no} · ${open.label}${open.id === "about" ? ` · ${BEATS[pick].title}` : ` · ${open.sub}`}`;
   else if (on) status = `${on.no} · ${on.label} · ${on.sub}`;

@@ -1,30 +1,38 @@
 ---
 title: The page is the light
 kind: pattern
-made: "Sep 2026"
+made: "Sep to Oct 2026"
 order: 2
 image: /eye/screens/1995.webp
-tldr: "The eye has one key light, and it is the site itself. Each era's real home page is captured and stood in front of the eye at true size, where it lights the face and shows in the cornea."
+tldr: "The main light on the eye is the site itself. We capture each era's real home page and put it in front of the face, where it lights the skin and shows up in the cornea."
 lineage:
   - "from | glsl-eye"
 ---
 
-## The problem
+## why not a lamp
 
-A rendered eye needs a light, and any light an artist invents is a studio light. It says "this is a 3D render". It also has nothing to do with the era.
+When you sit in front of a screen, the screen is the light on your face. So when the light on the eye came up in October, this is what I said.
 
-## The move
+<Verdict on="the eye's light, Oct 2026">
 
-Use the screen. Every era of this site has a real home page. A script opens each one, captures it at 768 px wide, and saves it.<Note>A headless Chrome at 1280 by 720, scaled to 0.6. It drives the site like a returning visitor, with the era chosen and the loader already seen, so the picture is the page as it ships, navbar and all. Up to three screens tall, so the reflection can scroll. `npm run eye:screens`</Note> In the scene that picture becomes a rectangle with a real size and a real distance: a 1970 tube is 244 by 183 mm and sits 600 mm away.<Note>Each era has its own. The 1995 monitor is 284 by 213 mm at 550 mm. The whole 1970 setup, gaze and cursor included, is in [1970, phosphor](/making/1970-phosphor).</Note> A phone is small and close.
+no need to do the eye light. our interface will take care of that …
 
-<Gloss>One rectangle, three jobs</Gloss>That one rectangle does three jobs:
+</Verdict>
 
-- it is the key light on skin, white and iris;
-- its mirror image is the only bright thing in the cornea;
-- its average brightness sets the size of the pupil.
+## what we did
 
-Change the home page, run the capture, and the eye changes with it.
+Every era of this site has a real home page. A script opens each one, takes a picture of it, and saves it 768 px wide.<Note>A headless Chrome at 1280 by 720, scaled to 0.6. It opens the site like a returning visitor, with the era chosen and the loader already seen, so the picture is the page as it ships, navbar and all. It takes up to three screens of height, so the reflection can scroll. `npm run eye:screens`</Note> In the scene that picture becomes a lit rectangle in front of the face. We draw it much bigger and closer than a real monitor. 1970's is about a metre and a half wide and 30 cm away, because the cornea is a tiny curved mirror, and at the real size you couldn't read the page in it. The real size is used for one thing only, how soft the shadows are.<Note>The real tube for 1970 is 244 by 183 mm at 600 mm, and the 1995 monitor is 284 by 213 mm at 550 mm. The whole 1970 setup is in [1970, phosphor](/making/1970-phosphor).</Note>
 
-## What it rules out
+<Gloss>One rectangle, three jobs</Gloss>That rectangle does three things:
 
-<Gloss>Light, never pigment</Gloss>Recolouring the eye to suit an era. An early 1970 tinted the iris green and it [read as green fur](/making/loader-eye). Colour arrives as light from the page, or as the medium the frame is drawn in. Pigment stays put.
+- it's the key light on the skin, the white and the iris;
+- its mirror image is the brightest thing in the cornea;
+- its average brightness decides the size of the pupil.
+
+1970, 1995 and 2000 have no other light at all. The other seven eras have a second one, weaker, something that would be in the room. Office tubes in 1981, a desk lamp in 1991, a window in 2003.
+
+When a home page changes we run the capture again, and the eye changes with it.
+
+## no paint
+
+<Gloss>Light, never pigment</Gloss>We don't recolour the eye to match an era. One early 1970 had a green iris and it [looked like green fur](/making/loader-eye). Now the colour comes from the page, or from the way that era draws a picture, and the iris stays dark brown.

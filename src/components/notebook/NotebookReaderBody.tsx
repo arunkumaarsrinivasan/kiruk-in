@@ -66,10 +66,13 @@ export function NotebookReaderBody({
     return (
       <NotebookShell view={effective} className={`notebook-reader-body ${eye ? 'read-article rr-body' : ''} ${className}`.trim()} eye={eye}>
         <div className="notebook-scroll-sheet">{children}</div>
-        <ReaderFitChip
-          fit={effective.fit}
-          onToggle={() => setFitOverride(!(fitOverride ?? view.fit))}
-        />
+        {/* inside the eye the page is one column: there are no pages to fit to the window */}
+        {eye ? null : (
+          <ReaderFitChip
+            fit={effective.fit}
+            onToggle={() => setFitOverride(!(fitOverride ?? view.fit))}
+          />
+        )}
       </NotebookShell>
     )
   }

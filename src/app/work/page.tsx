@@ -14,7 +14,7 @@ const workJsonLd = {
   "@type": "CollectionPage",
   "@id": `${SITE_URL}/work#page`,
   url: `${SITE_URL}/work`,
-  name: "Work — selected projects by Kiruk Studio",
+  name: "Design engineering work by Arun Kumaar Sreenivasan",
   description: DESCRIPTION,
   isPartOf: { "@id": `${SITE_URL}/#website` },
   about: { "@id": `${SITE_URL}/#person` },

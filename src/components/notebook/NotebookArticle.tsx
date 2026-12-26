@@ -60,7 +60,6 @@ export function NotebookArticle({
       }
       style={{ color: "var(--text-main)" }}
     >
-      <NotebookProgress agentMarkdown={agentMarkdown} substackUrl={substackUrl} />
       <NotebookHeadingScroll />
       <article
         className={
@@ -69,7 +68,8 @@ export function NotebookArticle({
             : `relative z-10 era-read ${wide ? "px-1 md:px-2" : ""}`
         }
       >
-        {eraReady ? null : (
+        {/* read inside the eye, an essay is ready in every era */}
+        {eraReady || !wide ? null : (
           <p
             className="era-era-note mb-6 max-w-[40rem] text-[0.78rem] leading-snug tracking-[0.02em]"
             style={{ color: "var(--text-muted)" }}
@@ -80,14 +80,14 @@ export function NotebookArticle({
         )}
 
         {terminal ? (
-          <TerminalArticleHeader summary={summary} />
+          <TerminalArticleHeader summary={summary} minutes={minutes} />
         ) : (
           <TokensArticleHeader summary={summary} minutes={minutes} />
         )}
 
         {terminal ? <div className="gaze-prose">{children}</div> : children}
 
-        <footer className="mt-12 pt-2">
+        <footer className={related.length || prev || next ? "mt-12 pt-2" : undefined}>
           {terminal && related.length > 0 ? (
             <p
               className="mb-4 text-[11px] font-bold uppercase tracking-[0.18em]"
@@ -133,11 +133,13 @@ export function NotebookArticle({
           )}
         </footer>
       </article>
+      {/* after the article: fixed in the window's corners on the rail, one line after the last word inside the eye */}
+      <NotebookProgress agentMarkdown={agentMarkdown} substackUrl={substackUrl} />
     </div>
   );
 }
 
-function TerminalArticleHeader({ summary }: { summary: NotebookSummary }) {
+function TerminalArticleHeader({ summary, minutes }: { summary: NotebookSummary; minutes: string }) {
   const mark = markFor(summary);
 
   return (
@@ -153,6 +155,7 @@ function TerminalArticleHeader({ summary }: { summary: NotebookSummary }) {
         </GazeHit>
         <p className="era-record-meta">
           {summary.date ? <time dateTime={summary.date}>{dateYear(summary.date)}</time> : null}
+          <span>{minutes}</span>
         </p>
       </div>
       {summary.coverImage ? (

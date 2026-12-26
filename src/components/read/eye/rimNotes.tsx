@@ -13,8 +13,9 @@
  *   Scroll a note is at full strength while its line is on the reading line.
  * - Under (phones, and windows whose eyeball has no room beside the text): a
  *   press on a note's mark (or on a link to another Read page) unfolds it under
- *   its paragraph; a second press on the link follows it. Glosses are small
- *   labels above their paragraphs.
+ *   its paragraph; a second press on the link follows it. A mouse is not asked
+ *   twice: hovering a link already shows its page (open/useOpenWords.tsx), so a
+ *   click follows it. Glosses are small labels above their paragraphs.
  */
 
 import { useEffect, useState } from "react";
@@ -242,7 +243,7 @@ export function useRimNotes({ narrow, how, geo, layout }: { narrow: boolean; how
       const link = t?.closest<HTMLElement>(".mk-ref");
       if (link && !t?.closest(".rn-body")) {
         // first press: what the link points to; second press: go there
-        if (link.hasAttribute("data-open")) return;
+        if (link.hasAttribute("data-open") || (e as PointerEvent).pointerType === "mouse") return;
         e.preventDefault();
         open(link, link.querySelector<HTMLElement>(".mk-ref__tip"));
         return;

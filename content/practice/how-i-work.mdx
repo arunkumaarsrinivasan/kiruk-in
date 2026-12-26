@@ -2,47 +2,47 @@
 title: How I work
 order: 2
 review: true
-updated: "2026-11-11"
-summary: "Sketch first, then encode. Every lesson becomes a spec, a token, a check or a skill, so the next pass never starts from a blank canvas. The loop, the order of authority, and how it runs on this site."
+updated: "2026-12-24"
+summary: "I sketch it first and then build the real thing in code. Whatever I learn, I write it down as a spec, a token, a check or a skill, so the next time it's faster. This is how that goes, and how it went on this site."
 ---
 
-I design and I build, and I do not hand one to the other. The interesting part is not either skill. It is the loop between them, and what I write down so the loop gets faster each time it turns.
+I design and I build, and I used to go back and forth between both. Whatever I learn on the way, I write it down so the next time it's faster.
 
-## The loop
+## the loop
 
-<Steps title="Intent, build, verify, learn">
+<Steps title="From a sketch to the next change">
 
 1. Sketch
 
-   Sit together, talk it through, draw it on paper. Nothing is built before the idea has a shape.
+   Sit together, talk it through, draw it on paper. I don't build anything before the idea has some shape.
 
 2. Build the real thing
 
-   In code, with real data and the real components, as early as possible. A picture of an interface hides the hard parts.
+   In code, with real data and the real components, as early as I can. If I only make a picture of the interface, I won't see where the hard parts are.
 
-3. **Verify what renders**
+3. **Open it and try it**
 
-   It is not done because it compiles. It is done when the page in the browser does what it should, at every size, for keyboard and screen reader too.
+   If it compiles, that doesn't mean it's done. I open it in the browser and try it on a phone, on a big screen, with only the keyboard, with a screen reader, and then I'll say it's done.
 
-4. Encode the lesson
+4. Write it down
 
-   A bug becomes a check. A decision becomes a spec. A taste call becomes a rule with its reason written beside it.
+   If it was a bug, it becomes a check. If it was a decision, it becomes a spec. If it's about taste, I write the rule and the reason next to it.
 
-5. Reuse
+5. Use it again
 
-   The next change starts from the specs, tokens, rules and skills, not from memory.
+   The next change starts from those specs, tokens, rules and skills, so nobody has to remember everything.
 
 </Steps>
 
-## What decides
+## when two things disagree
 
-When two sources disagree, the order is fixed, so nobody has to argue about it:
+Sometimes the spec says one thing and the screen shows another. There's an order for that, so we don't have to argue about it every time.
 
 <GraphTree
   title="What decides, in order"
   nodes={[
     { label: "the request", meta: "what changes, and only that", accent: true, children: [
-      { label: "the specs", meta: "the contract for each surface", children: [
+      { label: "the specs", meta: "what we agreed for each surface", children: [
         { label: "the code and the rendered UI", meta: "what actually happens", children: [
           { label: "Figma", meta: "only when asked, and only exact frames" },
         ] },
@@ -51,15 +51,15 @@ When two sources disagree, the order is fixed, so nobody has to argue about it:
   ]}
 />
 
-Figma is a mirror, not the source. The product is the code, so the design lives where the product lives.
+I use Figma, but I don't keep the real design there. What people use is the code, so I keep the design in the code.
 
-## Reports that fix themselves
+## bug reports
 
-At Spera a bug report captures the route, the element under the pointer, its component, screenshots, the steps and the console. Triage turns it into a prompt that already carries the matching specs and checks. The reporting was designed to make the fixing cheaper.
+At Spera, when you report a bug, the report picks up the route, the element under your pointer, its component, screenshots, the steps and the console. Then triage turns it into a prompt that already has the right specs and checks in it.
 
 <GraphTimeline title="One report">
 
-- Capture: the real surface, not a sentence in chat
+- Capture: the real surface, with the element you pointed at
 - Triage: owner, priority, evidence
 - Route: the smallest spec and the right checks
 - **Verify: on the rendered product**
@@ -67,19 +67,19 @@ At Spera a bug report captures the route, the element under the pointer, its com
 
 </GraphTimeline>
 
-## On this site
+## this site
 
-This site is built the same way, mostly with Claude Code as the hands and me as the art director. The [loader eye](/making/loader-eye) is the clearest example.
+I made this site the same way. Most of the code is written with Claude Code, and I give the direction and review it. The [loader eye](/making/loader-eye) is one example.
 
-- **A lab before the page.** Each part is built on a bench page where it can be shown alone, in any era, before it goes near the site.
-- **One part at a time, signed off.** Nothing moves on until I have looked at real renders and said yes. Eras go in batches of three.
-- **Ideas compete.** For a hard call, several concepts are written and judged before one is built.
-- **Dead ends stay on record.** Rejected rounds are kept, because they explain the one that shipped. See [the openings that lost](/making/opening-rounds).
-- **The rules are written down.** Thirteen skills hold what was learned about the eye, each one job with its reasons. They are on the [Skills shelf](/notebook#skills).
+- **A lab before the page.** Each part of the eye was built on a separate page first, where we can look at it alone, in any era.
+- **A few at a time.** Eras go in batches of three. I look at them, and then we go to the next ones.
+- **More than one idea.** When something is hard to decide, we write a few different concepts and compare them before we build one.
+- **We keep the rejected ones.** They show how we got to the one that's live. See [the openings that lost](/making/opening-rounds).
+- **The rules are written down.** What we learned about the eye is in thirteen skills, each with one job and its reasons. They're on the [Skills shelf](/notebook#skills).
 
-## What I will not do
+## what I try not to do
 
-- Ship a picture of an interface instead of the interface.
-- Spend a signal on the wrong thing: one accent, one primary action, one thing that moves.
-- Call it done before it is seen working.
-- Keep a lesson in my head when it could be a check.
+- Stop at a picture of the interface when I can build the interface.
+- Make everything loud. One accent, one main action, one thing that moves.
+- Say it's done before I've seen it working.
+- Keep something only in my head when it could be a check.

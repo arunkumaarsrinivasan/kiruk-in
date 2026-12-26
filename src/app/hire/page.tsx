@@ -79,7 +79,7 @@ export default function Hire() {
             {HIRE_TERMS.where}. {HIRE_TERMS.response}. Time zone {HIRE_TERMS.timezone}.
           </p>
           <p className="mt-5">
-            <Link href="/contact" className={`${docLink} font-bold`} style={{ color: "var(--accent-color)" }}>
+            <Link href="/contact" className={`${docLink} font-bold`} style={{ color: "var(--text-main)" }}>
               Start a conversation →
             </Link>{" "}
             <span style={docMuted}>

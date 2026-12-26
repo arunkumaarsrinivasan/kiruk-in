@@ -1,0 +1,168 @@
+---
+title: How this site changed
+kind: interface
+made: "Jun 2025 to Dec 2026"
+order: 0
+tldr: "It started as a white page you could scribble on. Then a desk, a newspaper, a page torn in two, a different site for each era, and an eye you go through to get in. Scribble on the first one and your scribble comes along through the rest."
+lineage:
+  - "through | svg-eye-mark"
+  - "through | glsl-eye"
+  - "through | loader-eye"
+  - "through | opening-rounds"
+  - "uses | blink-cut"
+  - "uses | page-is-the-light"
+sources:
+  - "Moran, Chiu and van Melle, Pen-Based Interaction Techniques for Organizing Material on an Electronic Whiteboard, UIST 1997 | https://chunk.cc.gatech.edu/AY2013/cs4470_fall/readings/moran-tivoli.pdf"
+  - "Napkin Look and Feel, why a rough drawing gets better comments | https://napkinlaf.sourceforge.net/"
+  - "Maggie Appleton, Design Engineers | https://maggieappleton.com/design-engineers"
+  - "Infinite Mac, old systems running in the browser | https://infinitemac.org/"
+  - "xeyes manual page, X.Org | https://xorg.freedesktop.org/archive/X11R7.6/doc/man/man1/xeyes.1.xhtml"
+  - "three.js, WebGPURenderer | https://threejs.org/docs/pages/WebGPURenderer.html"
+updated: "2026-12-24"
+---
+
+When I tell this story from memory, I say it was a simple site, then a whiteboard, then a page split in two, then the eras. I went back to the commits to check, and I had the order wrong. The eras came before the split.
+
+So this is the story from the commits. Drag along the line, or on the picture, and you can see the site as it was around that time.
+
+<History />
+
+<Cap>
+
+**Every commit, June 2025 to December 2026.** A line going up is what went in. A line going down is what I threw away. The empty spaces are the weeks where nothing went in at all. The dots are ten old versions, built again from their commits. My email and postcode are covered in two of them.
+
+</Cap>
+
+## a page to scribble on
+
+The first version went up on 2 June 2025 with a normal centred headline. Under it I wrote that every great digital experience starts with a simple scribble. The next day the headline was gone and the home page was one white page, and your mouse was the pen. You didn't have to press anything.
+
+<Board />
+
+<Cap>
+
+**The home page of 3 June 2025.** Scribble something on it. It forgets your old lines like it did then, but this page keeps what is left, and you'll see it again further down.
+
+</Cap>
+
+It already said Code + Design on the right side, turned sideways. The two big Tamil words are design and imagination. Under the name it said கிறுக், "One who thinks differently".
+
+## the desk
+
+A week later the page became a desk. There were notes you could drag, a tape, a coffee stain, and buttons to add your own things. It even counted your clicks and gave you goals. I took the goals out in July.
+
+There is a good reason to keep things rough like this. People at Xerox PARC wrote in 1997 about pens and whiteboards, that ideas don't arrive in a finished shape, so the tool should let them stay loose for some time.
+
+In July the mouse pointer itself became an eye.
+
+<EyeCursor />
+
+<Cap>
+
+**The mouse pointer of 24 July 2025.** Move it, then press. It blinks.
+
+</Cap>
+
+It was on every page until December. And in November the loading page became one line that drew the desk while you waited. One of the tips under it said "Everything here starts with one playful line and grows from there."
+
+## the years, and then the games
+
+On 7 December 2025 I pushed a commit called "Everything is new. new me changes". It had a slider in the corner with 22 years on it, starting from 1970. If you moved it, the colours, the fonts and the borders changed. The page under it stayed the same.
+
+Then it became a game. Twelve small games over the home page, then at one in the morning on Christmas a newspaper called The Daily Kiruk, where you had to play to know about me. The contact page was a bomb you had to defuse. That one stayed for three days, and by then the newspaper had become a detective file about me.
+
+In the top corner there was also a small pixel eye. If you clicked it, it opened big over a timeline of all the eras.
+
+<Figure src="/making/evolution/948fa80-timeline.webp" alt="A huge green eye made of square pixels, over a timeline that says 1970: Terminal and ASCII, 1 of 22" w={1440} h={900}>
+
+**The era timeline of 28 December 2025.** One eye, and you go through the years under it. The loader you see now does the same thing.
+
+</Figure>
+
+In February the newspaper, the desk and the game grid all went in one commit, 12,184 lines. I made games again in September, one for each era, and I removed those too. What I said that day was "its very difficult and struggle to play".
+
+## two halves
+
+In January there was a small character with three hats, one for the designer, one for the developer, and one for the bridge between them. In March the hats started to change the whole page. Pick the bridge and the page was torn down the middle, handwriting on the left and the screen on the right. Both sides had the same content and they scrolled together.
+
+<Split title="Hey, I'm Arun" text="I blend product design and front-end engineering to deliver usable, beautiful experiences without translation loss." />
+
+<Cap>
+
+**The torn page of 30 March 2026, with your scribble on it.** Drag the tear. It's a pencil line on the paper side and squares on the screen side. The sentence is from that page, and the edge is drawn with the same waves. Back then it stayed in the middle.
+
+</Cap>
+
+This was me trying to show I'm a design engineer, one person doing both sides. But you had to press the bridge to see it. If you just opened the site you got the developer side. Now I'd rather tell you [how I work](/practice/how-i-work) than make you find a hat.
+
+## a different site for each era
+
+On 19 May I tried to make the eras feel like cinema, with film grain and a strip of frames. I took it out after 37 minutes.
+
+Four days later the slider idea changed fully. Before this, an era was a set of colours on the same page. Now each era had its own home page, built the way people built things then. 1970 was a terminal, 1995 was a GeoCities page with a guestbook, and 2009 was an iPhone.
+
+<TenEras text="We all have some different eyes, some different visualization, some different vision." eras="1970 1981 1991 1995 1997 2000 2003 2009 2013 2026" />
+
+<Cap>
+
+**Your scribble in ten eras.** Run along the years. Then switch to December 2025 and run along them again, and you can see why I changed it. These are small models I made for this page. The real ones are [on the home page](/).
+
+</Cap>
+
+I wrote about why in [the variation blog](/notebook/variation-keeps-me-alive). "If I'm a person who created my portfolio in 1970, how will it look".
+
+There were 22 eras, then 15, and now 10. Some of them looked similar and tried to say the same thing, so I removed them and gave the time to the ones that stayed.
+
+## the eye
+
+In August 2026 the loading page was confusing, so I wanted one eye covering the full page in place of the logo. It wasn't the first eye here. There was the pointer, and the pixel one, and [a small drawing for each era](/making/svg-eye-mark). The pointer was 40 pixels wide and the pixel one was 52. Now it was the whole screen.
+
+<Eyes />
+
+<Cap>
+
+**Four of the eyes, looking at you.** Move around and they follow. Press, and they blink, and so does this page. The first two run on their own code. The big two are recordings of the old versions.
+
+</Cap>
+
+The first big one was [painted by a shader](/making/glsl-eye), all flat. On the first day I said it "must not resemble a realistic eye structure". Two months later I was asking for "the most realistic eye possible". The flat one couldn't go further. Its lids had no depth and the iris couldn't move under the cornea. So we built [a 3D eye](/making/loader-eye), and I gave [a photo of my own eye](/making/real-eye-photo) as the reference.
+
+Then we had to decide what to put around it. We tried [words, rings and capsules](/making/loader-words), and every time it was one more thing on top of the eye. So I said remove all of it, and [show it without anything](/making/no-words). There was an opening too, where ink scribbled the logo and then became an eye. That's in [the openings that lost](/making/opening-rounds).
+
+An eye that follows your mouse is an old idea. The manual of xeyes says it was copied from a NeWS version seen at SIGGRAPH in 1988. What I wanted was different. "The eye represents the POV of each era's interface". So there's no studio light on the face. The light comes from [the era's own page](/making/page-is-the-light), and you can see that page in the cornea.
+
+A heavy eye on a phone is a problem. On a slowed down phone the worst tap took 4.1 seconds. After we moved the drawing [to a worker](/making/worker-host), away from the page, it came to between 0.73 and 1.15 seconds. I wanted under 0.2 and we didn't reach that.
+
+## inside it
+
+For some time the eye was only the door. You looked at it, you clicked, and then you were on a normal page with a normal bar on top.
+
+In October I asked to remove that bar and make it feel like you're looking through my eyes. So the top became the upper lid and the bottom became the lower lid. A month later I found a better way to say it. "once we enter. its like we are seeing from the eye to see the 1970 world of interface".
+
+In December the reading pages got the two sides also, and that is where you are reading this now. Look at the edges of the screen.
+
+## what kept coming back
+
+When I put it all in one line I can see that I keep coming back to the same few things. I didn't plan it like that.
+
+<Threads rows="the scribble | 2025-06-02 | The first headline says every great digital experience starts with a simple scribble. | #a-page-to-scribble-on | See the page; the scribble | 2025-11-10 | The loading page is one line that draws the desk. | #the-desk | See the desk; the scribble | 2026-03-30 | A comment in the torn page's code says “Whatever the era, the idea starts from a sketch.” | #two-halves | See the tear; the scribble | 2026-10-21 | Ink scribbles the logo and becomes an eye. It didn't stay. | /making/opening-rounds | Read The openings that lost; the eye | 2025-07-24 | The mouse pointer is an eye. | #the-desk | See it blink; the eye | 2025-12-20 | A pixel eye sits in the header. | #the-eye | See all four; the eye | 2026-06-05 | Every era gets its own eye drawing. | /making/svg-eye-mark | Read The SVG eye mark; the eye | 2026-09-07 | One eye fills the whole screen, painted by a shader. | /making/glsl-eye | Read The shader eye; the eye | 2026-10-20 | A 3D eye takes its place. | /making/loader-eye | Read The loader eye; the eye | 2026-10-29 | The eye moves off the page and into a worker. | /making/worker-host | Read The eye in a worker; the eye | 2026-12-02 | The reading pages go inside the eye. | #inside-it | See the edges; both sides | 2025-06-03 | Code + Design, written sideways on the white page. | #a-page-to-scribble-on | See the page; both sides | 2026-01-19 | One small character with three hats. | #two-halves | See the hats; both sides | 2026-03-30 | The page is torn down the middle. | #two-halves | Drag the tear; the years | 2025-12-07 | A slider with 22 years on it changes the colours. | #the-years-and-then-the-games | See the slider; the years | 2025-12-28 | A big pixel eye over a timeline of the eras. | #the-years-and-then-the-games | See the timeline; the years | 2026-05-23 | Each era gets its own home page. | #a-different-site-for-each-era | Run along the years; the years | 2026-10-14 | Fifteen eras become ten. | #a-different-site-for-each-era | See the ten; the years | 2026-10-20 | It's the same person in all ten, and only the screen changes. | /making/one-person | Read One person, every era; the years | 2026-10-21 | You go from one era to the next in a blink. | /making/blink-cut | Read The blink cut; the years | 2026-10-28 | Each era's page becomes the light on the face. | /making/page-is-the-light | Read The page is the light; throwing away | 2025-07-14 | The goals and the drawing tools come off the desk. | #the-desk | See the desk; throwing away | 2026-02-20 | The newspaper, the desk and the game grid go in one commit. | #the-years-and-then-the-games | See what went; throwing away | 2026-05-19 | The cinema version goes after 37 minutes. | #a-different-site-for-each-era | See what came next; throwing away | 2026-10-20 | Every word comes off the eye. | /making/no-words | Read No words on the eye; throwing away | 2026-10-20 | 1970 made of characters goes the same day. | /making/1970-as-ascii | Read 1970 as ASCII" />
+
+<Cap>
+
+**The same few ideas, June 2025 to December 2026.** Each dot is one time it came back. Point at one to see what happened, and press to go there.
+
+</Cap>
+
+## what I follow now
+
+These are the things I still use when I start something new here.
+
+- **Each era needs its own way.** If I can get it by changing the colours of another era, it's not done. I rejected one 2013 because it "feels like same as 2026".
+- **Keep all the detail.** An era can change how the face is drawn, but you should still see [the whole face](/making/whole-face).
+- **Small things before heavy things.** The 1970 home is full of tiny block graphics. What I like there is "the interface that brings joy with the little things instead of heavy graphics".
+- **Keep it calm.** If everything moves it's tiring to look at, so [very little does](/making/calm).
+- **Throwing away is part of it.** One commit in October 2026 took out 35,380 lines. Five eras went with it.
+
+I'm not saying this is the final one. The line at the top has 152 commits on it and it will get longer.
+
+Go back up and drag it slowly once. Then tell me which one I should have kept.

@@ -27,7 +27,7 @@ import { SITE_URL } from "@/lib/site";
 
 const TITLE = "Arun Kumaar Sreenivasan — Design Engineer, Bengaluru, India";
 const DESCRIPTION =
-  "Arun Kumaar Sreenivasan (Kiruk): design engineer in Bengaluru, India. Founding design engineer and design lead at Spera.bot, ex-HP Inc. AI UX, design systems, React, Three.js and WebGPU.";
+  "Who Arun Kumaar Sreenivasan is: design engineer in Bengaluru, India, founding design engineer at Spera.bot, ex-HP Inc. AI UX, React, Three.js, WebGPU.";
 const UPDATED = "2026-11-04";
 
 export const metadata: Metadata = {
@@ -109,7 +109,7 @@ export default function ArunKumaarSreenivasan() {
           </nav>
 
           <header className="mt-6">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.28em]" style={{ color: "var(--accent-color)" }}>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em]" style={{ color: "var(--text-main)" }}>
               Design engineer · {IDENTITY.location.city}, {IDENTITY.location.countryName}
             </p>
             <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl" style={heading}>

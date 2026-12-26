@@ -3,34 +3,35 @@ title: The eye in a worker
 kind: pattern
 made: "29 Oct 2026"
 order: 4
-tldr: "The eye draws from a web worker, on a canvas handed off the main thread. While its shaders build, the page stays free to respond."
+tldr: "The eye is drawn from a web worker, on a canvas the page hands over. While its shaders build, the page is free to answer you."
 ---
 
-## The problem
+## what went wrong
 
-Building the eye's shaders is heavy work. On the main thread that work competes with everything else a page does in its first seconds, and the visitor's first tap waits behind it. On a throttled phone the worst tap took 4.1 s.
+Building the eye's shaders is heavy work. If it happens on the main thread, everything else in the first few seconds has to wait behind it, and that includes your first tap. On a throttled phone the worst tap took 4.1 s.
 
-## The move
+## what we did
 
-Hand the canvas to a worker and run the whole eye there. The page sends it small messages: the pointer, the era, the size of the window. The worker sends frames.
+We gave the canvas to a worker and the whole eye runs there now. The page sends it small messages, where the pointer is, which era, how big the window is, and the worker draws the frames.
 
-To make that possible the eye never talks to the page directly. It talks to a host, and there are two: one that is the page, and one that is a worker. The same eye runs on either.
+For that to work the eye can't talk to the page directly. It talks to a small host, and there are two of those, one for the page and one for the worker. So if the worker can't start, the same eye runs on the page.
 
 <GraphTable title="On the page, or in a worker">
 
-| On a throttled phone | On the page | In a worker |
+| What we measured | On the page | In a worker |
 | --- | --- | --- |
-| Worst interaction | 4.1 s | 0.73 to 1.15 s |
-| Long tasks while the eye builds | 4 to 5 | 0 |
+| Worst tap, throttled phone | 4.1 s | 0.73 to 1.15 s |
+| Long tasks, throttled phone | 29 | 5 to 6 |
+| Long tasks while the eye builds, desktop | 4 to 5 | 0 |
 
 </GraphTable>
 
 <Cap>
 
-Measured 29 October 2026, dev build, 4× CPU throttle.
+Measured on 29 October 2026, on local production builds. The phone is a 4× CPU throttle, not a real phone.
 
 </Cap>
 
-## What it did not fix
+## still slow
 
-The target was under 200 ms and it was missed. The tasks that remain come from the page hydrating under the loader, not from the eye. That is the next piece of work, and it is not done.
+We wanted the worst tap under 200 ms and we didn't get there. What's left comes from the page itself starting up under the loader, so that's the next thing to work on.

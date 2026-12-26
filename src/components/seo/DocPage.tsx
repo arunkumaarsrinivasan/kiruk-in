@@ -45,7 +45,7 @@ export function DocPage({ crumb, blueprint, children }: { crumb: string; bluepri
 export function DocHeader({ kicker, title, children }: { kicker: string; title: string; children: React.ReactNode }) {
   return (
     <header className="mt-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.28em]" style={{ color: "var(--accent-color)" }}>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.28em]" style={{ color: "var(--text-main)" }}>
         {kicker}
       </p>
       <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-4xl" style={docHeading}>

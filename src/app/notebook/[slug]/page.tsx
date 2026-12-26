@@ -8,6 +8,8 @@ import { NotebookArticle, NotebookReaderBody, NotebookViewProvider } from "@/com
 import { buildAgentMarkdown, parseNotebookView } from "@/lib/notebook";
 import { resolveRelated } from "@/lib/content/related";
 import { SITE_URL } from "@/lib/site";
+import { PERSON_ID } from "@/lib/identity";
+import { JsonLd } from "@/components/seo/DocPage";
 import { ReadShell } from "@/components/read/ReadShell";
 import { EyeRead } from "@/components/read/eye/EyeRead";
 import { getEyePages, nextOnShelf } from "@/components/read/eye/EyeSurface";
@@ -29,7 +31,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { title, excerpt, date } = post.summary;
   const url = `/notebook/${slug}`;
   return {
-    title,
+    // the notebook layout's plain title drops the root template, so the name goes on here
+    title: { absolute: `${title} — Arun Kumaar Sreenivasan` },
     description: excerpt,
     alternates: {
       canonical: url,
@@ -106,8 +109,28 @@ export default async function NotebookArticlePage({ params }: PageProps) {
   // every other essay is read inside the eye, the essay's own head, body and foot kept as they are
   const here = `/notebook/${slug}`;
   const pages = getEyePages();
+  const url = `${SITE_URL}/notebook/${slug}`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${url}#article`,
+    url,
+    mainEntityOfPage: url,
+    headline: summary.title,
+    description: summary.excerpt,
+    inLanguage: "en",
+    author: { "@id": PERSON_ID },
+    publisher: { "@id": PERSON_ID },
+    ...(summary.date ? { datePublished: summary.date, dateModified: summary.date } : {}),
+    image: new URL(shareImage(`/notebook/${slug}`).url, SITE_URL).href,
+    wordCount: readStats.words,
+    keywords: tags.join(", "),
+    isPartOf: { "@type": "Blog", "@id": `${SITE_URL}/notebook#blog`, name: "Notebook", url: `${SITE_URL}/notebook` },
+  };
+
   return (
     <EyeRead pageKey={`notebook-${slug}`} here={here} title={summary.title} pages={pages} sections={sectionsOf(post.body)} linked={[]} next={nextOnShelf(pages, here)} bare>
+      <JsonLd data={[jsonLd]} />
       {article}
     </EyeRead>
   );

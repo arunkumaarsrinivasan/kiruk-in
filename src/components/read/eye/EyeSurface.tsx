@@ -11,7 +11,7 @@ import type { NavTrailItem } from "@/components/layout/NavTrail";
 import { MAKING_FONT_VARS } from "@/components/making/fonts";
 import { ReadEraSurface } from "@/components/read/ReadEraSurface";
 import { getReadWheel } from "@/lib/content/read/wheel";
-import { EyeRead, type EyeLinked, type EyePage } from "./EyeRead";
+import { EyeRead, type EyeLinked, type EyeNext, type EyePage } from "./EyeRead";
 import "@/components/read/read.css";
 
 /** Every page of Read in the wheel's order, for the left rim. */
@@ -20,14 +20,22 @@ export function getEyePages(): EyePage[] {
   const shelfTitle = Object.fromEntries(shelves.map((s) => [s.id, s.title]));
   return pages
     .filter((p) => p.href)
-    .map((p, i) => ({ n: i + 1, shelf: p.shelf, shelfTitle: shelfTitle[p.shelf] ?? p.shelf, title: p.title, href: p.href as string }));
+    .map((p, i) => ({ n: i + 1, shelf: p.shelf, shelfTitle: shelfTitle[p.shelf] ?? p.shelf, title: p.title, href: p.href as string, image: p.image }));
 }
 
-/** The page after this one on its own shelf, if any. */
-export function nextOnShelf(pages: EyePage[], here: string): { title: string; href: string } | undefined {
+/** What is said of a page where the one before it ends. */
+function introduce(pages: EyePage[], href: string): EyeNext | undefined {
+  const page = pages.find((p) => p.href === href);
+  if (!page) return undefined;
+  const card = getReadWheel().pages.find((p) => p.href === href);
+  return { title: page.title, href, image: page.image, shelf: page.shelfTitle, summary: card?.summary, minutes: card?.minutes };
+}
+
+/** The page after this one: on its own shelf, else the first of the next shelf, and round again. No page is a dead end. */
+export function nextOnShelf(pages: EyePage[], here: string): EyeNext | undefined {
   const at = pages.findIndex((p) => p.href === here);
-  const after = at >= 0 ? pages[at + 1] : undefined;
-  return after && after.shelf === pages[at].shelf ? { title: after.title, href: after.href } : undefined;
+  const after = at >= 0 ? (pages[at + 1] ?? pages[0]) : undefined;
+  return after && after.href !== here ? introduce(pages, after.href) : undefined;
 }
 
 export function EyeSurface({ era, trail, pageKey, here, title, sections, linked = [], next, head, end, bodyClass, children }: {
@@ -38,7 +46,7 @@ export function EyeSurface({ era, trail, pageKey, here, title, sections, linked 
   title: string;
   sections: { id: string; text: string }[];
   linked?: EyeLinked[];
-  next?: { title: string; href: string };
+  next?: EyeNext;
   head: ReactNode;
   end?: ReactNode;
   bodyClass?: string;
@@ -47,7 +55,7 @@ export function EyeSurface({ era, trail, pageKey, here, title, sections, linked 
   const all = getEyePages();
   return (
     <ReadEraSurface era={era} trail={trail} className={`era-blog-surface read-surface rr-surface ${MAKING_FONT_VARS}`}>
-      <EyeRead pageKey={pageKey} here={here} title={title} pages={all} sections={sections} linked={linked} next={next ?? nextOnShelf(all, here)} head={head} end={end} bodyClass={bodyClass}>
+      <EyeRead pageKey={pageKey} here={here} title={title} pages={all} sections={sections} linked={linked} next={next ? { ...introduce(all, next.href), ...next } : nextOnShelf(all, here)} head={head} end={end} bodyClass={bodyClass}>
         {children}
       </EyeRead>
     </ReadEraSurface>

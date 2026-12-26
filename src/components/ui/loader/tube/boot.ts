@@ -13,6 +13,16 @@
  */
 
 const ATTR = "data-tube-boot";
+
+/**
+ * The one page the loader opens on. A link to anything else (a case, /hire,
+ * a 404) goes straight to what it promised, in the default era.
+ */
+const INTRO_PATH = "/";
+
+/** Whether a visit landing on this path meets the loader. */
+export const opensOnEye = (pathname: string) => pathname === INTRO_PATH;
+
 /**
  * A returning visitor's saved era is applied only once the app has hydrated,
  * and the server paints the default era, so their content waits, unpainted,
@@ -23,16 +33,25 @@ const ATTR = "data-tube-boot";
 const WAIT = "data-content-wait";
 
 /**
- * Only where the loader will show (a first visit, not the paper desk): the
- * same rules as app-loader.tsx and LayoutClientShell.tsx. The framing is
+ * The era the server paints (AVAILABLE_THEMES[0], and `data-era` in layout.tsx).
+ * A visitor whose saved era is this one has nothing to wait for.
+ * Home still waits: what the server sends there is its plain words, not the tube.
+ */
+const SERVER_ERA = "1970";
+
+/** Whether this visitor's saved era differs from what the server painted. */
+export const hasOwnEra = () => (localStorage.getItem("portfolio-theme") ?? SERVER_ERA) !== SERVER_ERA;
+
+/**
+ * Only where the loader will show (a first visit that lands on Home): the
+ * same rules as app-loader.tsx. The framing is
  * eyeShot's: a box round the eye 32 mm wide, 12 mm above it to 10 mm below on
  * a wide screen and 16 mm below on a phone, blended by the window's shape; the
  * pupil sits 0.1 mm right of and 0.3 mm above the globe's centre.
  */
 export const TUBE_BOOT_SCRIPT = `(function(){try{
-if(localStorage.getItem('portfolio-theme-selected')==='true'){document.documentElement.setAttribute('${WAIT}','');return;}
-var p=location.pathname;
-if(/^\\/(desk|blogism|studio)(\\/|$)/.test(p)&&!/^\\/(desk|blogism|studio)\\/preview$/.test(p))return;
+if(localStorage.getItem('portfolio-theme-selected')==='true'){if(location.pathname==='${INTRO_PATH}'||(localStorage.getItem('portfolio-theme')||'${SERVER_ERA}')!=='${SERVER_ERA}')document.documentElement.setAttribute('${WAIT}','');return;}
+if(location.pathname!=='${INTRO_PATH}')return;
 var w=innerWidth,h=innerHeight,a=w/Math.max(h,1);
 var t=Math.min(1,Math.max(0,(a-0.75)/0.35)),s=t*t*(3-2*t);
 var top=12,bottom=-16+6*s,span=Math.max(top-bottom,32/a),k=h/span;

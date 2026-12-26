@@ -2,7 +2,6 @@ import "server-only";
 import { cache } from "react";
 import { portfolioData } from "@/data/portfolio-data";
 import { getProjectCoverLabel } from "@/data/project-media";
-import { readingTime } from "@/lib/content";
 import { getKindGroups, getMakingGraph } from "@/lib/content/making";
 import { getNotebookEntries, getNotebookEntry } from "@/lib/content/notebook";
 import { getWorkCases } from "@/lib/content/work";
@@ -76,7 +75,8 @@ function lifeShelf(): ReadShelf {
       title: p.title,
       href: p.href,
       summary: p.excerpt,
-      meta: [p.date ? day(p.date) : "", body ? readingTime(body).text : ""].filter(Boolean).join(" · "),
+      // the reading time is the wheel's to say (wheel.ts), for every page alike
+      meta: p.date ? day(p.date) : "",
       image,
     };
   });

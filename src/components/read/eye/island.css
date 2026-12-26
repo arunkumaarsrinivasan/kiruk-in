@@ -79,6 +79,33 @@
   100% { opacity: 0; transform: translate(-50%, -10px); }
 }
 
+/* what is offered on arrival: one line above the control, the page fading out behind it, no box */
+.isl .isl__offer {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.7rem);
+  width: max-content;
+  max-width: min(22rem, 100vw - 3rem);
+  padding: 0.35rem 0.5rem;
+  transform: translateX(-50%);
+  background: var(--bg-main);
+  box-shadow: 0 0 10px 8px var(--bg-main);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
+  color: var(--text-main);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--rr-accent, currentColor);
+  text-underline-offset: 0.28em;
+  animation: isl-offer 240ms ease-out both;
+}
+.isl .isl__offer::before { content: ""; position: absolute; inset: -0.45rem -0.25rem; }
+@keyframes isl-offer { from { opacity: 0; } }
+
 /* the lids blink: the control stays down and goes under them for that moment */
 .isl { transition: opacity 90ms linear; }
 .isl[data-shut] { opacity: 0; transition-duration: 40ms; }
@@ -173,6 +200,7 @@
 @media (prefers-reduced-motion: reduce) {
   .isl, .isl__more, .isl__inner, .isl__go, .isl__trace path, .isl__seam { transition: none; }
   .isl__whisper { animation: none; opacity: 0; }
+  .isl .isl__offer { animation: none; }
 }
 
 /* the flow sits under the three ways, quieter: it is a choice made once */

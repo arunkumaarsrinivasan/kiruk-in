@@ -159,6 +159,23 @@
       "savedHash": "588b4e45"
     },
     {
+      "id": "making-how-the-site-changed",
+      "path": "/making/how-the-site-changed",
+      "title": "How this site changed",
+      "group": "Making",
+      "theme": "light",
+      "image": {
+        "src": "og/sources/making-how-the-site-changed-split.webp",
+        "focus": {
+          "x": 0.5,
+          "y": 0.4
+        }
+      },
+      "layout": "type-and-image",
+      "version": "740720585f3c",
+      "savedHash": "6d1c3b63"
+    },
+    {
       "id": "making-loader-eye",
       "path": "/making/loader-eye",
       "title": "The loader eye",

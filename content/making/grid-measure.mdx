@@ -4,49 +4,49 @@ kind: pattern
 made: "Oct 2026"
 order: 1
 image: /making/loader-eye/grid-ours.webp
-tldr: "Judge a shape on a millimetre grid, never by eye. The iris is the ruler: it is close to 11.8 mm across in everyone, so it gives the scale of any photograph of an eye."
+tldr: "Put a 1 mm grid over the photo and over the render, then compare the numbers. The iris is the ruler. It's close to 11.8 mm across in most adults, so you can get the scale from any photo of an eye."
 lineage:
   - "from | real-eye-photo"
 ---
 
-## The problem
+## robotic
 
-A render can be wrong in a way nobody can name. Reviews said "robotic" and "too perfect". Looking harder did not help, because the eye that judges a face is the same eye that is fooled by one.
+In October I said the eye shape was so perfect that it didn't feel like a real human eye, it looked like a robotic one. But "robotic" doesn't tell anybody what to change. You can look at the render for a long time and still not know which part is wrong.
 
-## The move
+## the grid
 
-It is the grid method painters use to copy a portrait, with one change. The subject carries its own ruler.
+Painters put a grid over a portrait to copy it. We did the same with my photo and the render. The only extra thing you need is the scale, and the eye gives you that, because an iris is close to 11.8 mm across in most adults. People differ by about half a millimetre, so it's good to about 4%.
 
 <GridStudy />
 
-<Steps title="The method">
+<Steps title="How we do it">
 
 1. Find the iris
 
-   In the photograph and in the render. Its width in pixels, divided by 11.8, is pixels per millimetre.
+   In the photo and in the render. Its width in pixels, divided by 11.8, gives the pixels per millimetre.
 
-2. Lay the grid
+2. Put the grid on
 
-   Crop both to the same scale and lay a 1 mm grid over each, centred on the iris.
+   Crop both to the same scale and lay a 1 mm grid over each one, centred on the iris.
 
 3. Read the numbers
 
    How far each corner sits below the centre, and how tall the opening is at 1, 2, 4 and 6 mm from the corner.
 
-4. Fit the twin
+4. Fit the plain copy
 
-   Fit the plain TypeScript copy of the lid curves to those numbers, and test it.
+   The lid curves also exist in plain TypeScript. Fit those to the numbers first, and test them.
 
 5. **Change the shader**
 
-   Only now.
+   Only after that.
 
 </Steps>
 
-## What it found
+## what it found
 
-Both corners of the photographed eye sit below the centre of the iris, the inner by about 3 mm and the outer by about 1.9. The render's inner corner was 0.9 mm low. Three millimetres against less than one: a difference too small to see as a number and large enough to feel as a stranger.
+In my photo both corners sit below the centre of the iris, the inner by about 3 mm and the outer by about 1.9. In the render the inner corner was only 0.9 mm low. That's a gap of about two millimetres.
 
-## When not to use it
+## where it doesn't help
 
-For light. A grid measures shape. Whether skin looks alive under a green tube is still a judgement, made by looking.
+The grid only measures shape. Whether the skin looks alive under a green tube, for that we still have to look.

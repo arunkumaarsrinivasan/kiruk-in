@@ -26,7 +26,7 @@ const STATIC_ROUTES: Route[] = [
 ];
 
 /** Content date for routes that are not a single dated essay. */
-const STATIC_UPDATED = new Date("2026-11-04T00:00:00.000Z");
+const STATIC_UPDATED = new Date("2026-12-09T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((r) => ({

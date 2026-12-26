@@ -16,7 +16,8 @@ import { ERA_EYE_VERT, ERA_UI_FRAG } from "@/components/three/era-eye-shader";
 import { createEraScreenTexture } from "@/components/three/era-screen-texture";
 import { getEraVisual } from "@/lib/era-visuals";
 import { ScreenDriver, type ScreenState } from "@/components/three/eye/rig/screen";
-import { eraPalette, paletteColors } from "@/components/three/eye/look";
+import { eraPalette } from "@/components/three/eye/look";
+import { paletteColors } from "@/components/three/eye/palette-colors";
 import { UI_H, UI_W } from "@/components/three/eye/nodes/screen";
 
 interface Props {

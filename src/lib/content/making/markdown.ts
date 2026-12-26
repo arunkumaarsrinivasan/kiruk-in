@@ -44,8 +44,14 @@ function blocksToMarkdown(body: string): string {
   });
 
   // a figure set with pretext (components/read/eye/flow) is a paragraph you can play with: its words are the paragraph
-  s = s.replace(/<(?:Stops|Window|Pupil|Lids)\b[^>]*?text="([^"]*)"[^>]*\/>/g, (_m, text: string) => `\n\n${text}\n\n`);
-  s = s.replace(/<(?:Stops|Window|Pupil|Lids)\b[^>]*\/>/g, "");
+  s = s.replace(/<(?:Stops|Window|Pupil|Lids|Split|TenEras)\b[^>]*?text="([^"]*)"[^>]*\/>/g, (_m, text: string) => `\n\n${text}\n\n`);
+  s = s.replace(/<(?:Stops|Window|Pupil|Lids|History|Board|EyeCursor|Eyes)\b[^>]*\/>/g, "");
+
+  // the threads of a story are a dated list
+  s = s.replace(/<Threads\b[^>]*rows="([^"]*)"[^>]*\/>/g, (_m, rows: string) => {
+    const list = rows.split(";").map((r) => r.split("|").map((p) => p.trim())).filter((r) => r.length > 4);
+    return `\n\n${list.map(([thread, date, words, href, label]) => `- **${thread}**, ${date}: ${words} [${label}](${href})`).join("\n")}\n\n`;
+  });
 
   s = s.replace(/<Spec\b[^>]*rows="([^"]*)"[^>]*\/>/g, (_m, rows: string) => {
     const list = rows.split(";").map((r) => r.split("|").map((p) => p.trim()));

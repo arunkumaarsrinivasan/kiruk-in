@@ -11,7 +11,7 @@
 
 import { Color } from "three/webgpu";
 import type { EraVisual } from "@/lib/era-visuals";
-import type { PaletteColors } from "../look";
+import type { PaletteColors } from "../palette-colors";
 import { damp } from "./motion";
 
 export interface ScreenState {

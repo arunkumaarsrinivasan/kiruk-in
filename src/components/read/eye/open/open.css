@@ -1,0 +1,169 @@
+/*
+ * Open words (acts.ts, useOpenWords.tsx): what a phrase becomes while the
+ * pointer rests on it. Era tokens only. The marks under the phrases are CSS
+ * highlights, written in a <style> (OPEN_CSS), since this build rejects them here.
+ */
+
+.ow { position: fixed; inset: 0; z-index: 24; overflow: hidden; pointer-events: none; }
+.ow-page { position: absolute; inset: 0; }
+.ow-page svg, .ow-orbit svg { position: absolute; inset: 0; overflow: visible; }
+
+/* a phrase that opens takes the era's accent arrow */
+[data-read-cursor] [data-ow-over],
+[data-read-cursor] [data-ow-over] * { cursor: var(--read-cursor-on) 0 0, pointer; }
+[data-read-cursor] [data-ow-wait] * { cursor: progress; }
+
+/* ---------- the page behind ---------- */
+
+[data-ow-back] > div > * { transition: opacity 200ms ease-out; }
+[data-ow-back="soft"] > div > *:not([data-ow-keep]) { opacity: 0.3 !important; }
+[data-ow-back="hard"] > div > *:not([data-ow-keep]) { opacity: 0.07 !important; }
+/* the paragraph the phrase is in, when what opens lies across it */
+.rr-body > div > [data-ow-faint] { opacity: 0.14 !important; }
+/* its words are acting: the originals keep their place, and their pointer, unseen */
+.rr-body > div > [data-ow-gone] { opacity: 0 !important; transition: none !important; }
+
+.rr-body[data-ow-frost] > div > * { filter: blur(7px); transition: filter 260ms ease-out; }
+.rr-body[data-ow-breathe] { animation: ow-breathe 2600ms ease-in-out infinite; }
+@keyframes ow-breathe { 50% { transform: scale(1.035); } }
+
+/* a lesson's gauge is drawn on the rim: the names there give way while it is up */
+.gl-arc ol { transition: opacity 180ms ease-out; }
+[data-ow-open="fx"] .gl-arc ol { opacity: 0.1; }
+
+/* ---------- words that act ---------- */
+
+.ow-word { position: absolute; left: 0; top: 0; white-space: pre; transform-origin: 50% 60%; will-change: transform; }
+.ow-word[data-lit] { color: var(--rr-accent) !important; }
+.ow-copy { position: absolute; inset: 0; }
+.ow-copy .ow-word { will-change: auto; }
+
+/* every combination of a few lists, on the line above the phrase */
+.ow-roll__row {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  gap: 0.55em;
+  padding: 0 8px;
+  background: var(--bg-main);
+  color: var(--rr-accent);
+  white-space: nowrap;
+  animation: ow-in 120ms ease-out both;
+}
+.ow-roll__cell { display: inline-block; overflow: hidden; }
+.ow-roll__cell b { display: inline-block; font-weight: inherit; }
+.ow-roll__cell + .ow-roll__cell::before { content: "·"; margin-inline-end: 0.55em; color: var(--text-muted); }
+.ow-roll__n { margin-inline-start: 0.6em; font-size: 0.8em; font-variant-numeric: tabular-nums; color: var(--text-muted); }
+
+/* the phrase as each era would set it. The attribute brings that era's tokens; the padding is the only box */
+.ow-eras__row {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 0 0.6em;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  white-space: nowrap;
+  transform-origin: 0 50%;
+  transition: padding 160ms ease-out;
+}
+.ow-eras__row[data-on] { padding-inline-end: 2.4em; }
+.ow-eras__row::after { content: attr(data-era-surface); margin-inline-start: 1.2em; font-size: 0.7em; opacity: 0; transition: opacity 160ms ease-out; }
+.ow-eras__row[data-on]::after { opacity: 0.75; }
+
+/* ---------- a print, between lids ---------- */
+
+.ow-print { position: absolute; left: 0; will-change: transform; }
+.ow-print__mat { padding: 4px; border: 2px solid var(--border-color); background: var(--bg-card, var(--bg-main)); }
+.ow-print__pic { position: relative; overflow: hidden; background: #0b0b0b; }
+.ow-print__img { position: absolute; max-width: none; visibility: hidden; }
+.ow-print__img[data-on] { visibility: visible; }
+.ow-print__shutter { position: absolute; inset: 0; fill: #000; }
+.ow-print__cap { margin: 0; padding: 0.35rem 0.25rem 0.15rem; font-size: 0.8125rem; line-height: 1.35; font-variant-numeric: tabular-nums; color: var(--text-main); }
+.ow-print__cap:empty { display: none; }
+/* a close look is a round one */
+.ow-print--round { border-radius: 50%; }
+.ow-print--round .ow-print__mat,
+.ow-print--round .ow-print__pic { border-radius: 50%; }
+.ow-print--round .ow-print__cap {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 15rem;
+  padding: 0.1rem 0.5rem;
+  background: var(--bg-main);
+  text-align: center;
+}
+.ow-ascii { position: absolute; inset: 0; margin: 0; overflow: hidden; font-family: "IBM Plex Mono", ui-monospace, monospace; color: #00ff41; background: #000; white-space: pre; }
+
+/* ---------- lid to lid ---------- */
+
+.ow-wall { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.ow-wall__img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; visibility: hidden; }
+.ow-wall__img[data-on] { visibility: visible; }
+.ow-wall__year {
+  position: absolute;
+  left: clamp(1rem, 4vw, 4rem);
+  padding: 0.02em 0.18em;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-family: var(--font-main);
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.ow-lift .ow-word { color: #fff !important; text-shadow: 0 0 2px #000, 0 1px 10px #000, 0 0 26px #000 !important; }
+.ow-lift--text .ow-word { color: var(--rr-accent) !important; text-shadow: none !important; }
+
+/* ---------- light ---------- */
+
+.ow-lamp, .ow-glow, .ow-night { position: fixed; inset: 0; z-index: 23; pointer-events: none; opacity: 0; transition: opacity 320ms ease-out, background-color 360ms ease-out, color 360ms ease-out; }
+.ow-lamp { mix-blend-mode: multiply; }
+.ow-lamp[data-on] { opacity: 1; }
+.ow-glow { mix-blend-mode: screen; background: radial-gradient(circle 60vmax at var(--ow-x) var(--ow-y), currentColor, transparent 72%); }
+.ow-glow[data-on] { opacity: var(--ow-a, 0.3); }
+.ow-night { background: radial-gradient(circle at var(--ow-x) var(--ow-y), transparent 40px, rgb(2 3 10 / 0.5) 130px, rgb(2 3 10 / 0.97) 300px); }
+.ow-night[data-on] { opacity: 1; }
+.ow-grain { position: fixed; inset: 0; z-index: 23; pointer-events: none; opacity: 0.14; }
+
+/* ---------- lines ---------- */
+
+.ow-orbit text { fill: var(--rr-accent); font-family: var(--font-main); font-size: 17px; }
+.ow-orbit { position: absolute; inset: 0; animation: ow-in 260ms ease-out both; }
+
+.ow-strings path { fill: none; stroke: var(--text-main); stroke-width: 1.4; }
+.ow-strings path[data-s="1"] { stroke-width: 2.2; }
+.ow-strings path[data-s="2"] { stroke-width: 1.8; }
+.ow-strings path[data-on] { stroke: var(--rr-accent); }
+.ow-strings text { fill: var(--text-muted); font-family: var(--font-main); font-size: 12px; }
+.ow-strings text[data-on] { fill: var(--rr-accent); }
+.ow-strings { animation: ow-in 140ms ease-out both; }
+
+.ow-thread path { fill: none; stroke: var(--rr-accent); stroke-width: 1.4; stroke-dasharray: 1; animation: ow-draw 420ms cubic-bezier(0.23, 1, 0.32, 1) both; }
+.ow-thread circle { fill: var(--rr-accent); }
+@keyframes ow-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ow-in { from { opacity: 0; } }
+
+/* ---------- the keyboard's way in ---------- */
+
+.ow-keys:not(:focus-visible), .ow-said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ow-keys:focus-visible {
+  position: fixed;
+  z-index: 97;
+  left: 50%;
+  top: calc(var(--rr-nav) + 1rem);
+  transform: translateX(-50%);
+  padding: 0.6rem 1rem;
+  border: 0;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ow-roll__row, .ow-orbit, .ow-strings, .ow-thread path { animation: none; }
+}

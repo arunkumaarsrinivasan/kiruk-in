@@ -3,6 +3,7 @@ import Link from "next/link";
 import { LineageDial } from "@/components/making/lineage/LineageDial";
 import { MakingSurface } from "@/components/making/MakingSurface";
 import { JsonLd } from "@/components/seo/DocPage";
+import { IndexText } from "@/components/seo/IndexText";
 import { MAKING_PATH, getMakingGraph } from "@/lib/content/making";
 import { PERSON_ID } from "@/lib/identity";
 import { readRail } from "@/lib/content/read/rail";
@@ -65,6 +66,10 @@ export default function MakingHubPage() {
           Start with the eye
         </Link>
       </header>
+      <IndexText
+        heading="Every entry"
+        sections={[{ title: "How this was made, entry by entry", pages: nodes.map((n) => ({ title: n.title, href: n.href, summary: n.tldr })) }]}
+      />
       <div className="mk-wide">
         <LineageDial nodes={nodes} edges={edges} />
       </div>

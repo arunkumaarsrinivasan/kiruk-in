@@ -11,6 +11,11 @@ import { mdxComponents } from "@/components/blog/MdxComponents";
 import { AVAILABLE_THEMES } from "@/data/portfolio-data";
 import { MAKING_PATH, getMakingNode } from "@/lib/content/making";
 import { SvgMarks } from "./SvgMarks";
+import { Board, EyeCursor, Split } from "./evolution/figures";
+import { Eyes } from "@/components/making/evolution/Eyes";
+import { TenEras } from "@/components/making/evolution/TenEras";
+import { Threads } from "@/components/making/evolution/Threads";
+import { History } from "./evolution/History";
 import { Lids, Pupil, Stops, Window } from "@/components/read/eye/flow";
 import { Gloss, Note } from "@/components/read/eye/Note";
 import { markNumbers } from "@/components/read/figures";
@@ -181,6 +186,14 @@ export const MAKING_MDX = {
   GridStudy,
   Cap,
   SvgMarks,
+  // the site's own history, played (how-the-site-changed)
+  History,
+  Board,
+  EyeCursor,
+  Split,
+  Eyes,
+  TenEras,
+  Threads,
   // text figures set with pretext: a paragraph that makes room for a pupil, lives between lids, or shows a reader's stops
   Stops,
   Window,

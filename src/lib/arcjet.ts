@@ -14,6 +14,14 @@ const characteristics = isDevelopment ? [] : ["ip.src"];
 // Only create Arcjet instances if we have a valid key
 const hasValidKey = process.env.ARCJET_KEY && process.env.ARCJET_KEY.length > 0;
 
+// Without a key every rule is skipped, and in development mode every rule only
+// watches. Both look like a working site, so the live one says so in its log.
+if (process.env.VERCEL_ENV === "production" && (!hasValidKey || isDevelopment)) {
+  console.error(
+    `[arcjet] protection is OFF in production: ${hasValidKey ? "ARCJET_ENV is \"development\"" : "ARCJET_KEY is not set"}`
+  );
+}
+
 // Main Arcjet configuration for the application
 export const aj = hasValidKey ? arcjet({
   key: process.env.ARCJET_KEY!,

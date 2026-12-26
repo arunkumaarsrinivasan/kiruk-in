@@ -3,7 +3,7 @@
 import React, { startTransition, useCallback, useEffect, useState } from 'react';
 import InteractiveLoadingPage from '@/components/ui/interactive-loading-page';
 import ImmersiveEraLoadingPage from '@/components/ui/immersive-era-loading-page';
-import { clearContentWait } from '@/components/ui/loader/tube/boot';
+import { clearContentWait, hasOwnEra, opensOnEye } from '@/components/ui/loader/tube/boot';
 
 type LoaderMode = 'none' | 'splash' | 'era-picker';
 
@@ -15,12 +15,15 @@ interface AppLoaderProps {
 
 function readLoaderMode(): LoaderMode {
   if (typeof globalThis.window === 'undefined') return 'none';
+  // Read once, when the loader mounts: going from /hire or /work to Home does not stop at the eye.
+  if (!opensOnEye(globalThis.location.pathname)) return 'none';
   const themeSelected =
     localStorage.getItem('portfolio-theme-selected') === 'true';
   const sessionSeen = sessionStorage.getItem('kiruk-loading-seen') === 'true';
 
   if (!themeSelected) return 'era-picker';
-  if (!sessionSeen) return 'splash';
+  // The splash covers the change into a saved era. The server's own era is already painted: nothing to cover.
+  if (!sessionSeen && hasOwnEra()) return 'splash';
   return 'none';
 }
 

@@ -94,7 +94,8 @@ export const getReadWheel = cache(function getReadWheel(): { shelves: WheelShelf
           meta: p.meta,
           image: p.image,
           stat: p.stat,
-          minutes: body ? Math.max(1, Math.round(readingTime(body).minutes)) : undefined,
+          // rounded up, as the pages themselves say it
+          minutes: body ? Math.max(1, Math.ceil(Number(readingTime(body).minutes.toFixed(2)))) : undefined,
           sections: body ? sectionsOf(body).slice(0, 6).map((x) => x.text) : [],
           links: p.href ? linksOf(p.href) : [],
         };

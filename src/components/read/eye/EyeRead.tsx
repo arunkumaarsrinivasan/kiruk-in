@@ -22,10 +22,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ReadCursor } from "@/components/read/ReadCursor";
 import * as fx from "./fx";
 import { Island, type Flow, type How } from "./Island";
+import { LidRim } from "./LidRim";
+import { OPEN_CSS, OpenKeys, useOpenWords, type LinkCard } from "./open/useOpenWords";
+import { PageEnd } from "./PageEnd";
 import { NotesPick, useRimNotes, type Mark } from "./rimNotes";
 import { SCORES } from "./scores";
 import { useFigures, useZoom } from "@/components/read/figures/figures";
-import { lidBottom, midLine, navBottom, two, useSpy } from "./util";
+import { usePlace } from "@/components/read/place";
+import { RIMS_FROM, SPOKEN, lidBottom, midLine, navBottom, two, useSpy, useTextVersion, wordsOf, type Word } from "./util";
 import "./eye.css";
 import "./fx.css";
 import "./notes.css";
@@ -42,6 +46,8 @@ interface Item {
   note?: string;
 }
 
+/** Half the column of text, as eye.css sets it (.gl-col, 48rem). */
+const COLUMN = 384;
 const r2 = (v: number) => Math.round(v * 100) / 100;
 const STEP = 44;
 
@@ -116,31 +122,6 @@ function useFixation(on: boolean, forced: Element | null, layout: string): Eleme
   return el;
 }
 
-interface Word {
-  node: Text;
-  start: number;
-  end: number;
-  /** Its offset in the string handed to the voice. */
-  at: number;
-  text: string;
-}
-
-function wordsOf(block: Element): Word[] {
-  const out: Word[] = [];
-  // a link's hover card (aria-hidden) and a rim note (data-rr-skip) are in the page but are not read: narrate.py skips them the same way
-  const walk = document.createTreeWalker(block, NodeFilter.SHOW_TEXT, (n) => (n.parentElement?.closest('[aria-hidden="true"],[data-rr-skip]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
-  let at = 0;
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const text = n.nodeValue ?? "";
-    for (const m of text.matchAll(/\S+/g)) {
-      out.push({ node: n as Text, start: m.index ?? 0, end: (m.index ?? 0) + m[0].length, at, text: m[0] });
-      at += m[0].length + 1;
-    }
-  }
-  return out;
-}
-
-const SPOKEN = /^(P|UL|OL|H2|H3|H4|BLOCKQUOTE)$/;
 /** The lit word: where the eye is. */
 const WORD_CSS =
   "::highlight(rr-word){background-color:var(--rr-accent,Highlight);color:var(--bg-main,HighlightText)}" +
@@ -239,7 +220,8 @@ function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
     times.current = [];
     if (!take) return;
     const a = new Audio(`${TAKES_AT}/${pageKey}/${take}.mp3`);
-    a.preload = "auto";
+    // up to 2 MB of voice: fetched by those who listen, not by everyone who reads
+    a.preload = "none";
     audio.current = a;
     fetch(`${TAKES_AT}/${pageKey}/${take}.json`)
       .then((r) => r.json())
@@ -249,6 +231,10 @@ function useLesson(on: boolean, pageKey: string, layout: string, how: How) {
       .catch(() => undefined);
     return () => a.pause();
   }, [take, pageKey]);
+
+  useEffect(() => {
+    if (how === "listen" && audio.current) audio.current.preload = "auto";
+  }, [how, take]);
 
   // the pace: the voice keeps its pitch, the lit word and the effects follow its clock
   useEffect(() => {
@@ -493,10 +479,22 @@ export interface EyePage {
   shelfTitle: string;
   title: string;
   href: string;
+  /** The page's own picture, shown when a link to it is pointed at. */
+  image?: string;
 }
 export interface EyeLinked {
   label: string;
   pages: { title: string; href: string }[];
+}
+
+/** The page to read after this one, and what is said of it where this one ends. */
+export interface EyeNext {
+  title: string;
+  href: string;
+  image?: string;
+  shelf?: string;
+  summary?: string;
+  minutes?: number;
 }
 
 export interface EyeReadProps {
@@ -510,7 +508,7 @@ export interface EyeReadProps {
   /** This page's `##` headings: the right rim, then what it links to, then the next page. */
   sections: { id: string; text: string }[];
   linked: EyeLinked[];
-  next?: { title: string; href: string };
+  next?: EyeNext;
   /** The page's own head (title, meta, lede), its body, and what follows the body. */
   head?: React.ReactNode;
   children: React.ReactNode;
@@ -646,9 +644,12 @@ function useRimDrag(setBrowse: React.Dispatch<React.SetStateAction<{ l: number; 
 export function EyeRead({ pageKey, here, title, pages, sections, linked, next, head, children, end, bodyClass, bare }: EyeReadProps) {
   const ids = sections.map((s) => s.id);
   const spy = useSpy(ids, midLine);
+  const place = usePlace(here, spy, sections);
   const dims = useDims();
-  const narrow = dims ? dims.w < 1120 : false;
-  const layout = narrow ? "narrow" : "wide";
+  const narrow = dims ? dims.w < RIMS_FROM : false;
+  // what every hook that holds on to the text is built again for
+  const version = useTextVersion();
+  const layout = `${narrow ? "narrow" : "wide"}-${version}`;
 
   // the three ways and the two flows, remembered across pages; ?m= and ?f= choose one for a link
   const [how, setHowState] = useState<How>("read");
@@ -680,6 +681,9 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
   const rimDrag = useRimDrag(setBrowse);
   useFigures(pageKey);
   useZoom();
+  // words that open under the pointer, in all three ways, except while the voice has the page
+  const cards = useMemo<Record<string, LinkCard>>(() => Object.fromEntries(pages.map((p) => [p.href, { title: p.title, image: p.image }])), [pages]);
+  const words = useOpenWords({ pageKey, layout, how, playing: lesson.playing, cards });
 
   const setHow = useCallback(
     (h: How) => {
@@ -853,8 +857,49 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
     return () => window.clearTimeout(t);
   }, [flow, step]);
 
+  // back on a page left half read: the control offers the section it was left in
+  const placeId = place?.sec;
+  const placeName = place?.name;
+  const carry = useMemo(
+    () =>
+      placeId && placeName
+        ? {
+            label: `Carry on from “${placeName}”`,
+            run: () => {
+              const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              document.getElementById(placeId)?.scrollIntoView({ behavior: calm ? "instant" : "smooth", block: "start" });
+            },
+          }
+        : null,
+    [placeId, placeName],
+  );
+
+  // a picture as wide as the window passes over both rims: they step back while it is in front of the reader
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    setCovered(false);
+    if (narrow) return;
+    const wides = document.querySelectorAll("[data-rr-body] .era-bleed:not(.era-fit-h) img");
+    if (!wides.length) return;
+    const over = new Set<Element>();
+    const io = new IntersectionObserver(
+      (seen) => {
+        for (const e of seen) {
+          if (e.isIntersecting && e.boundingClientRect.width > window.innerWidth * 0.9) over.add(e.target);
+          else over.delete(e.target);
+        }
+        setCovered(over.size > 0);
+      },
+      { rootMargin: "-22% 0px -22% 0px" },
+    );
+    wides.forEach((w) => io.observe(w));
+    return () => io.disconnect();
+  }, [narrow, layout, pageKey]);
+
   const isle = (
     <Island
+      key={pageKey}
+      offer={carry}
       variant="tab"
       how={how}
       setHow={setHow}
@@ -913,6 +958,10 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
     const mark = base + browse[side];
     const lo = (items[0]?.s ?? 0) - base;
     const hi = (items[items.length - 1]?.s ?? 0) - base;
+    // While the rim follows the page, the name brought forward is what is being read, not the nearest one: past the
+    // middle of a section the next is nearer. Turned by hand, it is the name at the mark.
+    const reading = side === "l" ? hereAt : spy.active;
+    const lead = browse[side] ? items.reduce((best, it, i) => (Math.abs(it.s - mark) < Math.abs(items[best].s - mark) ? i : best), 0) : reading;
     return (
       <div
         className={`gl-arc gl-arc--${side}`}
@@ -940,7 +989,10 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
             const x = side === "l" ? cx - R * Math.cos(th) : cx + R * Math.cos(th);
             const y = cy + R * Math.sin(th);
             const deg = ((side === "l" ? -th : th) * 180) / Math.PI;
-            const near = Math.abs(d) < STEP / 2;
+            // far enough round, the rim is behind the text: a name is gone before it gets there
+            const clear = Math.min(1, Math.max(0, (R * Math.cos(th) - COLUMN) / 24));
+            if (!clear) return null;
+            const near = at === lead;
             const reading = (it.kind === "sec" && at === spy.active) || it.kind === "here";
             const fill = it.kind === "here" ? spy.page : spy.within;
             const inner = (
@@ -960,7 +1012,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
               </>
             );
             return (
-              <li key={it.key} data-kind={it.kind} data-near={near ? "" : undefined} data-reading={reading ? "" : undefined} style={{ transform: `translate(${r2(x)}px, ${r2(y)}px) rotate(${r2(deg)}deg)`, opacity: r2(0.2 + 0.8 * (1 - Math.abs(d) / reach)) }}>
+              <li key={it.key} data-kind={it.kind} data-near={near ? "" : undefined} data-reading={reading ? "" : undefined} style={{ transform: `translate(${r2(x)}px, ${r2(y)}px) rotate(${r2(deg)}deg)`, opacity: r2((0.55 + 0.45 * (1 - Math.abs(d) / reach)) * clear) }}>
                 {it.href?.startsWith("#") ? (
                   <a href={it.href} aria-current={near ? "location" : undefined} draggable={false}>
                     {inner}
@@ -994,17 +1046,25 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       style={dims && !narrow ? ({ ["--gl-chord" as string]: `${Math.round(chord)}px` } as React.CSSProperties) : undefined}
     >
       <ReadCursor />
-      <style>{WORD_CSS}</style>
+      <style>{WORD_CSS + OPEN_CSS}</style>
+      <OpenKeys {...words} />
       {dims && !narrow ? (
-        <div className="gl-eye" style={{ top: dims.nav, height: band, ["--gl-room" as string]: `${Math.round(room)}px` }}>
+        <div className="gl-eye" data-covered={covered ? "" : undefined} style={{ top: dims.nav, height: band, ["--gl-room" as string]: `${Math.round(room)}px` }}>
           <nav aria-label="Every page of Read">{arc("l", left, baseL)}</nav>
           <nav aria-label="This page, and what it links to">{arc("r", right, baseR)}</nav>
         </div>
       ) : null}
-      {dims && narrow ? <PhoneRim pages={pages} here={here} title={title} sections={sections} spy={spy} /> : null}
+      {dims && narrow ? <LidRim pages={pages} here={here} sections={sections} spy={spy} /> : null}
 
       {bare ? (
-        <div className="gl-col">{children}</div>
+        <div className="gl-col">
+          {children}
+          {next ? (
+            <footer className="rr-end" data-rr-end>
+              <PageEnd next={next} />
+            </footer>
+          ) : null}
+        </div>
       ) : (
         <article className="gl-col">
           <header className="rr-head">{head}</header>
@@ -1012,6 +1072,7 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
             <div className={bodyClass}>{children}</div>
           </div>
           <footer className="rr-end" data-rr-end>
+            {next ? <PageEnd next={next} /> : null}
             {end}
           </footer>
         </article>
@@ -1020,103 +1081,5 @@ export function EyeRead({ pageKey, here, title, pages, sections, linked, next, h
       {isle}
       {pick && hasNotes ? <NotesPick mark={mark} setMark={setMark} /> : null}
     </div>
-  );
-}
-
-/* ---------- phone: one shallow arc under the upper lid, dragged sideways ---------- */
-
-interface PhoneItem {
-  key: string;
-  label: string;
-  href: string;
-  kind: "page" | "here" | "sec";
-  shelfTitle: string;
-  s: number;
-  n?: number;
-}
-
-function PhoneRim({ pages, here, title, sections, spy }: { pages: EyePage[]; here: string; title: string; sections: { id: string; text: string }[]; spy: ReturnType<typeof useSpy> }) {
-  const step = 64;
-  const secStep = 52;
-  const items = useMemo(() => {
-    const out: PhoneItem[] = [];
-    let s = 0;
-    let lastShelf = "";
-    for (const p of pages) {
-      if (p.shelf !== lastShelf && lastShelf) s += step * 0.6;
-      lastShelf = p.shelf;
-      const isHere = p.href === here;
-      out.push({ key: `p${p.n}`, label: p.title, href: p.href, kind: isHere ? "here" : "page", shelfTitle: p.shelfTitle, s, n: p.n });
-      s += isHere && sections.length ? secStep : step;
-      if (isHere) {
-        sections.forEach((sec, i) => {
-          out.push({ key: `s${sec.id}`, label: sec.text, href: `#${sec.id}`, kind: "sec", shelfTitle: p.shelfTitle, s, n: i + 1 });
-          s += secStep;
-        });
-        if (sections.length) s += step - secStep;
-      }
-    }
-    return out;
-  }, [pages, here, sections]);
-  const [browse, setBrowse] = useState(0);
-  const drag = useRef<{ x: number; b: number } | null>(null);
-  const hereAt = items.findIndex((it) => it.kind === "here");
-  const at = spy.active >= 0 ? hereAt + 1 + spy.active : hereAt;
-  const a = items[at]?.s ?? 0;
-  const b = items[at + 1]?.s ?? a + step;
-  const mark = a + (b - a) * (spy.active >= 0 ? spy.within : 0) + browse;
-
-  useEffect(() => {
-    const back = () => setBrowse(0);
-    window.addEventListener("scroll", back, { passive: true });
-    return () => window.removeEventListener("scroll", back);
-  }, []);
-
-  const R = 760;
-  const span = 260;
-  const nearest = items.reduce((best, it) => (Math.abs(it.s - mark) < Math.abs(best.s - mark) ? it : best), items[0]);
-
-  return (
-    <nav
-      className="rm-rim"
-      aria-label="Read, as the wheel"
-      onPointerDown={(e) => (drag.current = { x: e.clientX, b: browse })}
-      onPointerMove={(e) => drag.current && setBrowse(drag.current.b - (e.clientX - drag.current.x))}
-      onPointerUp={() => (drag.current = null)}
-      onPointerCancel={() => (drag.current = null)}
-    >
-      <svg className="rm-arc" aria-hidden="true">
-        <circle cx="50%" cy={R + 26} r={R} />
-        <circle className="rm-arc__fine" cx="50%" cy={R + 26} r={R + 8} />
-      </svg>
-      <span className="rm-mark" aria-hidden="true" />
-      <ol className="rm-items">
-        {items.map((it) => {
-          const d = it.s - mark;
-          if (Math.abs(d) > span) return null;
-          const th = d / R;
-          const fade = Math.max(0, 1 - Math.abs(d) / span);
-          return (
-            <li key={it.key} className="rm-item" data-kind={it.kind} style={{ transform: `translate(${r2(R * Math.sin(th))}px, ${r2(R - R * Math.cos(th))}px) rotate(${r2((th * 180) / Math.PI)}deg)`, opacity: r2(fade) }}>
-              <span>
-                <span className="rm-tick" aria-hidden="true" />
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      {nearest ? (
-        <p className="rm-now" aria-live="polite">
-          {nearest.kind === "sec" ? (
-            <a href={nearest.href}>
-              <span className="rm-n">{two(nearest.n ?? 0)}</span> {nearest.label}
-            </a>
-          ) : (
-            <Link href={nearest.href}>{nearest.label}</Link>
-          )}
-          <small>{nearest.kind === "sec" ? title : nearest.shelfTitle}</small>
-        </p>
-      ) : null}
-    </nav>
   );
 }
