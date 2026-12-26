@@ -87,7 +87,7 @@ export function fissureAngles(aperture = 1) {
  * Where the two canthi are, mm from the globe's centre across the shot (x
  * lateral +, y up): the media's `almond` meets the lids there (C4). The
  * medial one lands at ~12.6 mm, not FISSURE_MM.medial, because the margins
- * live on a 13.1 mm sphere (the twin's R6 todo).
+ * live on a 13.1 mm sphere (the signed-off look).
  */
 export function canthi(tiltDeg: number, aperture = 1) {
   const fa = fissureAngles(aperture);

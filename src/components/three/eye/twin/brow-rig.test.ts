@@ -604,9 +604,11 @@ test("a wince narrows the eye toward slits (the reference's fury row), a surpris
   const rest = opening(null);
   const wince = opening("flinch");
   const wide = opening("surprise");
-  assert.ok(wince < rest * 0.5, `wince ${wince.toFixed(2)} mm of ${rest.toFixed(2)}`);
+  // about half (it was just under, until the opening at rest grew 0.7 mm on 2026-10-28 and the wince with it)
+  assert.ok(wince < rest * 0.52, `wince ${wince.toFixed(2)} mm of ${rest.toFixed(2)}`);
   assert.ok(wince > 1, `still open: ${wince.toFixed(2)} mm`);
-  assert.ok(wide > rest + 1.5, `surprise ${wide.toFixed(2)} mm`);
+  // LID_FROM_AU.raise 0.1 rad is ~1.2 mm here; at 0.17 (over 1.5 mm) the lid jumped, over-acted
+  assert.ok(wide > rest + 1 && wide < rest + 1.5, `surprise ${wide.toFixed(2)} mm`);
 });
 
 test("no NaN on a zero or huge frame", () => {

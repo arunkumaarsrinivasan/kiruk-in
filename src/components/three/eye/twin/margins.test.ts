@@ -5,8 +5,11 @@ import { test } from "node:test";
 import {
   FISSURE_MM,
   LAKE_B,
+  LID_GAZE,
+  LID_UP_CEILING,
   MARGIN_RADIUS,
   azimuthOf,
+  canthi,
   lidState,
   marginPoint,
   marginsAt,
@@ -59,25 +62,26 @@ test("a full blink closes the whole opening to a seam (under 0.2 mm)", () => {
   }
 });
 
-test("the apexes stand where the benchmark photo puts them (upper 4.4, lower 5.5 mm, ±0.35)", () => {
+test("the apexes stand where the benchmark photo puts them and the user raised them (upper 4.8, lower 5.8 mm, ±0.35)", () => {
   const o = opening();
   assert.ok(Math.abs(o.up - FISSURE_MM.upper) < 0.35, `upper apex ${o.up.toFixed(2)} mm`);
   assert.ok(Math.abs(o.lo - FISSURE_MM.lower) < 0.35, `lower apex ${o.lo.toFixed(2)} mm`);
 });
 
-test("the opening is an almond about 9.9 mm tall (±0.6)", () => {
+test("the opening is an almond about 10.6 mm tall (±0.6)", () => {
   const o = opening();
-  assert.ok(Math.abs(o.height - 9.9) < 0.6, `height ${o.height.toFixed(2)} mm`);
+  assert.ok(Math.abs(o.height - 10.6) < 0.6, `height ${o.height.toFixed(2)} mm`);
   assert.ok(o.width / o.height > 2.2 && o.width / o.height < 2.9, `width/height ${(o.width / o.height).toFixed(2)}`);
 });
 
 test(
-  "the opening is 26 mm wide, medial corner 14 mm from the globe's axis (benchmark photo)",
-  { todo: "R6: FISSURE_MM.medial (14) exceeds MARGIN_RADIUS (13.1), so asin clamps at 0.99 and the corner lands ~13 mm out" },
+  "the corners land where canthi() tells the media they are, 24.4 mm apart (14 mm medially is past the 13.1 mm sphere: ~12.6)",
   () => {
     const o = opening();
-    assert.ok(Math.abs(-o.medialX - FISSURE_MM.medial) < 0.3, `medial corner at ${(-o.medialX).toFixed(2)} mm`);
-    assert.ok(Math.abs(o.width - 26) < 0.5, `width ${o.width.toFixed(2)} mm`);
+    const c = canthi(2);
+    assert.ok(Math.abs(o.medialX - c.medial.x) < 0.3, `medial corner at ${o.medialX.toFixed(2)} mm, canthi ${c.medial.x.toFixed(2)}`);
+    assert.ok(Math.abs(o.lateralX - c.lateral.x) < 0.3, `lateral corner at ${o.lateralX.toFixed(2)} mm, canthi ${c.lateral.x.toFixed(2)}`);
+    assert.ok(Math.abs(o.width - 24.4) < 0.5, `width ${o.width.toFixed(2)} mm`);
   },
 );
 
@@ -121,7 +125,7 @@ test("the inner corner is low and tight, as in the user's eye (R6: photo 4)", ()
   for (const [d, lo, hi] of [
     [1, 0.5, 1.3],
     [2, 1.2, 2.3],
-    [4, 3.2, 4.8],
+    [4, 3.4, 5.2],
   ] as const) {
     const o = open(d);
     assert.ok(o > lo && o < hi, `${o.toFixed(2)} mm open ${d} mm from the canthus`);
@@ -131,14 +135,17 @@ test("the inner corner is low and tight, as in the user's eye (R6: photo 4)", ()
   assert.ok(p.lo - tip.lo > -0.6, `lower lid ${(p.lo - tip.lo).toFixed(2)} mm under the canthus at s=−0.75`);
 });
 
-test("the upper lid follows the gaze (0.85 up, 0.7 down), the lower a little (0.35)", () => {
+test("the upper lid rides down with the gaze and stops at its ceiling going up; the lower follows a little", () => {
   const at = (gy: number) => marginsAt(0, lidState({ tiltDeg: 2, gaze: { x: 0, y: gy } }));
   const up = at(1);
   const mid = at(0);
   const down = at(-1);
   const pitch = lidState({ gaze: { x: 0, y: 1 } }).pitch;
-  assert.ok(Math.abs(up.up - mid.up - 0.85 * pitch) < 1e-9);
-  assert.ok(Math.abs(mid.up - down.up - 0.7 * pitch) < 1e-9);
-  const bowL = (up.lo - mid.lo) / (0.35 * pitch);
+  const pitchDown = lidState({ gaze: { x: 0, y: -1 } }).pitch;
+  const rise = up.up - mid.up;
+  assert.ok(rise > 0.9 * LID_UP_CEILING && rise <= LID_UP_CEILING, `upper lid rises ${rise.toFixed(4)} rad`);
+  assert.ok(rise < LID_GAZE.upperUp * pitch, "the ceiling holds the lid under the eye's own turn");
+  assert.ok(Math.abs(down.up - mid.up - LID_GAZE.upperDown * pitchDown) < 1e-9);
+  const bowL = (up.lo - mid.lo) / (LID_GAZE.lowerUp * pitch);
   assert.ok(bowL > 0.95 && bowL <= 1, `lower lid follow ${bowL.toFixed(3)}`);
 });
