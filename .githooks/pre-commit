@@ -1,0 +1,3 @@
+#!/bin/sh
+# A few seconds: the speed guard, on what is being committed.
+exec node scripts/perf/guard.mjs --staged

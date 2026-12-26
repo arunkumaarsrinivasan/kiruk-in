@@ -1,0 +1,13 @@
+{
+  "source": {
+    "heavy": ["three", "@react-three/fiber", "@react-three/drei", "@react-three/postprocessing", "postprocessing", "maplibre-gl", "openai", "shiki", "@neplex/vectorizer"],
+    "privateRoutes": ["lab/", "proto/", "admin/", "desk/", "access/", "link-previews/", "playground/", "node-editor-demo/", "theme-demo/"],
+    "dynamicPages": [],
+    "maxImageKB": 1500
+  },
+  "bundle": { "layoutKB": 235, "pageKB": 305 },
+  "vitals": {
+    "routes": ["/", "/?returning", "/hire", "/work", "/work/read", "/notebook", "/notebook/variation-keeps-me-alive", "/contact", "/making"],
+    "minScore": { "desktop": 90, "mobile": 80 }
+  }
+}

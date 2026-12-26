@@ -1,0 +1,11 @@
+#!/bin/sh
+# A push to main deploys the site, so it is built and measured first (a few minutes).
+while read -r _ sha remote _; do
+  case "$sha" in *[!0]*) ;; *) continue ;; esac
+  [ "$remote" = "refs/heads/main" ] || continue
+  if [ "$sha" != "$(git rev-parse HEAD)" ] || [ -n "$(git status --porcelain -- src content public package.json next.config.ts)" ]; then
+    echo "Speed check: this folder differs from the commit being pushed, so the check covers the folder, not exactly that commit."
+  fi
+  exec node scripts/perf/check.mjs
+done
+exit 0

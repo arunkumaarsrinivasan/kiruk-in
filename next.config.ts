@@ -19,13 +19,9 @@ if (process.env.NODE_ENV === "development") {
 }
 
 const nextConfig: NextConfig = {
+  // The perf check builds beside a running dev server: two on one .next break each other.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   serverExternalPackages: ["punycode"],
-
-  // /notebook renders per request (?q=) and lists the eye skills from .claude/skills;
-  // make sure the deployed function carries those files.
-  outputFileTracingIncludes: {
-    "/notebook": ["./.claude/skills/eye-*/SKILL.md"],
-  },
 
   // Image optimization (remotePatterns for Notion file URLs + common CDNs)
   images: {
